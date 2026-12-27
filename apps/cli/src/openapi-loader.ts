@@ -549,6 +549,20 @@ const COMMAND_NAME_OVERRIDES: Readonly<Record<string, string>> = {
   "POST /v1/ads/ad-accounts/rediscover": "ads:rediscover-ad-accounts",
   "POST /v1/ads/leads/{leadId}/discard-quarantine":
     "ads:discard-quarantined-lead",
+  // Leads: named as the actions they are (the generic rule would give `ads:list`,
+  // `ads:find-by-leads` and several clashing `create` / `update` names).
+  "GET /v1/ads/leads": "ads:list-leads",
+  "GET /v1/ads/leads/{leadId}": "ads:get-lead",
+  "POST /v1/ads/leads/{leadId}/status": "ads:set-lead-status",
+  "POST /v1/ads/leads/{leadId}/value": "ads:set-lead-value",
+  "POST /v1/ads/leads/from-contact": "ads:create-lead-from-contact",
+  "POST /v1/ads/leads/{leadId}/close": "ads:close-lead",
+  "POST /v1/ads/leads/{leadId}/erase": "ads:erase-lead",
+  "POST /v1/ads/leads/erase-contact": "ads:erase-contact-leads",
+  "POST /v1/ads/leads/exports": "ads:export-leads",
+  "GET /v1/ads/leads/exports/{exportId}": "ads:get-lead-export",
+  "GET /v1/ads/leads/exports/{exportId}/download": "ads:download-lead-export",
+  "POST /v1/ads/leads/recover": "ads:recover-leads",
 }
 
 export function pathAndMethodToCommandName(

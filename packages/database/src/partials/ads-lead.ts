@@ -55,6 +55,17 @@ export type AdsLeadRoute = {
   scopeUnstamped?: boolean
 }
 
+/** What a conversation lead keeps of the ad touch it was made from, so the lead outlives the touch. */
+export type AdsLeadConversationRoute = {
+  conversation: {
+    provider: string | null
+    adId: string | null
+    campaignId: string | null
+    adGroupId: string | null
+    clickIdType: string | null
+  }
+}
+
 /** What each part of the system must support before a capability is used (see the rollout controller). */
 export type AdsLeadCapabilities = {
   receiptAcceptance: number

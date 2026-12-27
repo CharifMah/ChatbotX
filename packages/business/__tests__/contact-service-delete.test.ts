@@ -5,6 +5,12 @@ import { adsLeadErasureRepository } from "@chatbotx.io/database/repositories/ads
 import { advertisingAttributionFactRepository } from "@chatbotx.io/database/repositories/advertising-attribution-fact"
 import { contactInfoCaptureRepository } from "@chatbotx.io/database/repositories/contact-info-capture"
 import { afterEach, beforeEach, describe, expect, test, vi } from "vitest"
+
+// The maintenance floor is read from the rollout row; the delete path is tested without one.
+vi.mock("../src/ads-lead/capability", () => ({
+  assertLeadCapability: vi.fn().mockResolvedValue(undefined),
+}))
+
 import { contactService } from "../src/contact"
 import { contactActivityService } from "../src/contact-activity/service"
 import { contactInboxPostService } from "../src/contact-inbox-post/service"

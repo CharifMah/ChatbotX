@@ -42,6 +42,7 @@ const EVERY_MINUTE_SECOND_OFFSETS = {
   adsSyncScan: 30,
   adsLeadRolloutController: 22,
   adsLeadReceiptScan: 26,
+  adsLeadExport: 52,
   reconcileStaleAiMediaJobs: 58,
   scanAiSeriesRuns: 6,
   expireAiSeriesApprovals: 10,

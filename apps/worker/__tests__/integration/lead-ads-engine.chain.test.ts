@@ -1,6 +1,7 @@
 import { createHmac } from "node:crypto"
 import { facebookLeadAdsLeadService } from "@chatbotx.io/business"
 import { acceptLeadgenAtIngress } from "@chatbotx.io/business/ads-lead/ingress"
+import { ADS_LEAD_PROTOCOL } from "@chatbotx.io/business/ads-lead/protocol"
 import { buildLeadReceiptScope } from "@chatbotx.io/business/ads-lead/receipt-scope"
 import { db, sql } from "@chatbotx.io/database/client"
 import { facebookLeadAdsAutomationModel } from "@chatbotx.io/database/schema"
@@ -207,7 +208,7 @@ describe.skipIf(!hasThrowawayDatabase())(
         matchedAutomationId: automationId,
         automationId: null,
         formName: "Form",
-        engineProtocol: 2,
+        engineProtocol: ADS_LEAD_PROTOCOL,
       })
       expect(row?.submittedAt).toBeTruthy()
       expect(row?.answers).toEqual(leadResponse(world.psid).field_data)

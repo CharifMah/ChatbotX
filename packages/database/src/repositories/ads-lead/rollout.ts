@@ -82,6 +82,46 @@ export const adsLeadRolloutRepository = {
     return result.rows[0] ?? null
   },
 
+  /**
+   * The capability floors without a lock: a cheap check before an advance, never a decision
+   * on its own (every use of a capability re-reads the row `FOR SHARE`).
+   */
+  async readCapabilities(
+    client: DatabaseClient = db,
+  ): Promise<AdsLeadCapabilities | null> {
+    const result = await client.execute<{ capabilities: AdsLeadCapabilities }>(
+      sql`SELECT "capabilities" FROM "AdsLeadRollout" WHERE "id" = 1`,
+    )
+    return result.rows[0]?.capabilities ?? null
+  },
+
+  /**
+   * Raises the processing and maintenance floors to `floor` under the row's exclusive lock,
+   * inside the caller's transaction: a process that reads the floors `FOR SHARE` either
+   * finished before this transaction or sees the new floors. Never lowers a floor. Skips the
+   * exclusive lock (which every claim and receipt insert would queue behind) when the floors
+   * are already there.
+   */
+  async advanceCapabilities(tx: DatabaseClient, floor: number): Promise<void> {
+    const current = await adsLeadRolloutRepository.readCapabilities(tx)
+    if (
+      current &&
+      current.processing >= floor &&
+      current.maintenance >= floor
+    ) {
+      return
+    }
+    await adsLeadRolloutRepository.lockForUpdate(tx)
+    await tx.execute(sql`
+      UPDATE "AdsLeadRollout"
+      SET "capabilities" = jsonb_set(
+            jsonb_set("capabilities", '{processing}', to_jsonb(GREATEST(("capabilities"->>'processing')::int, ${floor}::int))),
+            '{maintenance}', to_jsonb(GREATEST(("capabilities"->>'maintenance')::int, ${floor}::int))),
+          "updatedAt" = now()
+      WHERE "id" = 1
+    `)
+  },
+
   async listNodes(
     tx: DatabaseClient,
     withinMinutes: number,

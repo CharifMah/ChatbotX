@@ -52,6 +52,7 @@ import { invalidateCacheByTags, withCache } from "@chatbotx.io/redis"
 import { createId } from "@chatbotx.io/utils"
 import { resolveIdentityPhoneNumber } from "@chatbotx.io/utils/contact-identifier"
 import { enqueueStoredImageOptimizations } from "@chatbotx.io/worker-config"
+import { assertLeadCapability } from "../ads-lead/capability"
 import { dispatchAuditRecord } from "../audit/dispatcher"
 import { BaseService } from "../base.service"
 import { contactActivityService } from "../contact-activity/service"
@@ -1269,6 +1270,9 @@ class ContactService extends BaseService {
         // Lead tombstones and scrub, before the delete nulls the leads' contact link: a
         // lead the person asked us to forget is never stored again when its network
         // redelivers it. Same transaction, so a failure keeps the contact.
+        // A build older than the maintenance floor must not erase: it would not invalidate
+        // the exports (a refusal aborts this whole transaction and keeps the contact).
+        await assertLeadCapability(tx, "maintenance")
         await adsLeadErasureRepository.eraseForContacts(
           { contactIds, workspaceId },
           tx,

@@ -2,7 +2,10 @@ import { db } from "@chatbotx.io/database/client"
 import { adsLeadRolloutRepository } from "@chatbotx.io/database/repositories/ads-lead"
 import { logger } from "../logger"
 import { isAdsLeadRolloutHeld, isAdsLeadsDisabled } from "./env"
-import { ADS_LEAD_INGRESS_READY, ADS_LEAD_PROTOCOL } from "./protocol"
+import {
+  ADS_LEAD_INGRESS_READY,
+  ADS_LEAD_PROCESSING_FLOOR_AT_ENABLE,
+} from "./protocol"
 
 /** Receipts accepted just before the flip wait this long, so attempts of the first processor can finish. */
 export const ADS_LEAD_QUIET_PERIOD_MINUTES = 15
@@ -171,7 +174,7 @@ export const runAdsLeadRolloutController = async (input: {
       }
       await adsLeadRolloutRepository.flipToReceipts(tx, {
         quietMinutes: ADS_LEAD_QUIET_PERIOD_MINUTES,
-        processingProtocol: ADS_LEAD_PROTOCOL,
+        processingProtocol: ADS_LEAD_PROCESSING_FLOOR_AT_ENABLE,
       })
       return { kind: "flipped" }
     },

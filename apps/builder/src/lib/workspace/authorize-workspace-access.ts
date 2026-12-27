@@ -330,6 +330,10 @@ const READ_ONLY_POST_PATHS = new Set<string>([
   "/v1/template-installations/{id}/uninstall",
   "/v1/template-installations/{id}/uninstall/cancel",
   "/v1/templates/{id}/installers/{installerId}/uninstall",
+  // Erasing a person's lead data is a delete-type action: open when trial-expired
+  // (invariant 14). Writes only, so never a read-only token.
+  "/v1/ads/leads/{leadId}/erase",
+  "/v1/ads/leads/erase-contact",
 ])
 
 export async function assertWorkspaceOwnerAccessForMethod(props: {

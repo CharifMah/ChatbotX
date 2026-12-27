@@ -12,6 +12,7 @@ import {
   uniqueIndex,
 } from "drizzle-orm/pg-core"
 import type {
+  AdsLeadConversationRoute,
   AdsLeadFailureClass,
   AdsLeadRoute,
   AdsLeadSource,
@@ -97,7 +98,7 @@ export const facebookLeadAdsLeadModel = pgTable(
     mappingVersion: integer(),
     consent: jsonb(),
     duplicateOf: bigintAsString(),
-    route: jsonb().$type<AdsLeadRoute>(),
+    route: jsonb().$type<AdsLeadRoute | AdsLeadConversationRoute>(),
     // Conversation leads: one open lead per (workspace, contact, conversation, touch).
     conversationRef: text(),
     // `none` when the conversation has no ad touch.

@@ -219,6 +219,8 @@ type LeadReceiptInput = {
   formId: string
   adgroupId?: string | null
   route: AdsLeadRoute
+  /** The receipt was found by recovery, not delivered by the webhook. */
+  recovered?: boolean
 }
 
 /** What `claim` did: an attempt now owns the lead, the lead is already handled or erased, or it became a receipt. */
@@ -302,6 +304,7 @@ const insertReceipt = async (
     const recovered = await tx.execute<Record<string, unknown>>(sql`
       UPDATE "FacebookLeadAdsLead"
       SET "state" = 'received', "route" = ${JSON.stringify(input.route)}::jsonb, "recovered" = true,
+          "formId" = ${input.formId}, "adgroupId" = COALESCE(${input.adgroupId ?? null}, "adgroupId"),
           "nextAttemptAt" = ${nextAttemptAt}, "updatedAt" = now()
       WHERE "workspaceId" = ${input.workspaceId}::bigint AND "network" = ${identity.network}
         AND "leadgenId" = ${input.leadgenId} AND "state" = 'quarantined' AND "erasedAt" IS NULL
@@ -324,6 +327,7 @@ const insertReceipt = async (
       state: input.state,
       engineProtocol: ADS_LEAD_PROTOCOL,
       receivedAt: sql`now()`,
+      recovered: input.recovered ?? false,
       nextAttemptAt: input.state === "received" ? nextAttemptAt : null,
       route: input.route,
     })

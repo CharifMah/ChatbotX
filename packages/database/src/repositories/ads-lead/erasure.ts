@@ -1,4 +1,5 @@
 import { type DatabaseClient, sql } from "../../client"
+import { adsLeadExportRepository } from "./exports"
 
 type LeadIdentityKey = { network: string; leadgenId: string }
 
@@ -82,7 +83,8 @@ export const adsLeadErasureRepository = {
       `)
       await tx.execute(sql`
         UPDATE "FacebookLeadAdsLead" AS lead
-        SET "answers" = NULL, "consent" = NULL, "erasedAt" = now(), "updatedAt" = now()
+        SET "answers" = NULL, "consent" = NULL, "erasedAt" = now(), "updatedAt" = now(),
+            "closedAt" = CASE WHEN lead."source" = 'conversation' THEN COALESCE(lead."closedAt", now()) ELSE lead."closedAt" END
         FROM unnest(${networks}, ${leadgenIds}) AS key("network", "leadgenId")
         WHERE lead."leadgenId" = key."leadgenId"
           AND lead."network" = key."network"
@@ -92,6 +94,13 @@ export const adsLeadErasureRepository = {
              WHERE automation."id" = lead."automationId")
           ) = ${input.workspaceId}::bigint
       `)
+    }
+    if (identities.length > 0) {
+      // A file exported earlier may hold the erased answers: it must not be offered again.
+      await adsLeadExportRepository.invalidateForErasure(
+        { workspaceId: input.workspaceId, since: null },
+        tx,
+      )
     }
     await tx.execute(sql`
       DELETE FROM "AdsLeadIdentity"

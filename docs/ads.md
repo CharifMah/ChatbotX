@@ -1186,3 +1186,23 @@ goes through the registry's `facebookAds` teardown hook (`packages/connections/s
 The public token path shares it: public and private disconnect release `ads_management` / `ads_read`
 only when no other holder needs them, and a failed release never fails the disconnect.
 - **Report index**: migration `20261224003648_ads_attribution_fact_report_index` builds `AdvertisingAttributionFact_report_idx` (covering) next to the kept `outcome_idx`. Apply it before the new Ads page is served.
+
+## Leads: features release (public API, recovery, export, erase, conversation leads, retention)
+
+No screen yet (Stage 4 PR 2). Every operation is a public procedure first; the builder UI will call the same service functions (`packages/business/src/ads-lead/leads.ts`, `export.ts`, `recovery.ts`). Tokens are **workspace-wide** (no per-member contact scope yet). Reads need the `ads` scope, writes a full-access token, erasure and discarding a quarantined lead the `adsAdmin` scope.
+
+| Procedure | What it does |
+|---|---|
+| `ads.listLeads` | Keyset pages (`cursor`), newest first by `submittedAt` (leads not yet read from the network last), filters status / state / source / form / contact / date / `isTest` (tests excluded by default). **Live view**, not a snapshot. 409 `adsLeadsBackfillPending` until `AdsLeadRollout.backfillDoneAt` is set. |
+| `ads.getLead` | One lead with answers (personal data) and status history. |
+| `ads.setLeadStatus`, `ads.setLeadValue` | One transaction: optional `expectedVersion` (409 `adsLeadStale`), `AdsLeadRequest` idempotency (`idempotencyKey`; other input = 422 `adsLeadIdempotencyKeyReused`), history row, `statusChanged` event (ids only). Value is an exact decimal plus ISO currency. |
+| `ads.createLeadFromContact`, `ads.closeLead` | Conversation leads (`source = conversation`, network `none`, external id `conv:<sha256 of [contactId, conversationRef, touchKey, occurrence]>`). One open lead per (contact, inbox, touch); closing allows the next occurrence. Needs the engine on (receipts mode); validates inbox and touch against the contact; the touch's ad is snapshotted in `route.conversation`. |
+| `ads.eraseLead`, `ads.eraseContactLeads` | Tombstone + scrub of every copy of the identity (same function the contact deletion runs); exports that may hold it are invalidated. Never stopped by `ADS_LEADS_DISABLED`. |
+| `ads.exportLeads`, `ads.getLeadExport`, `ads.downloadLeadExport` | Scheduled job `adsLeadExport` writes the CSV (spool file, then CSV: headers and rows come from one pass; cells guarded by `escapeCsvCell`; UTF-8 BOM; no row cap). Each attempt records its own object key before uploading, so a takeover fences the old attempt and cleanup always finds the object. Kept 24 h, private; download links last 60 s (an erasure invalidates at once, an already issued link lives at most 60 s). |
+| `ads.recoverLeads` | Reads the Pages' forms (archived included) under the **current** binding, windows of at most a day from a per-form watermark in `AdsLeadSyncState` (`lastSeenAt` = window in flight, halved when a run ends on its time budget), stores normal receipts (`recovered = true`; a quarantined row of the same lead becomes the receipt), advances the watermark only after every lead of the window is stored. Receipts mode only. Scheduled every 15 minutes; interactive calls have a 1-minute cooldown per Page. |
+
+**Capability floors** (`AdsLeadRollout.capabilities`): the first export, conversation lead or retention run raises `processing` and `maintenance` to protocol 3 in its own transaction (rollout row `FOR UPDATE`, never taken after another lock). Older processes then refuse receipt processing; a refused `maintenance` aborts the whole contact-deletion transaction. Switching receipts on (`flipToReceipts`) only raises `processing` to 2.
+
+**Retention** (`adsLeadRetention`, every 10 minutes, runs in every mode): answers and consent answers of leads older than 25 months (by `submittedAt`, else received/created time) are cleared; ids, status, value and the identity stay. Also deletes expired, invalidated and failed export files. The per-workspace retention setting is not built (it needs a column).
+
+**Switch:** `ADS_LEADS_DISABLED=true` stops recovery (job and procedure), processing, events and the controller. It never stops storing a receipt, erasing, export cleanup or retention.

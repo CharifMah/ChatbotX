@@ -630,7 +630,7 @@ describe.skipIf(!throwaway)("ads lead engine (production paths)", async () => {
     test("the processing floor of the rollout refuses a process that speaks an older protocol", async () => {
       const { id } = await receipt()
       await setRollout(
-        sql`"capabilities" = '{"receiptAcceptance":1,"processing":3,"maintenance":1}'::jsonb`,
+        sql`"capabilities" = '{"receiptAcceptance":1,"processing":4,"maintenance":1}'::jsonb`,
       )
 
       await expect(adsLeadReceiptService.claim(id)).resolves.toEqual({

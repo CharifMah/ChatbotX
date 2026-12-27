@@ -85,6 +85,25 @@ export const conversionSchedules = [
     lockName: "ads-lead-erasure-reconcile",
     lockTtlSeconds: 5 * SECONDS_PER_MINUTE,
   },
+  {
+    jobType: ScheduleJobData.adsLeadExport,
+    pattern: everyMinuteAtOffset(ScheduleJobData.adsLeadExport),
+    lockName: "ads-lead-export",
+    lockTtlSeconds: 5 * SECONDS_PER_MINUTE,
+  },
+  {
+    jobType: ScheduleJobData.adsLeadRecovery,
+    // A run works for at most 4 minutes and resumes from the stored coverage watermarks.
+    pattern: "4-59/15 * * * *",
+    lockName: "ads-lead-recovery",
+    lockTtlSeconds: 5 * SECONDS_PER_MINUTE,
+  },
+  {
+    jobType: ScheduleJobData.adsLeadRetention,
+    pattern: "9-59/10 * * * *",
+    lockName: "ads-lead-retention",
+    lockTtlSeconds: 5 * SECONDS_PER_MINUTE,
+  },
 ] as const
 
 export type ConversionScheduleJobType =

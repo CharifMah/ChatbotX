@@ -77,6 +77,9 @@ export const ScheduleJobData = {
   adsLeadReceiptScan: "adsLeadReceiptScan",
   adsLeadIdentityBackfill: "adsLeadIdentityBackfill",
   adsLeadErasureReconcile: "adsLeadErasureReconcile",
+  adsLeadExport: "adsLeadExport",
+  adsLeadRecovery: "adsLeadRecovery",
+  adsLeadRetention: "adsLeadRetention",
   purgeExpiredOAuthTokens: "purgeExpiredOAuthTokens",
   purgeBroadcasts: "purgeBroadcasts",
   purgeAutomationThrottle: "purgeAutomationThrottle",
@@ -529,6 +532,21 @@ export type ScheduleJobAdsLeadErasureReconcile = {
   data: Record<string, never>
 }
 
+export type ScheduleJobAdsLeadExport = {
+  type: typeof ScheduleJobData.adsLeadExport
+  data: Record<string, never>
+}
+
+export type ScheduleJobAdsLeadRecovery = {
+  type: typeof ScheduleJobData.adsLeadRecovery
+  data: Record<string, never>
+}
+
+export type ScheduleJobAdsLeadRetention = {
+  type: typeof ScheduleJobData.adsLeadRetention
+  data: Record<string, never>
+}
+
 export type ScheduleJobAdsSyncScan = {
   type: typeof ScheduleJobData.adsSyncScan
   data: Record<string, never>
@@ -759,6 +777,9 @@ export type ScheduleJobData =
   | ScheduleJobAdsLeadReceiptScan
   | ScheduleJobAdsLeadIdentityBackfill
   | ScheduleJobAdsLeadErasureReconcile
+  | ScheduleJobAdsLeadExport
+  | ScheduleJobAdsLeadRecovery
+  | ScheduleJobAdsLeadRetention
   | ScheduleJobGoogleAdsSyncSetups
   | ScheduleJobDispatchProfileSnapshots
   | ScheduleJobPurgeExpiredOAuthTokens

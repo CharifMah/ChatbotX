@@ -19,6 +19,11 @@ exports[`public API spec — operation naming guard > operation list (operationI
   },
   {
     "method": "POST",
+    "operationId": "ads.closeLead",
+    "path": "/v1/ads/leads/{leadId}/close",
+  },
+  {
+    "method": "POST",
     "operationId": "ads.createCampaign",
     "path": "/v1/ads/campaigns",
   },
@@ -31,6 +36,11 @@ exports[`public API spec — operation naming guard > operation list (operationI
     "method": "POST",
     "operationId": "ads.createCostEntry",
     "path": "/v1/ads/tracking-links/{trackingLinkId}/cost-entries",
+  },
+  {
+    "method": "POST",
+    "operationId": "ads.createLeadFromContact",
+    "path": "/v1/ads/leads/from-contact",
   },
   {
     "method": "POST",
@@ -86,6 +96,26 @@ exports[`public API spec — operation naming guard > operation list (operationI
     "method": "DELETE",
     "operationId": "ads.disconnectTikTokAds",
     "path": "/v1/ads/tiktok-connection",
+  },
+  {
+    "method": "GET",
+    "operationId": "ads.downloadLeadExport",
+    "path": "/v1/ads/leads/exports/{exportId}/download",
+  },
+  {
+    "method": "POST",
+    "operationId": "ads.eraseContactLeads",
+    "path": "/v1/ads/leads/erase-contact",
+  },
+  {
+    "method": "POST",
+    "operationId": "ads.eraseLead",
+    "path": "/v1/ads/leads/{leadId}/erase",
+  },
+  {
+    "method": "POST",
+    "operationId": "ads.exportLeads",
+    "path": "/v1/ads/leads/exports",
   },
   {
     "method": "GET",
@@ -169,6 +199,16 @@ exports[`public API spec — operation naming guard > operation list (operationI
   },
   {
     "method": "GET",
+    "operationId": "ads.getLead",
+    "path": "/v1/ads/leads/{leadId}",
+  },
+  {
+    "method": "GET",
+    "operationId": "ads.getLeadExport",
+    "path": "/v1/ads/leads/exports/{exportId}",
+  },
+  {
+    "method": "GET",
     "operationId": "ads.getRule",
     "path": "/v1/ads/conversion-rules/{id}",
   },
@@ -239,6 +279,11 @@ exports[`public API spec — operation naming guard > operation list (operationI
   },
   {
     "method": "GET",
+    "operationId": "ads.listLeads",
+    "path": "/v1/ads/leads",
+  },
+  {
+    "method": "GET",
     "operationId": "ads.listPartnershipContent",
     "path": "/v1/ads/partnership-content",
   },
@@ -284,6 +329,11 @@ exports[`public API spec — operation naming guard > operation list (operationI
   },
   {
     "method": "POST",
+    "operationId": "ads.recoverLeads",
+    "path": "/v1/ads/leads/recover",
+  },
+  {
+    "method": "POST",
     "operationId": "ads.rediscoverAdAccounts",
     "path": "/v1/ads/ad-accounts/rediscover",
   },
@@ -296,6 +346,16 @@ exports[`public API spec — operation naming guard > operation list (operationI
     "method": "POST",
     "operationId": "ads.retryCampaign",
     "path": "/v1/ads/campaigns/{id}/retry",
+  },
+  {
+    "method": "POST",
+    "operationId": "ads.setLeadStatus",
+    "path": "/v1/ads/leads/{leadId}/status",
+  },
+  {
+    "method": "POST",
+    "operationId": "ads.setLeadValue",
+    "path": "/v1/ads/leads/{leadId}/value",
   },
   {
     "method": "POST",

@@ -28,6 +28,11 @@ import {
   conversionSchedules,
 } from "../conversion-schedules"
 import { adsAttributionFactRetention } from "./ads-attribution-fact-retention"
+import {
+  runAdsLeadExportJob,
+  runAdsLeadRecoveryJob,
+  runAdsLeadRetentionJob,
+} from "./ads-lead-features"
 import { runAdsLeadRolloutControllerJob } from "./ads-lead-rollout"
 
 const SECONDS_PER_MINUTE = 60
@@ -59,6 +64,9 @@ const runByJob = {
     runAdsLeadIdentityBackfill(ADS_LEAD_MAINTENANCE_BUDGET),
   [ScheduleJobData.adsLeadErasureReconcile]: () =>
     runAdsLeadErasureReconcile(ADS_LEAD_MAINTENANCE_BUDGET),
+  [ScheduleJobData.adsLeadExport]: () => runAdsLeadExportJob(),
+  [ScheduleJobData.adsLeadRecovery]: () => runAdsLeadRecoveryJob(),
+  [ScheduleJobData.adsLeadRetention]: () => runAdsLeadRetentionJob(),
 } satisfies Record<ConversionScheduleJobType, () => Promise<unknown>>
 
 export const isConversionScheduleJob = (
