@@ -33,9 +33,11 @@ export const LEGACY_LEAD_NETWORK = "meta"
 /** Who accepted a lead delivery at ingress, checked again by the worker against the Page's current binding. */
 export type LeadReceiptScope = {
   workspaceId: string
-  ownerUserId: string
   integrationId: string
-  appId: string | null
+  // What the route that authenticated the delivery speaks for: its credential owner (null on the
+  // platform route) and its app. The worker re-judges these against the Page's current binding.
+  ownerUserId: string | null
+  appId: string
   routeFamily: string
   stampedAt: string
 }

@@ -1,11 +1,7 @@
-import {
-  facebookLeadAdsLeadService,
-  workspaceMemberService,
-} from "@chatbotx.io/business"
+import { facebookLeadAdsLeadService } from "@chatbotx.io/business"
 import {
   buildLeadRoute,
   leadReceiptScopeMismatch,
-  readLeadBindingAppId,
 } from "@chatbotx.io/business/ads-lead/receipt-scope"
 import type { IntegrationType } from "@chatbotx.io/database/partials"
 import type { IntegrationJobProcessLeadgen } from "@chatbotx.io/worker-config"
@@ -20,9 +16,10 @@ type ResolvedPage = Awaited<
 >
 
 /**
- * A stamped delivery must still match the Page's current binding (workspace, integration,
- * owner, app); when the Page moved since it was accepted the job fails before anything is
- * fetched or processed.
+ * A stamped delivery must still be allowed to speak for the Page: the Page keeps its workspace
+ * and integration, and the route that authenticated the delivery (its credential owner and app,
+ * as stamped at ingress) still matches the Page's current app and owner. Otherwise the job
+ * fails before anything is fetched or processed.
  */
 export async function assertStampMatchesBinding(
   data: LeadgenData,
@@ -31,20 +28,12 @@ export async function assertStampMatchesBinding(
   if (!data.receiptScope) {
     return
   }
-  const ownerUserId = await workspaceMemberService.findOwnerUserIdByWorkspaceId(
-    {
-      workspaceId: page.inbox.workspaceId,
-    },
-  )
-  const mismatch =
-    !ownerUserId ||
-    leadReceiptScopeMismatch(data.receiptScope, {
-      workspaceId: page.inbox.workspaceId,
-      integrationId: page.integrationRow.id,
-      ownerUserId,
-      appId: readLeadBindingAppId(page.integrationRow.auth),
-    })
-  if (mismatch) {
+  const binding = await facebookLeadAdsLeadService.resolveLeadBinding({
+    workspaceId: page.inbox.workspaceId,
+    integrationId: page.integrationRow.id,
+    auth: page.integrationRow.auth,
+  })
+  if (!binding || leadReceiptScopeMismatch(data.receiptScope, binding)) {
     throw new UnrecoverableError("lead_receipt_scope_mismatch")
   }
 }

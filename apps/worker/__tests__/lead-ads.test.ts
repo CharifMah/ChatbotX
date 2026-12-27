@@ -24,7 +24,7 @@ const {
   mockLinkExistingContact,
   mockLinkNewContact,
   mockAcceptReceipt,
-  mockFindOwner,
+  mockResolveBinding,
 } = vi.hoisted(() => ({
   mockIdentify: vi.fn(),
   mockFindMatching: vi.fn(),
@@ -45,7 +45,7 @@ const {
   mockLinkExistingContact: vi.fn(),
   mockLinkNewContact: vi.fn(),
   mockAcceptReceipt: vi.fn(),
-  mockFindOwner: vi.fn(),
+  mockResolveBinding: vi.fn(),
 }))
 
 class MockAdsLeadErasedError extends Error {}
@@ -61,7 +61,6 @@ const RICH_FIELDS = [
 
 vi.mock("@chatbotx.io/business", () => ({
   AdsLeadErasedError: MockAdsLeadErasedError,
-  workspaceMemberService: { findOwnerUserIdByWorkspaceId: mockFindOwner },
   isRichSystemContactField: (name: string) => RICH_FIELDS.includes(name),
   contactService: {
     setRichSystemFieldByKey: mockSetRichSystemFieldByKey,
@@ -84,6 +83,7 @@ vi.mock("@chatbotx.io/business", () => ({
     linkNewContact: mockLinkNewContact,
     acceptReceipt: mockAcceptReceipt,
     readRolloutMode: vi.fn().mockResolvedValue("legacy"),
+    resolveLeadBinding: mockResolveBinding,
   },
 }))
 
@@ -126,12 +126,21 @@ const JOB = {
   adgroupId: "adgroup-1",
   receiptScope: {
     workspaceId: "ws-1",
-    ownerUserId: "owner-1",
     integrationId: "int-1",
-    appId: null,
+    ownerUserId: null,
+    appId: "app-1",
     routeFamily: "platform",
     stampedAt: "2026-12-27T00:00:00.000Z",
   },
+}
+
+/** The Page's binding now: connected through app-1, in a root-tenant workspace. */
+const PAGE_BINDING = {
+  workspaceId: "ws-1",
+  integrationId: "int-1",
+  pageAppId: "app-1",
+  workspaceOwnerId: "owner-1",
+  tenantOwnerId: null,
 }
 
 /**
@@ -181,7 +190,7 @@ function primeResolvers() {
 
 beforeEach(() => {
   vi.clearAllMocks()
-  mockFindOwner.mockResolvedValue("owner-1")
+  mockResolveBinding.mockResolvedValue(PAGE_BINDING)
 })
 
 // ---------------------------------------------------------------------------
@@ -640,7 +649,11 @@ describe("processLeadgen", () => {
 
     test("a stamp that no longer matches the Page's binding fails before anything is fetched", async () => {
       primeResolvers()
-      mockFindOwner.mockResolvedValue("another-owner")
+      // The Page was reconnected through another app after the delivery was stamped.
+      mockResolveBinding.mockResolvedValue({
+        ...PAGE_BINDING,
+        pageAppId: "app-2",
+      })
 
       await expect(processLeadgen(JOB, bullJob())).rejects.toThrow(
         "lead_receipt_scope_mismatch",

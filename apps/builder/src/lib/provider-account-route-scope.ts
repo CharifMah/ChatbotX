@@ -49,7 +49,7 @@ const ingressJobStampers: Partial<
     (
       job: IntegrationJobData,
       routeScope: ProviderAccountRouteScope | undefined,
-    ) => Promise<IntegrationJobData>
+    ) => Promise<IntegrationJobData | null>
   >
 > = {
   [IntegrationJobAction.processLeadgen]: stampLeadgenReceipt,
@@ -72,7 +72,7 @@ const ingressJobStampers: Partial<
  * touches connections inside that scope. With no scope the route could not say
  * who it speaks for, so the event is dropped loudly rather than half applied.
  * Every other job is enqueued as-is, after any ingress stamp that its routing
- * depends on (`ingressJobStampers`); `enqueueIntegrationJob` then picks the queue.
+ * depends on (`ingressJobStampers`, which may drop it); `enqueueIntegrationJob` then picks the queue.
  */
 export const addRouteScopedJob = async (
   name: AddArgs[0],
@@ -82,10 +82,9 @@ export const addRouteScopedJob = async (
 ) => {
   if (name !== IntegrationJobAction.providerAccountEvent) {
     const stamp = ingressJobStampers[name]
-    return await enqueueIntegrationJob(
-      stamp ? await stamp(payload, routeScope) : payload,
-      options,
-    )
+    const stamped = stamp ? await stamp(payload, routeScope) : payload
+    // A stamper returns null for a delivery its route may not make: nothing is enqueued.
+    return stamped ? await enqueueIntegrationJob(stamped, options) : undefined
   }
   if (!routeScope) {
     logger.error(

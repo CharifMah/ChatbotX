@@ -150,17 +150,13 @@ const buildWorld = async () => {
   }
 }
 
-/** What the builder's ingress stamps on a delivery: the Page's binding as it is now. */
-const stampFor = (world: World, routeFamily = "platform") =>
+/** What the builder's ingress stamps on a delivery from the platform route (or a credential owner's). */
+const stampFor = (world: World, ownerUserId: string | null = null) =>
   buildLeadReceiptScope(
-    {
-      workspaceId: world.workspaceId,
-      integrationId: world.integrationId,
-      ownerUserId: world.ownerUserId,
-      // The app id the seeded OAuth credentials carry.
-      appId: "e2e-app",
-    },
-    routeFamily,
+    { workspaceId: world.workspaceId, integrationId: world.integrationId },
+    // The app id the seeded OAuth credentials carry.
+    { ownerUserId, appId: "e2e-app" },
+    ownerUserId ? "credentialOwner" : "platform",
   )
 
 const stamped = (
@@ -840,7 +836,10 @@ describe.skipIf(!hasThrowawayDatabase())(
         expect(await automationCounter(automationId)).toBe(0)
       })
 
-      test("a stamp from before the Page moved to another owner fails without fetching", async () => {
+      test.each([
+        ["another app", { appId: "other-app" }],
+        ["another owner's route", { ownerUserId: "999999999" }],
+      ])("a stamp from %s fails without fetching", async (_name, override) => {
         const world = await buildWorld()
         await seedAutomation(world, { formId: "8001", formName: "Form" })
         graph.getLead.mockResolvedValue(leadResponse(world.psid))
@@ -857,7 +856,7 @@ describe.skipIf(!hasThrowawayDatabase())(
               formId: "8001",
               receiptScope: {
                 ...stampFor(world),
-                ownerUserId: "999999999",
+                ...override,
               },
             },
             finalAttemptJob,
@@ -866,6 +865,29 @@ describe.skipIf(!hasThrowawayDatabase())(
 
         expect(graph.getLead).not.toHaveBeenCalled()
         expect(await leadsOfIdentity("7109")).toHaveLength(0)
+      })
+
+      test("a stamp from the route of the workspace owner's own app is processed", async () => {
+        const world = await buildWorld()
+        await seedAutomation(world, { formId: "8001", formName: "Form" })
+        graph.getLead.mockResolvedValue(leadResponse(world.psid))
+        const { processLeadgen } = await import(
+          "../../src/integration/handlers/lead-ads"
+        )
+
+        await processLeadgen(
+          {
+            integrationType: "messenger",
+            integrationIdentifier: world.pageId,
+            leadgenId: "7120",
+            formId: "8001",
+            receiptScope: stampFor(world, world.ownerUserId),
+          },
+          finalAttemptJob,
+        )
+
+        expect(graph.getLead).toHaveBeenCalled()
+        expect(await leadsOfIdentity("7120")).toHaveLength(1)
       })
 
       test("receipts mode: a stamped delivery becomes a receipt (also with no automation), never processed", async () => {
