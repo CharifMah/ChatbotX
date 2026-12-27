@@ -31,6 +31,7 @@ import {
   phoneAutoFillableSql,
   pipelineActivityRepository,
 } from "@chatbotx.io/database/repositories"
+import { adsLeadErasureRepository } from "@chatbotx.io/database/repositories/ads-lead"
 import { advertisingAttributionFactRepository } from "@chatbotx.io/database/repositories/advertising-attribution-fact"
 import { contactInfoCaptureRepository } from "@chatbotx.io/database/repositories/contact-info-capture"
 import {
@@ -1262,6 +1263,13 @@ class ContactService extends BaseService {
           tx,
         )
         await advertisingAttributionFactRepository.deleteByContactIds(
+          { contactIds, workspaceId },
+          tx,
+        )
+        // Lead tombstones and scrub, before the delete nulls the leads' contact link: a
+        // lead the person asked us to forget is never stored again when its network
+        // redelivers it. Same transaction, so a failure keeps the contact.
+        await adsLeadErasureRepository.eraseForContacts(
           { contactIds, workspaceId },
           tx,
         )

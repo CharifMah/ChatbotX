@@ -52,6 +52,14 @@ export const conversionSchedules = [
     lockName: "ads-sync-maintenance",
     lockTtlSeconds: 40 * SECONDS_PER_MINUTE,
   },
+  {
+    jobType: ScheduleJobData.adsLeadBackfill,
+    // Every 5 minutes: a run works for at most 4 and continues from the stored cursor; once
+    // every row has its workspace a run is one cheap read.
+    pattern: "*/5 * * * *",
+    lockName: "ads-lead-backfill",
+    lockTtlSeconds: 5 * SECONDS_PER_MINUTE,
+  },
 ] as const
 
 export type ConversionScheduleJobType =

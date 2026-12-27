@@ -1,5 +1,6 @@
 export * from "./account-api-token"
 export * from "./ads-attribution"
+export * from "./ads-lead"
 export * from "./ads-tracking-link"
 export * from "./ads-view-preference"
 export * from "./advertising-inventory"

@@ -1,4 +1,5 @@
 import { redriveStalePendingAdsConversionEvents } from "@chatbotx.io/business/ads-conversion/pending-redrive"
+import { runAdsLeadBackfill } from "@chatbotx.io/business/ads-lead/backfill"
 import { adsSyncService } from "@chatbotx.io/business/ads-sync"
 import { runConversionHistoryBackfill } from "@chatbotx.io/business/conversions/history-backfill"
 import { runConversionHousekeeping } from "@chatbotx.io/business/conversions/stats-housekeeping"
@@ -24,6 +25,7 @@ import {
 import { adsAttributionFactRetention } from "./ads-attribution-fact-retention"
 
 const SECONDS_PER_MINUTE = 60
+const ADS_LEAD_BACKFILL_BUDGET_MILLISECONDS = 4 * SECONDS_PER_MINUTE * 1000
 
 const log = getChildLogger("conversions-schedule")
 
@@ -37,6 +39,10 @@ const runByJob = {
   [ScheduleJobData.adsAttributionFactRetention]: adsAttributionFactRetention,
   [ScheduleJobData.adsSyncScan]: () => adsSyncService.scan(),
   [ScheduleJobData.adsSyncMaintenance]: () => adsSyncService.maintain(),
+  [ScheduleJobData.adsLeadBackfill]: () =>
+    runAdsLeadBackfill({
+      maxMilliseconds: ADS_LEAD_BACKFILL_BUDGET_MILLISECONDS,
+    }),
 } satisfies Record<ConversionScheduleJobType, () => Promise<unknown>>
 
 export const isConversionScheduleJob = (

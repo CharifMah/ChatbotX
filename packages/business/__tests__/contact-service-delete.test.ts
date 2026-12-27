@@ -1,6 +1,7 @@
 import { macAnalyticsService } from "@chatbotx.io/analytics"
 import { db } from "@chatbotx.io/database/client"
 import { pipelineActivityRepository } from "@chatbotx.io/database/repositories"
+import { adsLeadErasureRepository } from "@chatbotx.io/database/repositories/ads-lead"
 import { advertisingAttributionFactRepository } from "@chatbotx.io/database/repositories/advertising-attribution-fact"
 import { contactInfoCaptureRepository } from "@chatbotx.io/database/repositories/contact-info-capture"
 import { afterEach, beforeEach, describe, expect, test, vi } from "vitest"
@@ -60,6 +61,7 @@ describe("contactService.delete", () => {
       advertisingAttributionFactRepository,
       "deleteByContactIds",
     ).mockResolvedValue(0)
+    vi.spyOn(adsLeadErasureRepository, "eraseForContacts").mockResolvedValue(0)
     vi.spyOn(
       pipelineActivityRepository,
       "scrubContactTitles",
@@ -110,6 +112,12 @@ describe("contactService.delete", () => {
       callOrder.push("adsFacts")
       return Promise.resolve(0)
     })
+    vi.spyOn(adsLeadErasureRepository, "eraseForContacts").mockImplementation(
+      () => {
+        callOrder.push("adsLeads")
+        return Promise.resolve(0)
+      },
+    )
     const scrub = vi
       .spyOn(pipelineActivityRepository, "scrubContactTitles")
       .mockImplementation(() => {
@@ -146,6 +154,7 @@ describe("contactService.delete", () => {
       "activity",
       "infoCapture",
       "adsFacts",
+      "adsLeads",
       "record",
       "delete",
       "pipeline",
@@ -153,6 +162,7 @@ describe("contactService.delete", () => {
       "activity",
       "infoCapture",
       "adsFacts",
+      "adsLeads",
       "record",
       "delete",
       "pipeline",
@@ -160,6 +170,7 @@ describe("contactService.delete", () => {
       "activity",
       "infoCapture",
       "adsFacts",
+      "adsLeads",
       "record",
       "delete",
       "pipeline",
@@ -267,6 +278,7 @@ describe("contactService.delete — quota release", () => {
       advertisingAttributionFactRepository,
       "deleteByContactIds",
     ).mockResolvedValue(0)
+    vi.spyOn(adsLeadErasureRepository, "eraseForContacts").mockResolvedValue(0)
     vi.spyOn(
       pipelineActivityRepository,
       "scrubContactTitles",

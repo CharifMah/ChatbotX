@@ -74,6 +74,7 @@ import {
   updateIncomingMessage,
 } from "./handlers/incoming-message-change"
 import { processLeadgen } from "./handlers/lead-ads"
+import { acceptLeadgenReceipt } from "./handlers/lead-ads/receipt"
 import { processMarketingMessageWebhook } from "./handlers/marketing-message-webhook"
 import { handleMessageStatus } from "./handlers/message-status"
 import { handleSendMetaCapiEvent } from "./handlers/meta-conversions/send-meta-capi-event"
@@ -274,6 +275,13 @@ function startQueueDepthLogging(): void {
 
 function startIntegrationWorker() {
   const processIntegrationJob = async (job: Job<IntegrationJobData>) => {
+    // Before the blocked-owner guard: in receipts mode a lead delivery is stored, not processed.
+    if (
+      job.data.type === IntegrationJobAction.processLeadgen &&
+      (await acceptLeadgenReceipt(job.data.data))
+    ) {
+      return
+    }
     const workspaceId = await resolveWorkspaceId(job.data.data)
     if (await isBlockedWorkspace(workspaceId)) {
       return

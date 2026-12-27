@@ -6,11 +6,21 @@ import {
   isUniqueViolationError,
   relationsFilterToSQL,
   sql,
+  type Transaction,
 } from "@chatbotx.io/database/client"
 import {
+  type AdsLeadRolloutMode,
+  type AdsLeadRoute,
   ALL_FORMS_ID,
   type FacebookLeadFieldMappings,
+  LEGACY_LEAD_NETWORK,
 } from "@chatbotx.io/database/partials"
+import {
+  adsLeadIdentityRepository,
+  isLeadIdentityErased,
+  type LeadIdentity,
+  lockLeadIdentity,
+} from "@chatbotx.io/database/repositories/ads-lead"
 import {
   facebookLeadAdsAutomationModel,
   facebookLeadAdsLeadModel,
@@ -139,15 +149,40 @@ class FacebookLeadAdsAutomationService extends BaseService {
     return row
   }
 
+  /**
+   * Deleting an automation cascades its legacy leads away. Their identities are copied first,
+   * in the same transaction, so the link between a person and a lead survives for the
+   * contact-deletion hook. The workspace comes from the automation rows (a legacy lead may
+   * still have no workspace of its own), and only automations of this workspace are touched.
+   */
   async deleteMany(props: { workspaceId: string; ids: string[] }) {
-    await db
-      .delete(facebookLeadAdsAutomationModel)
-      .where(
-        and(
-          eq(facebookLeadAdsAutomationModel.workspaceId, props.workspaceId),
-          inArray(facebookLeadAdsAutomationModel.id, props.ids),
-        ),
+    await db.transaction(async (tx) => {
+      const automations = await tx
+        .select({ id: facebookLeadAdsAutomationModel.id })
+        .from(facebookLeadAdsAutomationModel)
+        .where(
+          and(
+            eq(facebookLeadAdsAutomationModel.workspaceId, props.workspaceId),
+            inArray(facebookLeadAdsAutomationModel.id, props.ids),
+          ),
+        )
+        .for("update")
+      await adsLeadIdentityRepository.captureForAutomations(
+        {
+          workspaceId: props.workspaceId,
+          automationIds: automations.map((automation) => automation.id),
+        },
+        tx,
       )
+      await tx
+        .delete(facebookLeadAdsAutomationModel)
+        .where(
+          and(
+            eq(facebookLeadAdsAutomationModel.workspaceId, props.workspaceId),
+            inArray(facebookLeadAdsAutomationModel.id, props.ids),
+          ),
+        )
+    })
   }
 
   async incrementLeadsHandled(id: string) {
@@ -163,32 +198,198 @@ class FacebookLeadAdsAutomationService extends BaseService {
 export const facebookLeadAdsAutomationService =
   new FacebookLeadAdsAutomationService()
 
+export { AdsLeadErasedError } from "@chatbotx.io/database/repositories/ads-lead"
+
+/** The protocol the first lead processor stamps on its rows (`engineProtocol`). */
+const LEGACY_ATTEMPT_PROTOCOL = 1
+
+/** How long a legacy attempt may go without a heartbeat before it counts as dead or wedged. */
+const LEGACY_HEARTBEAT_STALE_MINUTES = 5
+
+/** Longest wait after a supersede that keeps losing to a renewing heartbeat. */
+const ARBITRATION_RETRY_SECONDS = 30
+const ARBITRATION_MAX_REREADS = 3
+
+type LeadReceiptInput = {
+  workspaceId: string
+  leadgenId: string
+  formId: string
+  adgroupId?: string | null
+  route: AdsLeadRoute
+}
+
+/** What `claim` did: an attempt now owns the lead, the lead is already handled or erased, or it became a receipt. */
+export type LeadClaimResult =
+  | { kind: "claimed"; id: string }
+  | { kind: "skipped" }
+  | { kind: "receipt" }
+
+/** What the receipt engine does with a lead that the first processor may also have handled. */
+export type LegacyArbitration =
+  | { decision: "process" }
+  | { decision: "handled" }
+  | { decision: "wait"; until: Date }
+
+type LegacyAttemptRow = {
+  id: string
+  engineProtocol: number | null
+  done: boolean
+  superseded: boolean
+  stale: boolean
+  waitUntil: Date | string
+}
+
+/** The rollout mode under a shared lock: it conflicts with the controller's flip, so it cannot change before commit. */
+const readRolloutModeForShare = async (
+  tx: Transaction,
+): Promise<AdsLeadRolloutMode> => {
+  const result = await tx.execute<{ mode: AdsLeadRolloutMode }>(
+    sql`SELECT "mode" FROM "AdsLeadRollout" WHERE "id" = 1 FOR SHARE`,
+  )
+  return result.rows[0]?.mode ?? "legacy"
+}
+
+/** The lead rows of one identity written by the first processor, with the facts the arbitration needs. */
+const legacyAttemptRows = async (
+  identity: LeadIdentity,
+  tx: Transaction,
+): Promise<LegacyAttemptRow[]> => {
+  const result = await tx.execute<LegacyAttemptRow>(sql`
+    SELECT lead."id", lead."engineProtocol",
+      lead."legacyDoneAt" IS NOT NULL AS "done",
+      lead."legacySupersededAt" IS NOT NULL AS "superseded",
+      COALESCE(lead."legacyHeartbeatAt", lead."createdAt") < now() - make_interval(mins => ${LEGACY_HEARTBEAT_STALE_MINUTES}) AS "stale",
+      COALESCE(lead."legacyHeartbeatAt", lead."createdAt") + make_interval(mins => ${LEGACY_HEARTBEAT_STALE_MINUTES}) AS "waitUntil"
+    FROM "FacebookLeadAdsLead" AS lead
+    LEFT JOIN "FacebookLeadAdsAutomation" AS automation ON automation."id" = lead."automationId"
+    WHERE lead."state" = 'legacy'
+      AND lead."network" = ${identity.network}
+      AND lead."leadgenId" = ${identity.leadgenId}
+      AND COALESCE(lead."workspaceId", automation."workspaceId") = ${identity.workspaceId}::bigint
+  `)
+  return result.rows
+}
+
+/** Inserts the receipt (or quarantined) row of a lead under the identity lock; a duplicate or an erased lead stores nothing. */
+const insertReceipt = async (
+  input: LeadReceiptInput & { state: "received" | "quarantined" },
+  tx: Transaction,
+): Promise<void> => {
+  const identity = {
+    workspaceId: input.workspaceId,
+    network: LEGACY_LEAD_NETWORK,
+    leadgenId: input.leadgenId,
+  }
+  await lockLeadIdentity(identity, tx)
+  if (await isLeadIdentityErased(identity, tx)) {
+    return
+  }
+  await tx
+    .insert(facebookLeadAdsLeadModel)
+    .values({
+      id: createId(),
+      workspaceId: input.workspaceId,
+      network: LEGACY_LEAD_NETWORK,
+      leadgenId: input.leadgenId,
+      formId: input.formId,
+      adgroupId: input.adgroupId ?? null,
+      state: input.state,
+      engineProtocol: LEGACY_ATTEMPT_PROTOCOL,
+      receivedAt: sql`now()`,
+      nextAttemptAt: input.state === "received" ? sql`now()` : null,
+      route: input.route,
+    })
+    .onConflictDoNothing()
+}
+
 class FacebookLeadAdsLeadService extends BaseService {
+  /** The rollout mode without a lock: a fast path only, `claim` and `acceptReceipt` re-read it under the lock. */
+  async readRolloutMode(): Promise<AdsLeadRolloutMode> {
+    const result = await db.execute<{ mode: AdsLeadRolloutMode }>(
+      sql`SELECT "mode" FROM "AdsLeadRollout" WHERE "id" = 1`,
+    )
+    return result.rows[0]?.mode ?? "legacy"
+  }
+
   /**
-   * Claim a (automation, leadgen) pair for processing. Returns the new row only
-   * for the first caller — Facebook re-delivers leadgen webhooks, and the
-   * unique index makes concurrent/retry claims a no-op via onConflictDoNothing.
+   * Claim a (automation, leadgen) pair for processing, deciding in one transaction what the
+   * lead is: the rollout row is read `FOR SHARE` (it conflicts with the controller's flip, so
+   * no attempt can start after the flip), then the identity lock is taken, then the row is
+   * inserted. In receipts mode the lead becomes a receipt instead; an erased lead, or one any
+   * engine already has a row for, is skipped. The row is stamped with the protocol and a first
+   * heartbeat. Facebook re-delivers leadgen webhooks, so a repeat claim is a no-op.
    */
-  async claim(props: {
-    automationId: string
-    leadgenId: string
-    formId: string
-    formName?: string | null
-    adgroupId?: string | null
-  }): Promise<{ id: string } | null> {
-    const [row] = await db
-      .insert(facebookLeadAdsLeadModel)
-      .values({
-        id: createId(),
-        automationId: props.automationId,
+  async claim(
+    props: LeadReceiptInput & {
+      automationId: string
+      formName?: string | null
+    },
+  ): Promise<LeadClaimResult> {
+    return await db.transaction(async (tx) => {
+      const mode = await readRolloutModeForShare(tx)
+      const identity = {
+        workspaceId: props.workspaceId,
+        network: LEGACY_LEAD_NETWORK,
         leadgenId: props.leadgenId,
-        formId: props.formId,
-        formName: props.formName ?? null,
-        adgroupId: props.adgroupId ?? null,
-      })
-      .onConflictDoNothing()
-      .returning({ id: facebookLeadAdsLeadModel.id })
-    return row ?? null
+      }
+      if (mode === "receipts") {
+        await insertReceipt({ ...props, state: "received" }, tx)
+        return { kind: "receipt" }
+      }
+      await lockLeadIdentity(identity, tx)
+      if (await isLeadIdentityErased(identity, tx)) {
+        return { kind: "skipped" }
+      }
+      // Any row of any engine: a lead another automation, or the receipt engine, already has.
+      const existing = await tx.execute<Record<string, unknown>>(sql`
+        SELECT 1 FROM "FacebookLeadAdsLead" AS lead
+        LEFT JOIN "FacebookLeadAdsAutomation" AS automation ON automation."id" = lead."automationId"
+        WHERE lead."network" = ${identity.network}
+          AND lead."leadgenId" = ${identity.leadgenId}
+          AND COALESCE(lead."workspaceId", automation."workspaceId") = ${identity.workspaceId}::bigint
+        LIMIT 1
+      `)
+      if (existing.rows.length > 0) {
+        return { kind: "skipped" }
+      }
+      const [row] = await tx
+        .insert(facebookLeadAdsLeadModel)
+        .values({
+          id: createId(),
+          automationId: props.automationId,
+          workspaceId: props.workspaceId,
+          leadgenId: props.leadgenId,
+          formId: props.formId,
+          formName: props.formName ?? null,
+          adgroupId: props.adgroupId ?? null,
+          engineProtocol: LEGACY_ATTEMPT_PROTOCOL,
+          legacyHeartbeatAt: sql`now()`,
+        })
+        .onConflictDoNothing()
+        .returning({ id: facebookLeadAdsLeadModel.id })
+      return row ? { kind: "claimed", id: row.id } : { kind: "skipped" }
+    })
+  }
+
+  /**
+   * Store a lead as a receipt without processing it. With `onlyInReceiptsMode` it does nothing
+   * (and returns false) while the rollout is in legacy mode; without it the row is stored in
+   * either mode (a quarantined lead). The rollout row is read first, then the identity lock.
+   */
+  async acceptReceipt(
+    input: LeadReceiptInput & {
+      state: "received" | "quarantined"
+      onlyInReceiptsMode: boolean
+    },
+  ): Promise<boolean> {
+    return await db.transaction(async (tx) => {
+      const mode = await readRolloutModeForShare(tx)
+      if (input.onlyInReceiptsMode && mode !== "receipts") {
+        return false
+      }
+      await insertReceipt(input, tx)
+      return true
+    })
   }
 
   /**
@@ -202,11 +403,108 @@ class FacebookLeadAdsLeadService extends BaseService {
       .where(eq(facebookLeadAdsLeadModel.id, props.id))
   }
 
-  async setContactId(props: { id: string; contactId: string }) {
+  /** Proof of life of a running attempt; a superseded or finished attempt writes nothing. */
+  async touchHeartbeat(props: { id: string }) {
     await db
       .update(facebookLeadAdsLeadModel)
-      .set({ contactId: props.contactId })
-      .where(eq(facebookLeadAdsLeadModel.id, props.id))
+      .set({ legacyHeartbeatAt: sql`now()` })
+      .where(
+        and(
+          eq(facebookLeadAdsLeadModel.id, props.id),
+          sql`${facebookLeadAdsLeadModel.legacyDoneAt} IS NULL`,
+          sql`${facebookLeadAdsLeadModel.legacySupersededAt} IS NULL`,
+        ),
+      )
+  }
+
+  /** Whether the attempt still owns its claim: the row exists and nobody superseded it. */
+  async isAttemptCurrent(props: { id: string }): Promise<boolean> {
+    const row = await db.query.facebookLeadAdsLeadModel.findFirst({
+      where: { id: props.id },
+      columns: { legacySupersededAt: true },
+    })
+    return row !== undefined && row.legacySupersededAt === null
+  }
+
+  /** The last statement of a finished attempt: the lead is handled. A superseded attempt records nothing. */
+  async markAttemptDone(props: { id: string }) {
+    await db
+      .update(facebookLeadAdsLeadModel)
+      .set({ legacyDoneAt: sql`now()` })
+      .where(
+        and(
+          eq(facebookLeadAdsLeadModel.id, props.id),
+          sql`${facebookLeadAdsLeadModel.legacySupersededAt} IS NULL`,
+        ),
+      )
+  }
+
+  /**
+   * What the receipt engine does with a lead the first processor may also hold (run at
+   * processing time, in a transaction that already holds the rollout row `FOR SHARE`). A
+   * finished attempt, or a row from code that predates the markers, means handled; an attempt
+   * with a fresh heartbeat is alive, so wait for it; a stale one is dead or wedged and is
+   * superseded by a conditional update whose affected rows are checked: on zero the rows are
+   * read again, because zero does not prove completion (the attempt may have finished or
+   * renewed its heartbeat in between).
+   */
+  async arbitrateLegacyAttempt(
+    identity: LeadIdentity,
+    tx: Transaction,
+    rereads = 0,
+  ): Promise<LegacyArbitration> {
+    await lockLeadIdentity(identity, tx)
+    const rows = await legacyAttemptRows(identity, tx)
+    if (rows.some((row) => row.done || row.engineProtocol === null)) {
+      return { decision: "handled" }
+    }
+    const live = rows.filter((row) => !(row.superseded || row.stale))
+    if (live.length > 0) {
+      const until = Math.max(
+        ...live.map((row) => new Date(row.waitUntil).getTime()),
+      )
+      return { decision: "wait", until: new Date(until) }
+    }
+    const stale = rows.filter((row) => !row.superseded)
+    for (const row of stale) {
+      const superseded = await tx.execute<Record<string, unknown>>(sql`
+        UPDATE "FacebookLeadAdsLead" SET "legacySupersededAt" = now()
+        WHERE "id" = ${row.id}::bigint
+          AND "legacyDoneAt" IS NULL AND "legacySupersededAt" IS NULL
+          AND COALESCE("legacyHeartbeatAt", "createdAt") < now() - make_interval(mins => ${LEGACY_HEARTBEAT_STALE_MINUTES})
+        RETURNING "id"
+      `)
+      if (superseded.rows.length === 0) {
+        if (rereads >= ARBITRATION_MAX_REREADS) {
+          return {
+            decision: "wait",
+            until: new Date(Date.now() + ARBITRATION_RETRY_SECONDS * 1000),
+          }
+        }
+        return await this.arbitrateLegacyAttempt(identity, tx, rereads + 1)
+      }
+    }
+    return { decision: "process" }
+  }
+
+  /** Records a new contact's identity inside the transaction that creates it; throws `AdsLeadErasedError` when erased. */
+  async linkNewContact(
+    input: LeadIdentity & { contactId: string },
+    tx: Transaction,
+  ) {
+    await adsLeadIdentityRepository.linkContact(input, tx)
+  }
+
+  /**
+   * Links the lead to a contact that already exists, in one transaction with the contact row
+   * locked (see `linkExistingContact`). False when the contact is gone.
+   */
+  async linkExistingContact(
+    input: LeadIdentity & { contactId: string; leadId: string },
+  ): Promise<boolean> {
+    return await db.transaction((tx) =>
+      adsLeadIdentityRepository.linkExistingContact(input, tx),
+    )
   }
 
   async setFormName(props: { id: string; formName: string }) {
@@ -244,15 +542,24 @@ class FacebookLeadAdsLeadService extends BaseService {
   }
 
   /**
-   * The contact's newest lead, scoped to the workspace through its automation.
-   * Backs the `{{last_lead_id}}`-style variables: one indexed `LIMIT 1` read
-   * (FacebookLeadAdsLead_contactId_createdAt_idx).
+   * The contact's newest Meta lead of the workspace. Backs the `{{last_lead_id}}`-style
+   * variables: one indexed `LIMIT 1` read (FacebookLeadAdsLead_contactId_createdAt_idx).
+   * The workspace is the lead's own, or its automation's while the backfill has not filled
+   * it; a lead whose automation is gone (a receipt-engine lead) still counts. Leads of
+   * other networks are not Meta Lead Ads and keep out of these variables.
    */
   async findLatestByContact(props: { workspaceId: string; contactId: string }) {
     return await db.query.facebookLeadAdsLeadModel.findFirst({
       where: {
         contactId: props.contactId,
-        automation: { workspaceId: props.workspaceId },
+        network: LEGACY_LEAD_NETWORK,
+        OR: [
+          { workspaceId: props.workspaceId },
+          {
+            workspaceId: { isNull: true },
+            automation: { workspaceId: props.workspaceId },
+          },
+        ],
       },
       orderBy: { createdAt: "desc" },
       columns: {

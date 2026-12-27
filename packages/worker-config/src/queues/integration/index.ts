@@ -4,6 +4,7 @@ import type {
   ConversationStepChallenge,
   EmailTrackingPhase,
   IntegrationType,
+  LeadReceiptScope,
   ProviderAccountEventDetail,
   ProviderAccountEventKind,
   ProviderAccountRouteScope,
@@ -1545,6 +1546,8 @@ export type IntegrationJobProcessLeadgen = {
     leadgenId: string
     formId: string
     adgroupId?: string
+    /** Who accepted the delivery, stamped at ingress; absent on a job queued by older code. */
+    receiptScope?: LeadReceiptScope
   }
 }
 

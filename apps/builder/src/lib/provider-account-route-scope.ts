@@ -8,6 +8,7 @@ import {
   type IntegrationJobMessageStatus,
   type IntegrationJobProviderAccountEvent,
 } from "@chatbotx.io/worker-config"
+import { stampLeadgenReceipt } from "@/lib/lead-receipt-stamp"
 import { logger } from "@/lib/log"
 
 /**
@@ -43,8 +44,15 @@ type AddArgs = Parameters<ContextQueue["add"]>
  * bookkeeping and is routed to `low`.
  */
 const ingressJobStampers: Partial<
-  Record<AddArgs[0], (job: IntegrationJobData) => Promise<IntegrationJobData>>
+  Record<
+    AddArgs[0],
+    (
+      job: IntegrationJobData,
+      routeScope: ProviderAccountRouteScope | undefined,
+    ) => Promise<IntegrationJobData>
+  >
 > = {
+  [IntegrationJobAction.processLeadgen]: stampLeadgenReceipt,
   [IntegrationJobAction.messageStatus]: async (job) => {
     const statusJob = job as IntegrationJobMessageStatus
     const continuesFlow = await messageStatusBranchService.continuesFlow({
@@ -75,7 +83,7 @@ export const addRouteScopedJob = async (
   if (name !== IntegrationJobAction.providerAccountEvent) {
     const stamp = ingressJobStampers[name]
     return await enqueueIntegrationJob(
-      stamp ? await stamp(payload) : payload,
+      stamp ? await stamp(payload, routeScope) : payload,
       options,
     )
   }

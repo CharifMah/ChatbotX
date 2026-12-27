@@ -12,12 +12,16 @@ vi.mock("@chatbotx.io/worker-config", () => ({
   IntegrationJobAction: {
     providerAccountEvent: "providerAccountEvent",
     messageStatus: "messageStatus",
+    processLeadgen: "processLeadgen",
   },
   enqueueIntegrationJob: (job: { type: string }, options: unknown) =>
     addMock(job.type, job, options),
 }))
 vi.mock("@chatbotx.io/business", () => ({
   messageStatusBranchService: { continuesFlow: continuesFlowMock },
+}))
+vi.mock("@/lib/lead-receipt-stamp", () => ({
+  stampLeadgenReceipt: vi.fn(),
 }))
 vi.mock("@/lib/log", () => ({
   logger: { error: loggerError, warn: vi.fn(), info: vi.fn(), debug: vi.fn() },
