@@ -23,6 +23,7 @@ export type DeliveryRouting = {
 /**
  * A webhook queue that also answers whether its route may speak for a channel account, for the
  * handlers that act on an account without going through the queue (WhatsApp call signaling).
+ * An account that does not resolve is not owned.
  */
 export type AccountScopedQueue = ContextQueue & {
   ownsAccount: (routing: DeliveryRouting) => Promise<boolean>
@@ -34,10 +35,21 @@ type OwnedRouteScope = Extract<
   { kind: "platform" | "credentialOwner" }
 >
 
+/**
+ * A route whose delivery is authenticated by the account's own secret (TikTok signs with the
+ * connected account's client secret), so it speaks for no shared app and has no ownership to
+ * judge. Named explicitly so that a route with no scope at all can never mean "unguarded".
+ */
+export const ACCOUNT_BOUND_ROUTE = { kind: "accountBound" } as const
+type AccountBoundRoute = typeof ACCOUNT_BOUND_ROUTE
+
+/** Who a webhook route speaks for; every route states one. */
+export type WebhookRoute = ProviderAccountRouteScope | AccountBoundRoute
+
 export const isOwnedRouteScope = (
-  routeScope: ProviderAccountRouteScope | undefined,
-): routeScope is OwnedRouteScope =>
-  routeScope?.kind === "platform" || routeScope?.kind === "credentialOwner"
+  route: WebhookRoute,
+): route is OwnedRouteScope =>
+  route.kind === "platform" || route.kind === "credentialOwner"
 
 export const toRouteAuthority = (
   routeScope: OwnedRouteScope,
@@ -141,6 +153,8 @@ export const judgeDeliveryRoute = async (
   }
 }
 
+type AccountStanding = "owned" | "unresolved" | "foreign"
+
 /**
  * Ingress check for a delivery that came through the platform route or an owner's custom-domain
  * route: a validly signed delivery proves its sender holds that app's secret, not that the
@@ -160,12 +174,15 @@ export const createRouteOwnershipGuard = (
   alsoAppIds?: readonly string[],
 ) => {
   const route = toRouteAuthority(routeScope, alsoAppIds)
-  const verdicts = new Map<string, Promise<boolean>>()
+  const standings = new Map<string, Promise<AccountStanding>>()
 
-  const judge = async (routing: DeliveryRouting): Promise<boolean> => {
+  const judge = async (routing: DeliveryRouting): Promise<AccountStanding> => {
     const judgement = await judgeDeliveryRoute(route, routing)
-    if (!judgement || judgement.verdict === "authorised") {
-      return true
+    if (!judgement) {
+      return "unresolved"
+    }
+    if (judgement.verdict === "authorised") {
+      return "owned"
     }
     const logFields = {
       ...routing,
@@ -179,23 +196,32 @@ export const createRouteOwnershipGuard = (
         logFields,
         "Channel delivery accepted without an app match: the account stored no app id",
       )
-      return true
+      return "owned"
     }
     logger.warn(
       logFields,
       "Channel delivery dropped: its route does not own the account",
     )
-    return false
+    return "foreign"
   }
 
-  return (routing: DeliveryRouting): Promise<boolean> => {
+  const standingOf = (routing: DeliveryRouting): Promise<AccountStanding> => {
     const key = `${routing.integrationType}:${routing.integrationIdentifier}`
-    const cached = verdicts.get(key)
+    const cached = standings.get(key)
     if (cached) {
       return cached
     }
-    const verdict = judge(routing)
-    verdicts.set(key, verdict)
-    return verdict
+    const standing = judge(routing)
+    standings.set(key, standing)
+    return standing
+  }
+
+  return {
+    /** For a job to enqueue: only a foreign account is refused (an unresolved one has nothing the worker can act on). */
+    allows: async (routing: DeliveryRouting): Promise<boolean> =>
+      (await standingOf(routing)) !== "foreign",
+    /** For a handler that acts on the account itself: an unresolved account is not owned. */
+    owns: async (routing: DeliveryRouting): Promise<boolean> =>
+      (await standingOf(routing)) === "owned",
   }
 }

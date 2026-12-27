@@ -15,6 +15,7 @@ import {
   createRouteOwnershipGuard,
   isOwnedRouteScope,
   readDeliveryRouting,
+  type WebhookRoute,
 } from "@/lib/route-ownership"
 
 /**
@@ -54,7 +55,7 @@ const ingressJobStampers: Partial<
     AddArgs[0],
     (
       job: IntegrationJobData,
-      routeScope: ProviderAccountRouteScope | undefined,
+      route: WebhookRoute,
     ) => Promise<IntegrationJobData | null>
   >
 > = {
@@ -75,8 +76,9 @@ const ingressJobStampers: Partial<
  * WABA/page-level account, not a phone number, so it carries no inbox
  * identifier to authorise against: the route that authenticated the delivery
  * stamps who it speaks for (and puts itself in the job id), and the worker only
- * touches connections inside that scope. With no scope the route could not say
- * who it speaks for, so the event is dropped loudly rather than half applied.
+ * touches connections inside that scope. A route bound to its own account
+ * speaks for no app, so it has no such event to deliver and one is dropped
+ * loudly rather than half applied.
  * Every other job is enqueued as-is, after any ingress stamp that its routing
  * depends on (`ingressJobStampers`, which may drop it); `enqueueIntegrationJob` then picks the queue.
  */
@@ -84,21 +86,22 @@ export const addRouteScopedJob = async (
   name: AddArgs[0],
   payload: AddArgs[1],
   options: AddArgs[2],
-  routeScope: ProviderAccountRouteScope | undefined,
+  route: WebhookRoute,
 ) => {
   if (name !== IntegrationJobAction.providerAccountEvent) {
     const stamp = ingressJobStampers[name]
-    const stamped = stamp ? await stamp(payload, routeScope) : payload
+    const stamped = stamp ? await stamp(payload, route) : payload
     // A stamper returns null for a delivery its route may not make: nothing is enqueued.
     return stamped ? await enqueueIntegrationJob(stamped, options) : undefined
   }
-  if (!routeScope) {
+  if (route.kind === "accountBound") {
     logger.error(
       { name },
-      "Provider account event dropped: the webhook credential has no app id to scope it",
+      "Provider account event dropped: an account-bound route speaks for no app",
     )
     return
   }
+  const routeScope = route
 
   // `name` identifies the job type, so the payload is the account event job.
   const job = payload as IntegrationJobProviderAccountEvent
@@ -114,40 +117,41 @@ export const addRouteScopedJob = async (
 }
 
 /**
- * The integration queue of a platform or custom-domain webhook route. Provider account events are
- * scoped to `routeScope`; leadgen is judged and stamped by its own ingress stamp; every other job
- * names a channel account, and is enqueued only when the route may speak for that account
- * (`createRouteOwnershipGuard`). A job that names no account has nothing to judge, so it is dropped.
+ * The integration queue of a webhook route. Provider account events are scoped to the route;
+ * leadgen is judged and stamped by its own ingress stamp; on the platform and owner routes every
+ * other job names a channel account and is enqueued only when the route may speak for it
+ * (`createRouteOwnershipGuard`). A job that names no account has nothing to judge, so it is
+ * dropped. A manual or account-bound route authenticates its own account, so its jobs pass.
  */
 export const createRouteScopedQueue = (
-  routeScope: ProviderAccountRouteScope | undefined,
+  route: WebhookRoute,
   /** Other apps the route's credential also verifies. */
   alsoAppIds?: readonly string[],
 ): AccountScopedQueue => {
-  const owns = isOwnedRouteScope(routeScope)
-    ? createRouteOwnershipGuard(routeScope, alsoAppIds)
+  const guard = isOwnedRouteScope(route)
+    ? createRouteOwnershipGuard(route, alsoAppIds)
     : undefined
   return {
-    ownsAccount: async (routing) => (owns ? await owns(routing) : true),
+    ownsAccount: async (routing) => (guard ? await guard.owns(routing) : true),
     add: async (name, payload, options) => {
       if (
-        owns &&
+        guard &&
         name !== IntegrationJobAction.providerAccountEvent &&
         name !== IntegrationJobAction.processLeadgen
       ) {
         const routing = readDeliveryRouting(payload)
         if (!routing) {
           logger.error(
-            { name, routeFamily: routeScope?.kind },
+            { name, routeFamily: route.kind },
             "Channel delivery dropped: the job names no account to judge its route against",
           )
           return
         }
-        if (!(await owns(routing))) {
+        if (!(await guard.allows(routing))) {
           return
         }
       }
-      return await addRouteScopedJob(name, payload, options, routeScope)
+      return await addRouteScopedJob(name, payload, options, route)
     },
   }
 }

@@ -1371,6 +1371,7 @@ const enqueueVoipConnectSignaling = async (
         }
         try {
           await whatsappVoipSignalingService.captureOutboundAnswer({
+            phoneNumberId: payload.phoneNumberId,
             attemptId: event.bizOpaqueCallbackData ?? "",
             wacid: event.wacid,
             sdp: event.session.sdp,
@@ -1444,6 +1445,7 @@ const enqueueNativeCallCapture = async (
       }
       try {
         await whatsappVoipSignalingService.captureNativeRecordingAvailable({
+          phoneNumberId: payload.phoneNumberId,
           wacid: event.wacid,
           audioMediaId: event.audio.mediaId,
           audioUrl: event.audio.url,
@@ -1477,6 +1479,7 @@ const enqueueNativeCallCapture = async (
       }
       try {
         await whatsappVoipSignalingService.captureNativeTranscriptAvailable({
+          phoneNumberId: payload.phoneNumberId,
           wacid: event.wacid,
           documentMediaId: event.document.mediaId,
           documentUrl: event.document.url,

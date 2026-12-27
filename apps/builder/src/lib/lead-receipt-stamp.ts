@@ -1,5 +1,4 @@
 import { buildLeadReceiptScope } from "@chatbotx.io/business/ads-lead/receipt-scope"
-import type { ProviderAccountRouteScope } from "@chatbotx.io/database/partials"
 import type {
   IntegrationJobData,
   IntegrationJobProcessLeadgen,
@@ -9,6 +8,7 @@ import {
   isOwnedRouteScope,
   judgeDeliveryRoute,
   toRouteAuthority,
+  type WebhookRoute,
 } from "@/lib/route-ownership"
 
 /**
@@ -26,7 +26,7 @@ import {
  */
 export const stampLeadgenReceipt = async (
   job: IntegrationJobData,
-  routeScope: ProviderAccountRouteScope | undefined,
+  routeScope: WebhookRoute,
 ): Promise<IntegrationJobData | null> => {
   const leadJob = job as IntegrationJobProcessLeadgen
   if (!isOwnedRouteScope(routeScope)) {

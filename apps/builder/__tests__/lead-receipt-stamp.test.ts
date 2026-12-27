@@ -151,8 +151,12 @@ describe("a lead delivery is accepted only through the route that owns its Page"
     })
   })
 
-  test("a route with no scope is enqueued unstamped, for the worker to quarantine", async () => {
-    await deliver(undefined)
+  test("a manual-integration route is enqueued unstamped, for the worker to quarantine", async () => {
+    await deliver({
+      kind: "manualIntegration",
+      integrationId: "int-1",
+      workspaceId: "ws-1",
+    })
 
     expect(enqueue).toHaveBeenCalledOnce()
     expect(enqueuedData().receiptScope).toBeUndefined()

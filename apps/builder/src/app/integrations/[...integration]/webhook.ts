@@ -34,6 +34,7 @@ import {
   createRouteScopedQueue,
 } from "@/lib/provider-account-route-scope"
 import {
+  ACCOUNT_BOUND_ROUTE,
   type AccountScopedQueue,
   type DeliveryRouting,
   readDeliveryRouting,
@@ -118,7 +119,7 @@ const resolveRouteScope = (
 
 const createCredentialScopedQueue = (
   ownerId: string,
-  routeScope: ProviderAccountRouteScope | undefined,
+  routeScope: ProviderAccountRouteScope,
   /** Set on an app-bound route: the app id the destination's stored auth must carry. */
   requiredAppId?: string,
 ): AccountScopedQueue => {
@@ -397,6 +398,16 @@ export const handleWebhook = async (
     settings,
   )
 
+  // A route that cannot say which app it speaks for cannot be judged against an account's app,
+  // so it fails closed instead of running unguarded.
+  if (!routeScope) {
+    logger.warn(
+      { integrationType },
+      "Integration webhook rejected: its credential has no app id to scope the route",
+    )
+    return notConfigured()
+  }
+
   const queue = credentialOwnerId
     ? createCredentialScopedQueue(credentialOwnerId, routeScope, requiredAppId)
     : createRouteScopedQueue(routeScope, readCredentialLegacyAppIds(settings))
@@ -470,6 +481,18 @@ const handleThreadsWebhook = async (req: NextRequest) => {
     return notConfigured()
   }
 
+  const routeScope = resolveRouteScope(
+    credential.userId ?? undefined,
+    credential.config,
+  )
+  if (!routeScope) {
+    logger.warn(
+      { integrationType: "threads" },
+      "Threads webhook rejected: its credential has no app id to scope the route",
+    )
+    return notConfigured()
+  }
+
   const redirectUrl = new URL(
     `/integrations/${integration.name}/callback`,
     req.nextUrl,
@@ -488,9 +511,7 @@ const handleThreadsWebhook = async (req: NextRequest) => {
       } as any,
       req,
       // The app's owner speaks only for accounts connected through it.
-      queue: createRouteScopedQueue(
-        resolveRouteScope(credential.userId ?? undefined, credential.config),
-      ),
+      queue: createRouteScopedQueue(routeScope),
     })
 
     return new Response(result as BodyInit)
@@ -723,7 +744,7 @@ const handleTiktokWebhook = async (req: NextRequest, credentialId?: string) => {
       await integration.handleRequest({
         config: tiktokConfig,
         req: reqWithBody,
-        queue: createRouteScopedQueue(undefined),
+        queue: createRouteScopedQueue(ACCOUNT_BOUND_ROUTE),
       })
     } catch (e: unknown) {
       logger.warn(
@@ -769,7 +790,7 @@ const handleTiktokWebhook = async (req: NextRequest, credentialId?: string) => {
       config: tiktokConfig,
       req: reqWithBody,
       // Routed through `enqueueIntegrationJob` so echoes reach the `low` queue.
-      queue: createRouteScopedQueue(undefined),
+      queue: createRouteScopedQueue(ACCOUNT_BOUND_ROUTE),
     })
 
     return new Response(result as BodyInit)

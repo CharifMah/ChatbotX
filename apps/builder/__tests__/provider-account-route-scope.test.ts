@@ -88,26 +88,26 @@ describe("addRouteScopedJob", () => {
     expect(job.data.routeScope).toEqual(owner("owner-1"))
   })
 
-  test("drops the event and logs when the route has no scope", async () => {
+  test("drops the event and logs on a route bound to its own account, which speaks for no app", async () => {
     await addRouteScopedJob(
       "providerAccountEvent",
       accountEventJob,
       { jobId: BASE_JOB_ID },
-      undefined,
+      { kind: "accountBound" },
     )
 
     expect(addMock).not.toHaveBeenCalled()
     expect(loggerError).toHaveBeenCalledOnce()
   })
 
-  test("passes every other job through untouched, scope or not", async () => {
+  test("passes every other job through untouched on an account-bound route", async () => {
     const messageJob = { type: "incomingMessage", data: { id: "1" } }
 
     await addRouteScopedJob(
       "incomingMessage",
       messageJob,
       { jobId: "wa-msg-1" },
-      undefined,
+      { kind: "accountBound" },
     )
 
     expect(addMock).toHaveBeenCalledWith("incomingMessage", messageJob, {
@@ -136,7 +136,7 @@ describe("message status routing stamp", () => {
       "messageStatus",
       statusJob,
       { jobId: "wa-status-1" },
-      undefined,
+      { kind: "accountBound" },
     )
 
     expect(continuesFlowMock).toHaveBeenCalledWith({
@@ -158,7 +158,7 @@ describe("message status routing stamp", () => {
       "messageStatus",
       { ...statusJob, data: { ...statusJob.data, continuesFlow: true } },
       undefined,
-      undefined,
+      { kind: "accountBound" },
     )
 
     const [, job] = addMock.mock.calls[0] as [

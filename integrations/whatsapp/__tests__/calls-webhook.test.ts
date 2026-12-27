@@ -1752,6 +1752,7 @@ describe("webhookHandler VoIP-mode connect signaling", () => {
     expect(mockCaptureConnectOffer).not.toHaveBeenCalled()
     expect(mockRejectUnprocessableConnect).not.toHaveBeenCalled()
     expect(mockCaptureOutboundAnswer).toHaveBeenCalledWith({
+      phoneNumberId: "phone-1",
       attemptId: "attempt-1",
       wacid: "wacid.OUT-1",
       sdp: "v=0...ANSWER_SDP...",
@@ -1784,6 +1785,7 @@ describe("webhookHandler VoIP-mode connect signaling", () => {
     ).resolves.toBe("ok")
 
     expect(mockCaptureOutboundAnswer).toHaveBeenCalledWith({
+      phoneNumberId: "phone-1",
       attemptId: "",
       wacid: "wacid.OUT-2",
       sdp: "v=0...ANSWER_SDP...",
@@ -1864,6 +1866,7 @@ describe("webhookHandler VoIP-mode connect signaling", () => {
     expect(middlewareHandlePost).not.toHaveBeenCalled()
     // …while our own outbound-answer handling still runs.
     expect(mockCaptureOutboundAnswer).toHaveBeenCalledWith({
+      phoneNumberId: "phone-1",
       attemptId: "attempt-noprofile",
       wacid: "wacid.OUT-NOPROFILE",
       sdp: "v=0...ANSWER_SDP...",
@@ -1953,6 +1956,7 @@ describe("webhookHandler Meta-native call recording/transcript capture", () => {
     // The generic `whatsappCallEvent` job still fires alongside the capture.
     expect(queueAdd).toHaveBeenCalledTimes(1)
     expect(mockCaptureNativeRecordingAvailable).toHaveBeenCalledWith({
+      phoneNumberId: "phone-1",
       wacid: "wacid.REC-1",
       audioMediaId: "media-rec-1",
       audioUrl: "https://lookaside.fbsbx.com/rec-1",
@@ -1992,6 +1996,7 @@ describe("webhookHandler Meta-native call recording/transcript capture", () => {
 
     expect(queueAdd).toHaveBeenCalledTimes(1)
     expect(mockCaptureNativeTranscriptAvailable).toHaveBeenCalledWith({
+      phoneNumberId: "phone-1",
       wacid: "wacid.TRX-1",
       documentMediaId: "media-doc-1",
       documentUrl: "https://lookaside.fbsbx.com/doc-1",

@@ -137,6 +137,18 @@ describe("threads webhook routing", () => {
     expect(threadsFindDecryptedByClientId).not.toHaveBeenCalled()
   })
 
+  test("returns 404 when the credential has no app id to scope the route", async () => {
+    threadsFindDecryptedByClientId.mockResolvedValueOnce({
+      config: { clientSecret: "secret-1" },
+      userId: "reseller-1",
+    })
+
+    const response = await handleWebhook("threads", request())
+
+    expect(response.status).toBe(404)
+    expect(threadsHandleRequest).not.toHaveBeenCalled()
+  })
+
   test("returns 404 when the appId does not resolve to a configured credential", async () => {
     threadsFindDecryptedByClientId.mockResolvedValueOnce(undefined)
 

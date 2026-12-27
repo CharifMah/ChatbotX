@@ -47,6 +47,7 @@ vi.mock("@/lib/log", () => ({
 }))
 
 import { createRouteScopedQueue } from "@/lib/provider-account-route-scope"
+import { ACCOUNT_BOUND_ROUTE } from "@/lib/route-ownership"
 
 /** One job per channel that enters through the platform and custom-domain routes. */
 const deliveries = {
@@ -259,6 +260,18 @@ describe("route ownership at ingress", () => {
     expect(enqueue).not.toHaveBeenCalled()
   })
 
+  test("a handler that acts without the queue does not own an account that does not resolve", async () => {
+    identify.mockRejectedValue(new IntegrationNotFoundError("gone"))
+    const account = {
+      integrationType: "whatsapp",
+      integrationIdentifier: "acct-1",
+    }
+
+    await expect(
+      createRouteScopedQueue(platform).ownsAccount(account),
+    ).resolves.toBe(false)
+  })
+
   test("a job that names no account is dropped loudly", async () => {
     await createRouteScopedQueue(platform).add(
       "incomingMessage",
@@ -270,13 +283,13 @@ describe("route ownership at ingress", () => {
     expect(error).toHaveBeenCalledOnce()
   })
 
-  test("a manual integration route and a route with no scope are not judged here", async () => {
+  test("a manual integration route and an account-bound route are not judged here", async () => {
     await deliver(deliveries.whatsapp, {
       kind: "manualIntegration",
       integrationId: "int-1",
       workspaceId: "ws-1",
     })
-    await deliver(deliveries.messenger, undefined)
+    await deliver(deliveries.messenger, ACCOUNT_BOUND_ROUTE)
 
     expect(enqueue).toHaveBeenCalledTimes(2)
     expect(identify).not.toHaveBeenCalled()
