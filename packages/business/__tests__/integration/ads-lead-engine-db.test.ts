@@ -642,7 +642,7 @@ describe.skipIf(!throwaway)("ads lead engine (production paths)", async () => {
       const { id } = await receipt()
       const lease = await claimLease(id)
 
-      const input = { fieldKey: "email", valueHash: "h" }
+      const input = "email"
       await expect(
         adsLeadReceiptService.reserveMappingField(lease, input),
       ).resolves.toBe(true)

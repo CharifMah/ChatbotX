@@ -59,7 +59,6 @@ CREATE TABLE IF NOT EXISTS "AdsLeadMappingOp" (
 	"workspaceId" bigint NOT NULL,
 	"leadId" bigint NOT NULL,
 	"fieldKey" text NOT NULL,
-	"valueHash" text NOT NULL,
 	"appliedAt" timestamp(6) with time zone NOT NULL
 );
 --> statement-breakpoint

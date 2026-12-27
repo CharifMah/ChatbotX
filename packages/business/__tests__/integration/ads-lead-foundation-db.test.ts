@@ -468,7 +468,7 @@ describe.skipIf(!databaseUrl)(
           sql`INSERT INTO "AdsLeadEvent" ("id","workspaceId","leadId","kind","version","payload") VALUES (${newId()}, ${workspaceId}, ${receipt}, 'received', 0, '{}')`,
         )
         await db.execute(
-          sql`INSERT INTO "AdsLeadMappingOp" ("id","workspaceId","leadId","fieldKey","valueHash","appliedAt") VALUES (${newId()}, ${workspaceId}, ${receipt}, 'email', 'h', now())`,
+          sql`INSERT INTO "AdsLeadMappingOp" ("id","workspaceId","leadId","fieldKey","appliedAt") VALUES (${newId()}, ${workspaceId}, ${receipt}, 'email', now())`,
         )
         await db.execute(
           sql`INSERT INTO "AdsLeadErasure" ("workspaceId","network","leadgenId") VALUES (${workspaceId}, 'meta', 'tombstone')`,

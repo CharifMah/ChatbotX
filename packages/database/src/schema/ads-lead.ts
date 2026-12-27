@@ -99,7 +99,6 @@ export const adsLeadMappingOpModel = pgTable(
     workspaceId: workspaceIdColumn(),
     leadId: leadIdColumn(),
     fieldKey: text().notNull(),
-    valueHash: text().notNull(),
     appliedAt: timestamp(timestampConfig).notNull(),
   },
   (table) => [

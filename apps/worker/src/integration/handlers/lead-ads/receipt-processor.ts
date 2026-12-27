@@ -1,4 +1,3 @@
-import { createHash } from "node:crypto"
 import {
   AdsLeadErasedError,
   facebookLeadAdsAutomationService,
@@ -50,9 +49,6 @@ const failureReason = (error: unknown): string => {
     : "unexpected"
 }
 
-const hashValue = (value: string): string =>
-  createHash("sha256").update(value).digest("hex")
-
 type Page = Awaited<
   ReturnType<
     typeof integrationService.identifyInboxAndIntegrationAuthFromIdentifier
@@ -78,7 +74,7 @@ const mapAnswers = async (props: {
     }
     const isReserved = await adsLeadReceiptService.reserveMappingField(
       props.lease,
-      { fieldKey: entry.key, valueHash: hashValue(value) },
+      entry.key,
     )
     if (!isReserved) {
       continue

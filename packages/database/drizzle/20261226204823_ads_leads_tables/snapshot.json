@@ -1437,22 +1437,6 @@
       "row": {
         "schema": "public",
         "table": "AdsLeadMappingOp",
-        "name": "valueHash",
-        "type": "text",
-        "typeSchema": null,
-        "notNull": true,
-        "dimensions": 0,
-        "default": null,
-        "generated": null,
-        "identity": null,
-        "entityType": "columns"
-      }
-    },
-    {
-      "op": "create",
-      "row": {
-        "schema": "public",
-        "table": "AdsLeadMappingOp",
         "name": "appliedAt",
         "type": "timestamp(6) with time zone",
         "typeSchema": null,

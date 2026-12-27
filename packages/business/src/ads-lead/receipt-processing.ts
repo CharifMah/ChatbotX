@@ -264,12 +264,12 @@ export const adsLeadReceiptService = {
   /** Reserves one mapped field before it is applied; false when it was already applied (a retry skips it). */
   async reserveMappingField(
     lease: ReceiptLease,
-    input: { fieldKey: string; valueHash: string },
+    fieldKey: string,
   ): Promise<boolean> {
     await adsLeadReceiptService.assertHeld(lease)
     const result = await db.execute<Record<string, unknown>>(sql`
-      INSERT INTO "AdsLeadMappingOp" ("id", "workspaceId", "leadId", "fieldKey", "valueHash", "appliedAt")
-      VALUES (${createId()}::bigint, ${lease.workspaceId}::bigint, ${lease.id}::bigint, ${input.fieldKey}, ${input.valueHash}, now())
+      INSERT INTO "AdsLeadMappingOp" ("id", "workspaceId", "leadId", "fieldKey", "appliedAt")
+      VALUES (${createId()}::bigint, ${lease.workspaceId}::bigint, ${lease.id}::bigint, ${fieldKey}, now())
       ON CONFLICT ("leadId", "fieldKey") DO NOTHING
       RETURNING "id"
     `)
