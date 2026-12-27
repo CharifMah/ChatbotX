@@ -2,7 +2,11 @@ import {
   type LeadQueueConsumers,
   runAdsLeadRolloutController,
 } from "@chatbotx.io/business/ads-lead/rollout"
-import { integrationQueue, scheduleQueue } from "@chatbotx.io/worker-config"
+import {
+  adsLeadIntakeQueue,
+  integrationQueue,
+  scheduleQueue,
+} from "@chatbotx.io/worker-config"
 
 type QueueWithWorkers = {
   getWorkers: () => Promise<{ rawname?: string; name?: string }[]>
@@ -19,5 +23,6 @@ export const runAdsLeadRolloutControllerJob = () =>
     discoverConsumers: async (): Promise<LeadQueueConsumers> => ({
       integration: await consumerNames(integrationQueue as QueueWithWorkers),
       schedule: await consumerNames(scheduleQueue as QueueWithWorkers),
+      intake: await consumerNames(adsLeadIntakeQueue as QueueWithWorkers),
     }),
   })

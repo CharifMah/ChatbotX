@@ -40,7 +40,7 @@ vi.mock("@chatbotx.io/worker-config", () => ({
   enqueueIntegrationJob: enqueue,
 }))
 vi.mock("@/lib/lead-receipt-stamp", () => ({
-  stampLeadgenReceipt: vi.fn(async (job: unknown) => job),
+  routeLeadgenDelivery: vi.fn(async (job: unknown) => job),
 }))
 vi.mock("@/lib/log", () => ({
   logger: { error, warn, info: vi.fn(), debug: vi.fn() },

@@ -2,14 +2,21 @@
 
 import { beforeEach, describe, expect, test, vi } from "vitest"
 
-const { identify, resolveBinding, enqueue, warn, IntegrationNotFoundError } =
-  vi.hoisted(() => ({
-    identify: vi.fn(),
-    resolveBinding: vi.fn(),
-    enqueue: vi.fn(),
-    warn: vi.fn(),
-    IntegrationNotFoundError: class extends Error {},
-  }))
+const {
+  identify,
+  resolveBinding,
+  enqueue,
+  warn,
+  acceptAtIngress,
+  IntegrationNotFoundError,
+} = vi.hoisted(() => ({
+  identify: vi.fn(),
+  resolveBinding: vi.fn(),
+  enqueue: vi.fn(),
+  warn: vi.fn(),
+  acceptAtIngress: vi.fn(),
+  IntegrationNotFoundError: class extends Error {},
+}))
 
 vi.mock("@chatbotx.io/channel-registry/errors", () => ({
   IntegrationNotFoundError,
@@ -22,6 +29,9 @@ vi.mock("@chatbotx.io/channel-registry/registry", () => ({
 vi.mock("@chatbotx.io/business", () => ({
   webhookRouteService: { resolveBinding },
   messageStatusBranchService: { continuesFlow: vi.fn() },
+}))
+vi.mock("@chatbotx.io/business/ads-lead/ingress", () => ({
+  acceptLeadgenAtIngress: acceptAtIngress,
 }))
 vi.mock("@chatbotx.io/worker-config", () => ({
   IntegrationJobAction: {
@@ -74,6 +84,8 @@ beforeEach(() => {
     integrationRow: { id: "int-1", auth: { clientId: "app-1" } },
   })
   resolveBinding.mockResolvedValue(rootBinding)
+  // The engine is off unless a test turns receipts on.
+  acceptAtIngress.mockResolvedValue({ kind: "legacy" })
 })
 
 describe("a lead delivery is accepted only through the route that owns its Page", () => {
@@ -189,6 +201,87 @@ describe("a lead delivery is accepted only through the route that owns its Page"
     expect(enqueuedData().receiptScope).toBeUndefined()
 
     identify.mockRejectedValueOnce(new Error("db down"))
-    await expect(deliver(platform)).rejects.toThrow("db down")
+    await expect(deliver(platform)).rejects.toMatchObject({
+      httpStatusCode: 503,
+    })
+  })
+})
+
+describe("with the receipts engine on, the receipt is stored before the vendor is answered", () => {
+  beforeEach(() => {
+    acceptAtIngress.mockResolvedValue({ kind: "stored" })
+  })
+
+  test("a vouched delivery is stored as a receipt with its stamp and nothing is queued", async () => {
+    await deliver(platform)
+
+    expect(acceptAtIngress).toHaveBeenCalledWith({
+      workspaceId: "ws-1",
+      state: "received",
+      data: expect.objectContaining({
+        leadgenId: "1001",
+        receiptScope: expect.objectContaining({ workspaceId: "ws-1" }),
+      }),
+    })
+    expect(enqueue).not.toHaveBeenCalled()
+  })
+
+  test("a Page that stored no app id is stored quarantined, never as a receipt", async () => {
+    resolveBinding.mockResolvedValue({ ...rootBinding, pageAppId: null })
+
+    await deliver(platform)
+
+    expect(acceptAtIngress).toHaveBeenCalledWith({
+      workspaceId: "ws-1",
+      state: "quarantined",
+      data: expect.not.objectContaining({ receiptScope: expect.anything() }),
+    })
+    expect(enqueue).not.toHaveBeenCalled()
+  })
+
+  test("a route that does not own the Page stores nothing", async () => {
+    await deliver(ownerRoute("owner-2"))
+
+    expect(acceptAtIngress).not.toHaveBeenCalled()
+    expect(enqueue).not.toHaveBeenCalled()
+  })
+
+  test("a delivery that cannot be attributed is queued as before, for the worker", async () => {
+    await deliver({ kind: "accountBound" })
+
+    expect(acceptAtIngress).not.toHaveBeenCalled()
+    expect(enqueue).toHaveBeenCalledOnce()
+  })
+
+  test("a manual-integration route is stored quarantined in its own workspace, never as a receipt", async () => {
+    await deliver({
+      kind: "manualIntegration",
+      integrationId: "int-1",
+      workspaceId: "ws-9",
+    })
+
+    expect(acceptAtIngress).toHaveBeenCalledWith(
+      expect.objectContaining({ workspaceId: "ws-9", state: "quarantined" }),
+    )
+    expect(enqueue).not.toHaveBeenCalled()
+  })
+
+  test("when the engine went off between the check and the insert, the stamped job is queued for the first processor", async () => {
+    acceptAtIngress.mockResolvedValue({ kind: "legacy" })
+
+    await deliver(platform)
+
+    expect(enqueuedData()).toMatchObject({
+      receiptScope: expect.objectContaining({ workspaceId: "ws-1" }),
+    })
+  })
+
+  test("a storage failure is a 503 for the vendor to redeliver, and nothing is queued", async () => {
+    acceptAtIngress.mockRejectedValue(new Error("db down"))
+
+    await expect(deliver(platform)).rejects.toMatchObject({
+      httpStatusCode: 503,
+    })
+    expect(enqueue).not.toHaveBeenCalled()
   })
 })

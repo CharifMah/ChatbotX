@@ -108,6 +108,9 @@ vi.mock("../src/lib/logger", () => ({
 }))
 
 const mockLogProviderError = vi.fn()
+vi.mock("@chatbotx.io/business/ads-lead/ingress", () => ({
+  bringReceiptForward: vi.fn(),
+}))
 vi.mock("@chatbotx.io/business/error-log", () => ({
   logProviderError: (...args: unknown[]) => mockLogProviderError(...args),
 }))
@@ -630,7 +633,7 @@ describe("processLeadgen", () => {
 
     test("a delivery without a stamp is stored quarantined and never fetched or claimed", async () => {
       primeResolvers()
-      mockAcceptReceipt.mockResolvedValue(true)
+      mockAcceptReceipt.mockResolvedValue({ stored: true, receiptId: null })
       const { receiptScope: _omitted, ...unstamped } = JOB
 
       await processLeadgen(unstamped, bullJob())

@@ -27,6 +27,7 @@ import { isCloud } from "@/env"
 import { findIntegrationTelegramByBotId } from "@/features/integration-telegram/queries"
 import { findIntegrationTiktokByOpenId } from "@/features/integration-tiktok/queries"
 import { type IntegrationKey, integrations } from "@/integration"
+import { asRetryableLeadgenFailure } from "@/lib/lead-receipt-stamp"
 import { logger } from "@/lib/log"
 import { isBrokerHost } from "@/lib/oauth-broker"
 import {
@@ -204,7 +205,12 @@ const createCredentialScopedQueue = (
         return
       }
 
-      if (!(await belongsToOwner(routing))) {
+      // A failed ownership read of a lead is a 503 (the vendor redelivers), not a 400.
+      const isOwned =
+        name === IntegrationJobAction.processLeadgen
+          ? await asRetryableLeadgenFailure(() => belongsToOwner(routing))
+          : await belongsToOwner(routing)
+      if (!isOwned) {
         return
       }
 

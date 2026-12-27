@@ -222,6 +222,7 @@ describe.skipIf(!throwaway)("ads lead engine (production paths)", async () => {
   describe("rollout controller", () => {
     const consumers = (pid = "worker-1") => ({
       integration: [`prefix:w:leadProtocol=2;pid=${pid}`],
+      intake: [`prefix:w:leadProtocol=2;pid=${pid}`],
       schedule: [`prefix:w:leadProtocol=2;pid=${pid}`],
     })
 
@@ -258,10 +259,11 @@ describe.skipIf(!throwaway)("ads lead engine (production paths)", async () => {
       (await rows(sql`SELECT "mode" FROM "AdsLeadRollout" WHERE "id" = 1`))[0]
         ?.mode
 
-    test("stays dark while the ingress is not built, even with every other condition met", async () => {
+    test("never flips while the ingress is not ready, even with every other condition met", async () => {
       await makeFlippable()
 
       const decision = await runAdsLeadRolloutController({
+        ingressReady: false,
         discoverConsumers: () => Promise.resolve(consumers()),
       })
 
@@ -270,6 +272,16 @@ describe.skipIf(!throwaway)("ads lead engine (production paths)", async () => {
         reasons: ["ingressNotBuilt"],
       })
       expect(await mode()).toBe("legacy")
+    })
+
+    test("flips by default now that the ingress is built", async () => {
+      await makeFlippable()
+
+      await expect(
+        runAdsLeadRolloutController({
+          discoverConsumers: () => Promise.resolve(consumers()),
+        }),
+      ).resolves.toEqual({ kind: "flipped" })
     })
 
     test("flips once: receipts mode, a 15 minute quiet period, the processing floor raised", async () => {
@@ -359,7 +371,14 @@ describe.skipIf(!throwaway)("ads lead engine (production paths)", async () => {
         "a consumer whose pid has no heartbeat",
         { consumers: consumers("ghost") },
       ],
-      ["empty discovery", { consumers: { integration: [], schedule: [] } }],
+      [
+        "empty discovery",
+        { consumers: { integration: [], schedule: [], intake: [] } },
+      ],
+      [
+        "no consumer of the intake queue",
+        { consumers: { ...consumers(), intake: [] } },
+      ],
       ["failed discovery", { consumers: "throws" as const }],
     ])("fails closed on %s", async (_name, overrides) => {
       await makeFlippable()
@@ -452,7 +471,7 @@ describe.skipIf(!throwaway)("ads lead engine (production paths)", async () => {
           state: "received",
           onlyInReceiptsMode: true,
         }),
-      ).resolves.toBe(false)
+      ).resolves.toMatchObject({ stored: false })
       expect(
         await rows(
           sql`SELECT 1 FROM "FacebookLeadAdsLead" WHERE "leadgenId" = ${leadgenId}`,
@@ -797,6 +816,49 @@ describe.skipIf(!throwaway)("ads lead engine (production paths)", async () => {
       expect(
         new Date(deferred.nextAttemptAt as Date).getTime(),
       ).toBeGreaterThan(Date.now() + 10 * 60_000)
+    })
+  })
+
+  describe("receipt acceptance returns the receipt to bring forward", () => {
+    const accept = (
+      leadgenId: string,
+      state: "received" | "quarantined" = "received",
+    ) =>
+      facebookLeadAdsLeadService.acceptReceipt({
+        workspaceId,
+        leadgenId,
+        formId: "f",
+        route,
+        state,
+        onlyInReceiptsMode: false,
+      })
+
+    test("a new receipt and its redelivery name the same row; a quarantined or erased lead names none", async () => {
+      const leadgenId = nextLeadgenId()
+
+      const first = await accept(leadgenId)
+      const again = await accept(leadgenId)
+      const quarantined = await accept(nextLeadgenId(), "quarantined")
+      const erasedId = nextLeadgenId()
+      await db.execute(sql`
+        INSERT INTO "AdsLeadErasure" ("workspaceId", "network", "leadgenId") VALUES (${workspaceId}::bigint, 'meta', ${erasedId})
+      `)
+      const erased = await accept(erasedId)
+
+      expect(first.receiptId).toEqual(expect.any(String))
+      expect(again).toEqual(first)
+      expect(quarantined).toEqual({ stored: true, receiptId: null })
+      expect(erased).toEqual({ stored: true, receiptId: null })
+    })
+
+    test("a recovered quarantined row is the receipt to bring forward", async () => {
+      const { id, leadgenId } = await receipt("quarantined")
+      await setRollout(sql`"mode" = 'receipts'`)
+
+      await expect(accept(leadgenId)).resolves.toEqual({
+        stored: true,
+        receiptId: id,
+      })
     })
   })
 

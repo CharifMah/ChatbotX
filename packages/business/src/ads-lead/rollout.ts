@@ -16,7 +16,11 @@ const MIN_FLIP_PROTOCOL = 2
 const CONSUMER_NAME = /leadProtocol=(\d+);pid=([^;:\s]+)/
 
 /** The raw client names of the consumers of the queues that must run the new protocol. */
-export type LeadQueueConsumers = { integration: string[]; schedule: string[] }
+export type LeadQueueConsumers = {
+  integration: string[]
+  schedule: string[]
+  intake: string[]
+}
 
 export type AdsLeadRolloutDecision =
   | { kind: "flipped" }
@@ -82,6 +86,11 @@ const flipRefusals = async (
       input.consumers &&
       hasMatchingConsumer(
         input.consumers.integration,
+        nodes,
+        (node) => node.protocol >= MIN_FLIP_PROTOCOL,
+      ) &&
+      hasMatchingConsumer(
+        input.consumers.intake,
         nodes,
         (node) => node.protocol >= MIN_FLIP_PROTOCOL,
       ) &&

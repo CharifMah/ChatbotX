@@ -9,6 +9,7 @@ import {
 } from "@chatbotx.io/business/ads-lead/heartbeat"
 import { channelTypes } from "@chatbotx.io/database/partials"
 import {
+  type AdsLeadIntakeJobData,
   AIJobAction,
   aiAgentQueue,
   type CallTranscriptionJobData,
@@ -79,6 +80,7 @@ import {
 } from "./handlers/incoming-message-change"
 import { processLeadgen } from "./handlers/lead-ads"
 import { acceptLeadgenReceipt } from "./handlers/lead-ads/receipt"
+import { processDueReceipt } from "./handlers/lead-ads/receipt-scanner"
 import { processMarketingMessageWebhook } from "./handlers/marketing-message-webhook"
 import { handleMessageStatus } from "./handlers/message-status"
 import { handleSendMetaCapiEvent } from "./handlers/meta-conversions/send-meta-capi-event"
@@ -745,6 +747,19 @@ function startIntegrationWorker() {
       concurrency: 10,
       onFailed: handleVoipSignalingFailed,
     },
+  )
+
+  // A stored lead receipt brought forward: the row is the durable copy, this only starts it
+  // sooner than the scanner would. A receipt that is not due is left to the scanner.
+  createQueueWorker(
+    queueNames.enum.adsLeadIntake,
+    async (job: Job<AdsLeadIntakeJobData>) => {
+      await processDueReceipt({
+        id: job.data.data.receiptId,
+        workspaceId: job.data.data.workspaceId,
+      })
+    },
+    { concurrency: 5, name: adsLeadConsumerName() },
   )
 }
 

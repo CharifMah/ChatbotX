@@ -279,12 +279,15 @@ const legacyAttemptRows = async (
  * erased lead stores nothing. A receipt accepted inside the quiet period after a flip waits for
  * its end. In receipts mode a delivery that the current binding vouches for (`received`) also
  * recovers a quarantined row of the same identity in place: it becomes the normal receipt.
+ * Returns the id of the row now holding a receipt that waits to be processed (new, recovered, or
+ * the one a redelivery found), so the caller can bring it forward; null for an erased lead, a
+ * quarantined row and any other existing row.
  */
 const insertReceipt = async (
   input: LeadReceiptInput & { state: "received" | "quarantined" },
   rollout: { mode: AdsLeadRolloutMode; quietUntil: Date | null },
   tx: Transaction,
-): Promise<void> => {
+): Promise<string | null> => {
   const identity = {
     workspaceId: input.workspaceId,
     network: LEGACY_LEAD_NETWORK,
@@ -292,7 +295,7 @@ const insertReceipt = async (
   }
   await lockLeadIdentity(identity, tx)
   if (await isLeadIdentityErased(identity, tx)) {
-    return
+    return null
   }
   const nextAttemptAt = sql`GREATEST(now(), COALESCE(${rollout.quietUntil}::timestamptz, now()))`
   if (input.state === "received" && rollout.mode === "receipts") {
@@ -304,11 +307,12 @@ const insertReceipt = async (
         AND "leadgenId" = ${input.leadgenId} AND "state" = 'quarantined' AND "erasedAt" IS NULL
       RETURNING "id"
     `)
-    if (recovered.rows.length > 0) {
-      return
+    const recoveredId = recovered.rows[0]?.id
+    if (recoveredId !== undefined) {
+      return String(recoveredId)
     }
   }
-  await tx
+  const [inserted] = await tx
     .insert(facebookLeadAdsLeadModel)
     .values({
       id: createId(),
@@ -324,6 +328,16 @@ const insertReceipt = async (
       route: input.route,
     })
     .onConflictDoNothing()
+    .returning({ id: facebookLeadAdsLeadModel.id })
+  if (inserted) {
+    return input.state === "received" ? inserted.id : null
+  }
+  const existing = await tx.execute<{ id: string }>(sql`
+    SELECT "id"::text AS "id" FROM "FacebookLeadAdsLead"
+    WHERE "workspaceId" = ${input.workspaceId}::bigint AND "network" = ${identity.network}
+      AND "leadgenId" = ${input.leadgenId} AND "state" = 'received'
+  `)
+  return existing.rows[0]?.id ?? null
 }
 
 class FacebookLeadAdsLeadService extends BaseService {
@@ -397,22 +411,25 @@ class FacebookLeadAdsLeadService extends BaseService {
 
   /**
    * Store a lead as a receipt without processing it. With `onlyInReceiptsMode` it does nothing
-   * (and returns false) while the rollout is in legacy mode; without it the row is stored in
-   * either mode (a quarantined lead). The rollout row is read first, then the identity lock.
+   * (`stored: false`) while the rollout is in legacy mode; without it the row is stored in
+   * either mode (a quarantined lead). `receiptId` is the receipt that waits to be processed,
+   * if any. The rollout row is read first, then the identity lock.
    */
   async acceptReceipt(
     input: LeadReceiptInput & {
       state: "received" | "quarantined"
       onlyInReceiptsMode: boolean
     },
-  ): Promise<boolean> {
+  ): Promise<{ stored: boolean; receiptId: string | null }> {
     return await db.transaction(async (tx) => {
       const rollout = await readRolloutForShare(tx)
       if (input.onlyInReceiptsMode && rollout.mode !== "receipts") {
-        return false
+        return { stored: false, receiptId: null }
       }
-      await insertReceipt(input, rollout, tx)
-      return true
+      return {
+        stored: true,
+        receiptId: await insertReceipt(input, rollout, tx),
+      }
     })
   }
 

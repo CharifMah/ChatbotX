@@ -8,6 +8,21 @@ const SCAN_BUDGET_MILLISECONDS = 40_000
 const SCAN_BATCH_SIZE = 20
 const SCAN_CONCURRENCY = 5
 
+/** One due receipt: deferred when its owner is blocked, otherwise processed under a lease. */
+export const processDueReceipt = async (row: {
+  id: string
+  workspaceId: string
+}): Promise<void> => {
+  if (isAdsLeadsDisabled()) {
+    return
+  }
+  if (await isBlockedWorkspace(row.workspaceId)) {
+    await adsLeadReceiptService.deferBlocked(row.id)
+    return
+  }
+  await processReceipt(row.id)
+}
+
 /**
  * The receipt scanner (every minute): takes the receipts that are due, a few at a time, and
  * processes them. It works in either rollout mode, so receipts that exist keep draining after
@@ -39,13 +54,7 @@ export const runAdsLeadReceiptScan = async (
       from += SCAN_CONCURRENCY
     ) {
       await Promise.all(
-        due.slice(from, from + SCAN_CONCURRENCY).map(async (row) => {
-          if (await isBlockedWorkspace(row.workspaceId)) {
-            await adsLeadReceiptService.deferBlocked(row.id)
-            return
-          }
-          await processReceipt(row.id)
-        }),
+        due.slice(from, from + SCAN_CONCURRENCY).map(processDueReceipt),
       )
       processed += Math.min(SCAN_CONCURRENCY, due.length - from)
     }

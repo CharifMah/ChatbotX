@@ -21,6 +21,7 @@
     "./ads-lead/env": "./src/ads-lead/env.ts",
     "./ads-lead/errors": "./src/ads-lead/errors.ts",
     "./ads-lead/heartbeat": "./src/ads-lead/heartbeat.ts",
+    "./ads-lead/ingress": "./src/ads-lead/ingress.ts",
     "./ads-lead/maintenance": "./src/ads-lead/maintenance.ts",
     "./ads-lead/receipt-processing": "./src/ads-lead/receipt-processing.ts",
     "./ads-lead/rollout": "./src/ads-lead/rollout.ts",

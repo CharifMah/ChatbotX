@@ -2,6 +2,7 @@ import {
   facebookLeadAdsLeadService,
   webhookRouteService,
 } from "@chatbotx.io/business"
+import { bringReceiptForward } from "@chatbotx.io/business/ads-lead/ingress"
 import {
   buildLeadRoute,
   leadReceiptScopeMismatch,
@@ -44,14 +45,15 @@ export async function assertStampMatchesBinding(
 /**
  * Stores the delivery without processing it: a receipt when it carries a stamp, a quarantined
  * row when it does not (queued by older code, so nothing proves who accepted it; such a row is
- * never promoted from the job, only recovered under the current binding or discarded).
+ * never promoted from the job, only recovered under the current binding or discarded). A stored
+ * receipt is brought forward on the intake queue.
  */
-export const storeLeadgenReceipt = (
+export const storeLeadgenReceipt = async (
   data: LeadgenData,
   page: ResolvedPage,
   onlyInReceiptsMode: boolean,
-): Promise<boolean> =>
-  facebookLeadAdsLeadService.acceptReceipt({
+): Promise<boolean> => {
+  const { stored, receiptId } = await facebookLeadAdsLeadService.acceptReceipt({
     workspaceId: page.inbox.workspaceId,
     leadgenId: data.leadgenId,
     formId: data.formId,
@@ -60,6 +62,11 @@ export const storeLeadgenReceipt = (
     state: data.receiptScope ? "received" : "quarantined",
     onlyInReceiptsMode,
   })
+  if (receiptId) {
+    await bringReceiptForward(receiptId, page.inbox.workspaceId)
+  }
+  return stored
+}
 
 /**
  * Before the blocked-owner guard: in receipts mode a leadgen delivery becomes a durable

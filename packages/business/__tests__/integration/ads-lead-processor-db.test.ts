@@ -282,7 +282,7 @@ describe.skipIf(!throwaway)(
             ...input,
             onlyInReceiptsMode: true,
           }),
-        ).resolves.toBe(false)
+        ).resolves.toMatchObject({ stored: false })
         await facebookLeadAdsLeadService.acceptReceipt({
           ...input,
           onlyInReceiptsMode: false,
