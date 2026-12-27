@@ -1,4 +1,7 @@
-import { facebookLeadAdsLeadService } from "@chatbotx.io/business"
+import {
+  facebookLeadAdsLeadService,
+  webhookRouteService,
+} from "@chatbotx.io/business"
 import {
   buildLeadRoute,
   leadReceiptScopeMismatch,
@@ -28,7 +31,7 @@ export async function assertStampMatchesBinding(
   if (!data.receiptScope) {
     return
   }
-  const binding = await facebookLeadAdsLeadService.resolveLeadBinding({
+  const binding = await webhookRouteService.resolveBinding({
     workspaceId: page.inbox.workspaceId,
     integrationId: page.integrationRow.id,
     auth: page.integrationRow.auth,

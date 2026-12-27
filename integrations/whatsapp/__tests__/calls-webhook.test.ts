@@ -1524,6 +1524,42 @@ describe("webhookHandler VoIP-mode connect signaling", () => {
     })
   })
 
+  test("a route that does not own the number runs no call signaling and enqueues no call job", async () => {
+    const queueAdd = vi.fn()
+    const ownsPhoneNumber = vi.fn(async () => false)
+    const payload = wrapEntry(
+      callsValue({
+        calls: [
+          {
+            id: "wacid.NOT-OURS-1",
+            from: "16315551234",
+            to: "16505551111",
+            event: "connect",
+            timestamp: "1755700000",
+            direction: "USER_INITIATED",
+            session: { sdp_type: "offer", sdp: "v=0...SDP..." },
+          },
+        ],
+      }),
+    )
+
+    await expect(
+      webhookHandler({
+        config: {
+          verifyToken: "verify-token",
+          clientSecret: CLIENT_SECRET,
+          ownsPhoneNumber,
+        },
+        req: makeSignedPostRequest(payload),
+        queue: { add: queueAdd },
+      } as unknown as Parameters<typeof webhookHandler>[0]),
+    ).resolves.toBe("ok")
+
+    expect(ownsPhoneNumber).toHaveBeenCalledWith("phone-1")
+    expect(queueAdd).not.toHaveBeenCalled()
+    expect(mockCaptureConnectOffer).not.toHaveBeenCalled()
+  })
+
   // A redelivery repeats Meta's timestamp, so the same call is always judged
   // against the same instant even if the first enqueue failed and released
   // the offer claim.

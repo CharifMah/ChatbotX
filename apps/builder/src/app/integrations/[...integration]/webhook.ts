@@ -17,7 +17,7 @@ import type {
   TiktokAuthValue,
   TiktokConfig,
 } from "@chatbotx.io/integration-tiktok"
-import { type ContextQueue, SdkException } from "@chatbotx.io/sdk"
+import { SdkException } from "@chatbotx.io/sdk"
 import {
   IntegrationJobAction,
   integrationQueue,
@@ -33,6 +33,11 @@ import {
   addRouteScopedJob,
   createRouteScopedQueue,
 } from "@/lib/provider-account-route-scope"
+import {
+  type AccountScopedQueue,
+  type DeliveryRouting,
+  readDeliveryRouting,
+} from "@/lib/route-ownership"
 import { logWebhookRequestBody } from "@/lib/webhook-log"
 
 type CredentialType = Parameters<
@@ -48,63 +53,6 @@ type CredentialType = Parameters<
 const CREDENTIAL_ROUTE_TYPES: Partial<
   Record<string, readonly CredentialType[]>
 > = { messenger: ["messenger", "metaOwnApp"] }
-
-type CredentialScopedIntegrationRouting = {
-  integrationIdentifier: string
-  integrationType: string
-}
-
-const getCredentialScopedIntegrationRouting = (
-  payload: unknown,
-): CredentialScopedIntegrationRouting | null => {
-  if (
-    typeof payload !== "object" ||
-    payload === null ||
-    !("data" in payload) ||
-    typeof payload.data !== "object" ||
-    payload.data === null
-  ) {
-    return null
-  }
-
-  if (
-    "integrationIdentifier" in payload.data &&
-    typeof payload.data.integrationIdentifier === "string" &&
-    "integrationType" in payload.data &&
-    typeof payload.data.integrationType === "string"
-  ) {
-    return {
-      integrationIdentifier: payload.data.integrationIdentifier,
-      integrationType: payload.data.integrationType,
-    }
-  }
-
-  // Messenger's marketing-message job names only the Page (`pageId`), the
-  // identifier its Page rows are looked up by.
-  if (
-    "type" in payload &&
-    payload.type === IntegrationJobAction.processMarketingMessageWebhook &&
-    "pageId" in payload.data &&
-    typeof payload.data.pageId === "string"
-  ) {
-    return {
-      integrationIdentifier: payload.data.pageId,
-      integrationType: "messenger",
-    }
-  }
-
-  if (
-    "phoneNumberId" in payload.data &&
-    typeof payload.data.phoneNumberId === "string"
-  ) {
-    return {
-      integrationIdentifier: payload.data.phoneNumberId,
-      integrationType: "whatsapp",
-    }
-  }
-
-  return null
-}
 
 const normalizeCredentialScopedWebhookUrl = (
   url: string,
@@ -141,6 +89,19 @@ const readCredentialAppId = (config: unknown): string | undefined =>
     ? config.clientId
     : undefined
 
+/**
+ * The Instagram Login app a credential keeps next to its Meta app: accounts connected through it
+ * store its id, and the webhook handler verifies deliveries with either secret.
+ */
+const readCredentialLegacyAppIds = (config: unknown): string[] =>
+  typeof config === "object" &&
+  config !== null &&
+  "legacyClientId" in config &&
+  typeof config.legacyClientId === "string" &&
+  config.legacyClientId.length > 0
+    ? [config.legacyClientId]
+    : []
+
 /** Who a webhook route speaks for: the credential's owner, or the platform when no tenant or user owns the credential. */
 const resolveRouteScope = (
   credentialOwnerId: string | undefined,
@@ -160,12 +121,10 @@ const createCredentialScopedQueue = (
   routeScope: ProviderAccountRouteScope | undefined,
   /** Set on an app-bound route: the app id the destination's stored auth must carry. */
   requiredAppId?: string,
-): ContextQueue => {
+): AccountScopedQueue => {
   const ownerChecks = new Map<string, Promise<boolean>>()
 
-  const belongsToOwner = (
-    routing: CredentialScopedIntegrationRouting,
-  ): Promise<boolean> => {
+  const belongsToOwner = (routing: DeliveryRouting): Promise<boolean> => {
     const { integrationIdentifier, integrationType } = routing
     const key = `${integrationType}:${integrationIdentifier}`
     const existingCheck = ownerChecks.get(key)
@@ -219,6 +178,7 @@ const createCredentialScopedQueue = (
   }
 
   return {
+    ownsAccount: belongsToOwner,
     add: async (name, payload, options) => {
       if (name === IntegrationJobAction.providerAccountEvent) {
         if (requiredAppId) {
@@ -234,7 +194,7 @@ const createCredentialScopedQueue = (
         return await addRouteScopedJob(name, payload, options, routeScope)
       }
 
-      const routing = getCredentialScopedIntegrationRouting(payload)
+      const routing = readDeliveryRouting(payload)
       if (!routing) {
         logger.error(
           { name, ownerId },
@@ -437,10 +397,23 @@ export const handleWebhook = async (
     settings,
   )
 
+  const queue = credentialOwnerId
+    ? createCredentialScopedQueue(credentialOwnerId, routeScope, requiredAppId)
+    : createRouteScopedQueue(routeScope, readCredentialLegacyAppIds(settings))
+
   try {
     const result = await integration.handleRequest({
       config: {
         ...settings,
+        // WhatsApp call signaling acts on a number without the queue, so the
+        // handler asks the route whether it may speak for each number first.
+        ...(integrationType === "whatsapp" && {
+          ownsPhoneNumber: (phoneNumberId: string) =>
+            queue.ownsAccount({
+              integrationType,
+              integrationIdentifier: phoneNumberId,
+            }),
+        }),
         // An account's own Meta app may have no App Secret saved (see
         // `resolveSignaturePolicy`). Set after the spread, so nothing in the
         // stored settings can switch signature checks off for another type.
@@ -453,13 +426,7 @@ export const handleWebhook = async (
         // biome-ignore lint/suspicious/noExplicitAny: safe pass value
       } as any,
       req: normalizeCredentialScopedWebhookRequest(req, credentialId),
-      queue: credentialOwnerId
-        ? createCredentialScopedQueue(
-            credentialOwnerId,
-            routeScope,
-            requiredAppId,
-          )
-        : createRouteScopedQueue(routeScope),
+      queue,
     })
 
     return new Response(result as BodyInit)
@@ -520,7 +487,10 @@ const handleThreadsWebhook = async (req: NextRequest) => {
         // biome-ignore lint/suspicious/noExplicitAny: safe pass value
       } as any,
       req,
-      queue: integrationQueue,
+      // The app's owner speaks only for accounts connected through it.
+      queue: createRouteScopedQueue(
+        resolveRouteScope(credential.userId ?? undefined, credential.config),
+      ),
     })
 
     return new Response(result as BodyInit)

@@ -464,6 +464,26 @@ const dropMismatchedPhoneNumberId = <T extends { phoneNumberId: string }>(
   })
 }
 
+/**
+ * Keeps the items of numbers the route may speak for (all of them when the route does not say).
+ * Asked once per number.
+ */
+const keepOwnedPhoneNumbers = async <T extends { phoneNumberId: string }>(
+  items: T[],
+  ownsPhoneNumber: WhatsappConfig["ownsPhoneNumber"],
+): Promise<T[]> => {
+  if (!ownsPhoneNumber) {
+    return items
+  }
+  const owned = new Map<string, boolean>()
+  for (const { phoneNumberId } of items) {
+    if (!owned.has(phoneNumberId)) {
+      owned.set(phoneNumberId, await ownsPhoneNumber(phoneNumberId))
+    }
+  }
+  return items.filter((item) => owned.get(item.phoneNumberId))
+}
+
 export const extractAutomaticEventPayloads = (
   rawBody: unknown,
 ): AutomaticEventPayload[] => {
@@ -1762,10 +1782,13 @@ export const webhookHandler = async (
         pinnedPhoneNumberId,
         "automaticEvent",
       )
-      const boundCallEventPayloads = dropMismatchedPhoneNumberId(
-        callEventPayloads,
-        pinnedPhoneNumberId,
-        "callEvent",
+      const boundCallEventPayloads = await keepOwnedPhoneNumbers(
+        dropMismatchedPhoneNumberId(
+          callEventPayloads,
+          pinnedPhoneNumberId,
+          "callEvent",
+        ),
+        props.config.ownsPhoneNumber,
       )
       const boundIdentityChangePayloads = dropMismatchedPhoneNumberId(
         identityChangePayloads,

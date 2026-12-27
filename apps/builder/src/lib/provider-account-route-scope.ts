@@ -10,6 +10,12 @@ import {
 } from "@chatbotx.io/worker-config"
 import { stampLeadgenReceipt } from "@/lib/lead-receipt-stamp"
 import { logger } from "@/lib/log"
+import {
+  type AccountScopedQueue,
+  createRouteOwnershipGuard,
+  isOwnedRouteScope,
+  readDeliveryRouting,
+} from "@/lib/route-ownership"
 
 /**
  * Meta sends the same `account_update` to every app subscribed to a WABA, so
@@ -107,10 +113,41 @@ export const addRouteScopedJob = async (
   )
 }
 
-/** The integration queue whose provider account events are scoped to `routeScope`; every other job passes through. */
+/**
+ * The integration queue of a platform or custom-domain webhook route. Provider account events are
+ * scoped to `routeScope`; leadgen is judged and stamped by its own ingress stamp; every other job
+ * names a channel account, and is enqueued only when the route may speak for that account
+ * (`createRouteOwnershipGuard`). A job that names no account has nothing to judge, so it is dropped.
+ */
 export const createRouteScopedQueue = (
   routeScope: ProviderAccountRouteScope | undefined,
-): ContextQueue => ({
-  add: (name, payload, options) =>
-    addRouteScopedJob(name, payload, options, routeScope),
-})
+  /** Other apps the route's credential also verifies. */
+  alsoAppIds?: readonly string[],
+): AccountScopedQueue => {
+  const owns = isOwnedRouteScope(routeScope)
+    ? createRouteOwnershipGuard(routeScope, alsoAppIds)
+    : undefined
+  return {
+    ownsAccount: async (routing) => (owns ? await owns(routing) : true),
+    add: async (name, payload, options) => {
+      if (
+        owns &&
+        name !== IntegrationJobAction.providerAccountEvent &&
+        name !== IntegrationJobAction.processLeadgen
+      ) {
+        const routing = readDeliveryRouting(payload)
+        if (!routing) {
+          logger.error(
+            { name, routeFamily: routeScope?.kind },
+            "Channel delivery dropped: the job names no account to judge its route against",
+          )
+          return
+        }
+        if (!(await owns(routing))) {
+          return
+        }
+      }
+      return await addRouteScopedJob(name, payload, options, routeScope)
+    },
+  }
+}

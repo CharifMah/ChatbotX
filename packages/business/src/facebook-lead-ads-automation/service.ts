@@ -14,7 +14,6 @@ import {
   ALL_FORMS_ID,
   type FacebookLeadFieldMappings,
   LEGACY_LEAD_NETWORK,
-  ROOT_TENANT_ID,
 } from "@chatbotx.io/database/partials"
 import {
   adsLeadIdentityRepository,
@@ -32,14 +31,8 @@ import {
   parseOrderByAsObject,
 } from "@chatbotx.io/database/utils"
 import { createId } from "@chatbotx.io/utils"
-import {
-  type LeadBinding,
-  readLeadBindingAppId,
-} from "../ads-lead/receipt-scope"
 import { BaseService } from "../base.service"
-import { tenantService } from "../enterprise/tenant/service"
 import { validationException } from "../errors"
-import { workspaceService } from "../workspace/service"
 
 type ListInput = {
   workspaceId: string
@@ -310,35 +303,6 @@ const insertReceipt = async (
 }
 
 class FacebookLeadAdsLeadService extends BaseService {
-  /**
-   * The Page's binding as the system holds it now, which a delivery's route is judged against:
-   * the workspace it is connected to, the app it was connected through, and who owns the
-   * workspace and its reseller tenant. Null when the workspace is gone.
-   */
-  async resolveLeadBinding(page: {
-    workspaceId: string
-    integrationId: string
-    auth: unknown
-  }): Promise<LeadBinding | null> {
-    const workspace = await workspaceService.find({
-      where: { id: page.workspaceId },
-    })
-    if (!workspace) {
-      return null
-    }
-    const tenant =
-      workspace.tenantId === ROOT_TENANT_ID
-        ? undefined
-        : await tenantService.findById(workspace.tenantId)
-    return {
-      workspaceId: page.workspaceId,
-      integrationId: page.integrationId,
-      pageAppId: readLeadBindingAppId(page.auth),
-      workspaceOwnerId: workspace.ownerId,
-      tenantOwnerId: tenant?.ownerId ?? null,
-    }
-  }
-
   /** The rollout mode without a lock: a fast path only, `claim` and `acceptReceipt` re-read it under the lock. */
   async readRolloutMode(): Promise<AdsLeadRolloutMode> {
     const result = await db.execute<{ mode: AdsLeadRolloutMode }>(

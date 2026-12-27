@@ -83,8 +83,8 @@ vi.mock("@chatbotx.io/business", () => ({
     linkNewContact: mockLinkNewContact,
     acceptReceipt: mockAcceptReceipt,
     readRolloutMode: vi.fn().mockResolvedValue("legacy"),
-    resolveLeadBinding: mockResolveBinding,
   },
+  webhookRouteService: { resolveBinding: mockResolveBinding },
 }))
 
 vi.mock("@chatbotx.io/integration-messenger/apis/leadgen", () => ({

@@ -20,7 +20,7 @@ vi.mock("@chatbotx.io/channel-registry/registry", () => ({
   },
 }))
 vi.mock("@chatbotx.io/business", () => ({
-  facebookLeadAdsLeadService: { resolveLeadBinding: resolveBinding },
+  webhookRouteService: { resolveBinding },
   messageStatusBranchService: { continuesFlow: vi.fn() },
 }))
 vi.mock("@chatbotx.io/worker-config", () => ({
