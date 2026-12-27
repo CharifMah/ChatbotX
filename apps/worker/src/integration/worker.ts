@@ -3,6 +3,10 @@ import {
   deliverTiktokConversionEvent,
   withBlockedOwnerGuard,
 } from "@chatbotx.io/business"
+import {
+  adsLeadConsumerName,
+  startAdsLeadHeartbeat,
+} from "@chatbotx.io/business/ads-lead/heartbeat"
 import { channelTypes } from "@chatbotx.io/database/partials"
 import {
   AIJobAction,
@@ -678,11 +682,14 @@ function startIntegrationWorker() {
   // A job that lost a distributed-lock race (e.g. the per-owner MAC lock when
   // many new contacts arrive at once) is deferred, not failed: failing it
   // burns one of only two attempts and drops the inbound message.
+  // The rollout controller matches this consumer name against the process's heartbeat.
+  startAdsLeadHeartbeat("worker")
   createQueueWorker(
     queueNames.enum.integration,
     (job: Job<IntegrationJobData>, token) =>
       deferOnLockContention(job, token, () => processIntegrationJob(job)),
     {
+      name: adsLeadConsumerName(),
       // Override the shared default (5). I/O-bound webhook handling tolerates
       // more parallelism; env-tunable via INTEGRATION_WORKER_CONCURRENCY.
       concurrency: env.INTEGRATION_WORKER_CONCURRENCY,

@@ -547,6 +547,8 @@ const COMMAND_NAME_OVERRIDES: Readonly<Record<string, string>> = {
   "GET /v1/ads/sync-jobs/{jobId}": "ads:get-sync-job",
   "DELETE /v1/ads/sync-jobs/{jobId}": "ads:cancel-sync-job",
   "POST /v1/ads/ad-accounts/rediscover": "ads:rediscover-ad-accounts",
+  "POST /v1/ads/leads/{leadId}/discard-quarantine":
+    "ads:discard-quarantined-lead",
 }
 
 export function pathAndMethodToCommandName(

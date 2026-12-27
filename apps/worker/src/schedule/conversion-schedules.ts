@@ -60,6 +60,31 @@ export const conversionSchedules = [
     lockName: "ads-lead-backfill",
     lockTtlSeconds: 5 * SECONDS_PER_MINUTE,
   },
+  {
+    jobType: ScheduleJobData.adsLeadRolloutController,
+    pattern: everyMinuteAtOffset(ScheduleJobData.adsLeadRolloutController),
+    lockName: "ads-lead-rollout-controller",
+    lockTtlSeconds: 50,
+  },
+  {
+    jobType: ScheduleJobData.adsLeadReceiptScan,
+    pattern: everyMinuteAtOffset(ScheduleJobData.adsLeadReceiptScan),
+    lockName: "ads-lead-receipt-scan",
+    lockTtlSeconds: 50,
+  },
+  {
+    jobType: ScheduleJobData.adsLeadIdentityBackfill,
+    // A run works for at most 4 minutes; once every identity exists a run is one cheap read.
+    pattern: "2-59/5 * * * *",
+    lockName: "ads-lead-identity-backfill",
+    lockTtlSeconds: 5 * SECONDS_PER_MINUTE,
+  },
+  {
+    jobType: ScheduleJobData.adsLeadErasureReconcile,
+    pattern: "7-59/10 * * * *",
+    lockName: "ads-lead-erasure-reconcile",
+    lockTtlSeconds: 5 * SECONDS_PER_MINUTE,
+  },
 ] as const
 
 export type ConversionScheduleJobType =

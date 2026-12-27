@@ -531,6 +531,25 @@ exports[`routes the Conversions work must not break > the contact send, the Ads,
       "204": [],
     },
   },
+  "ads.discardQuarantinedLead POST /v1/ads/leads/{leadId}/discard-quarantine": {
+    "cli": "ads:discard-quarantined-lead",
+    "errors": [
+      "adsLeadNotQuarantined:409",
+      "businessError:400",
+      "notFound:404",
+    ],
+    "parameters": [
+      "path:leadId*",
+    ],
+    "request": [],
+    "responses": {
+      "200": [
+        "discarded = true",
+        "discarded*",
+        "leadId*",
+      ],
+    },
+  },
   "ads.disconnectConnection DELETE /v1/ads/connections/{channel}/{integrationId}": {
     "cli": "ads:find-by-connections",
     "errors": [

@@ -25,7 +25,7 @@ type ResolvedPage = Awaited<
  * fails before anything is fetched or processed.
  */
 export async function assertStampMatchesBinding(
-  data: LeadgenData,
+  data: Pick<LeadgenData, "receiptScope">,
   page: ResolvedPage,
 ): Promise<void> {
   if (!data.receiptScope) {

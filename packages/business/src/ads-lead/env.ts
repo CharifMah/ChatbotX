@@ -3,13 +3,18 @@ import { createEnv } from "@t3-oss/env-core"
 import { z } from "zod"
 
 /**
- * Emergency off switch of the lead workspace backfill, on by default. Set to false, the
- * scheduled job does nothing; the rest of the lead engine is unaffected.
+ * Emergency off switches of the lead engine, all off by default (the engine is on):
+ * - `ADS_LEADS_BACKFILL_ENABLED=false` stops the workspace backfill;
+ * - `ADS_LEADS_DISABLED=true` stops receipt processing, quarantine recovery, events and the
+ *   rollout controller; it never stops storing a receipt or erasing a lead;
+ * - `ADS_LEADS_ROLLOUT_HOLD=true` keeps the controller from switching receipts on.
  */
 export const adsLeadsEnv = () =>
   createEnv({
     server: {
       ADS_LEADS_BACKFILL_ENABLED: z.stringbool().default(true),
+      ADS_LEADS_DISABLED: z.stringbool().default(false),
+      ADS_LEADS_ROLLOUT_HOLD: z.stringbool().default(false),
     },
     runtimeEnv: process.env,
     skipValidation: process.env.SKIP_ENV_CHECK === "true",
@@ -17,9 +22,16 @@ export const adsLeadsEnv = () =>
 
 /**
  * With SKIP_ENV_CHECK=true the zod default is skipped: the value is then
- * undefined (unset, so on) or the raw text (`parseEnvBool`).
+ * undefined (unset, so the default) or the raw text (`parseEnvBool`).
  */
-export const isAdsLeadBackfillEnabled = (): boolean => {
-  const value: unknown = adsLeadsEnv().ADS_LEADS_BACKFILL_ENABLED
-  return value === undefined || parseEnvBool(value)
-}
+const readFlag = (value: unknown, fallback: boolean): boolean =>
+  value === undefined ? fallback : parseEnvBool(value)
+
+export const isAdsLeadBackfillEnabled = (): boolean =>
+  readFlag(adsLeadsEnv().ADS_LEADS_BACKFILL_ENABLED, true)
+
+export const isAdsLeadsDisabled = (): boolean =>
+  readFlag(adsLeadsEnv().ADS_LEADS_DISABLED, false)
+
+export const isAdsLeadRolloutHeld = (): boolean =>
+  readFlag(adsLeadsEnv().ADS_LEADS_ROLLOUT_HOLD, false)

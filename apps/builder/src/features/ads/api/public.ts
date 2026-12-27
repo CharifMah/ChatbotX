@@ -83,6 +83,7 @@ import {
 
 import { adsEntityManagementPublicRouter } from "./public-entity-management"
 import { adsExportPublicRouter } from "./public-export"
+import { adsLeadsPublicRouter } from "./public-leads"
 import { adsReportingPublicRouter } from "./public-reporting"
 import { adsSyncPublicRouter } from "./public-sync"
 import { adsTrackingLinksPublicRouter } from "./public-tracking-links"
@@ -618,4 +619,5 @@ export const adsPublicRouter = {
   ...adsEntityManagementPublicRouter,
   ...adsTrackingLinksPublicRouter,
   ...adsSyncPublicRouter,
+  ...adsLeadsPublicRouter,
 }

@@ -73,6 +73,10 @@ export const ScheduleJobData = {
   adsSyncScan: "adsSyncScan",
   adsSyncMaintenance: "adsSyncMaintenance",
   adsLeadBackfill: "adsLeadBackfill",
+  adsLeadRolloutController: "adsLeadRolloutController",
+  adsLeadReceiptScan: "adsLeadReceiptScan",
+  adsLeadIdentityBackfill: "adsLeadIdentityBackfill",
+  adsLeadErasureReconcile: "adsLeadErasureReconcile",
   purgeExpiredOAuthTokens: "purgeExpiredOAuthTokens",
   purgeBroadcasts: "purgeBroadcasts",
   purgeAutomationThrottle: "purgeAutomationThrottle",
@@ -505,6 +509,26 @@ export type ScheduleJobAdsLeadBackfill = {
   data: Record<string, never>
 }
 
+export type ScheduleJobAdsLeadRolloutController = {
+  type: typeof ScheduleJobData.adsLeadRolloutController
+  data: Record<string, never>
+}
+
+export type ScheduleJobAdsLeadReceiptScan = {
+  type: typeof ScheduleJobData.adsLeadReceiptScan
+  data: Record<string, never>
+}
+
+export type ScheduleJobAdsLeadIdentityBackfill = {
+  type: typeof ScheduleJobData.adsLeadIdentityBackfill
+  data: Record<string, never>
+}
+
+export type ScheduleJobAdsLeadErasureReconcile = {
+  type: typeof ScheduleJobData.adsLeadErasureReconcile
+  data: Record<string, never>
+}
+
 export type ScheduleJobAdsSyncScan = {
   type: typeof ScheduleJobData.adsSyncScan
   data: Record<string, never>
@@ -731,6 +755,10 @@ export type ScheduleJobData =
   | ScheduleJobAdsSyncScan
   | ScheduleJobAdsSyncMaintenance
   | ScheduleJobAdsLeadBackfill
+  | ScheduleJobAdsLeadRolloutController
+  | ScheduleJobAdsLeadReceiptScan
+  | ScheduleJobAdsLeadIdentityBackfill
+  | ScheduleJobAdsLeadErasureReconcile
   | ScheduleJobGoogleAdsSyncSetups
   | ScheduleJobDispatchProfileSnapshots
   | ScheduleJobPurgeExpiredOAuthTokens

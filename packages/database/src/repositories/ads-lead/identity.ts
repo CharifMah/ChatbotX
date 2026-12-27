@@ -15,6 +15,14 @@ export class AdsLeadErasedError extends Error {
   }
 }
 
+/** The lease a receipt was processed under is gone (expired and taken over): the holder must stop without writing. */
+export class AdsLeadLeaseLostError extends Error {
+  constructor() {
+    super("ads lead processing lease was lost")
+    this.name = "AdsLeadLeaseLostError"
+  }
+}
+
 /**
  * The identity advisory lock, held until the transaction ends. The erasure takes it before it
  * writes a tombstone, so whoever holds it either commits before the erasure (and is scrubbed by
@@ -103,10 +111,16 @@ export const adsLeadIdentityRepository = {
    * locked first (the barrier a contact deletion takes before it reads identities) and
    * re-checked, then the identity is recorded and the lead's `contactId` is set. Returns false
    * when the contact is gone, which leaves the lead unlinked (the deletion already handled
-   * its identities). Throws `AdsLeadErasedError` for an erased identity.
+   * its identities). Throws `AdsLeadErasedError` for an erased identity. With a
+   * `processingToken` the lead row is only written while the caller still holds that
+   * lease, else `AdsLeadLeaseLostError` rolls the link back.
    */
   async linkExistingContact(
-    input: LeadIdentity & { contactId: string; leadId: string },
+    input: LeadIdentity & {
+      contactId: string
+      leadId: string
+      processingToken?: string
+    },
     tx: DatabaseClient,
   ): Promise<boolean> {
     const contact = await tx.execute<Record<string, unknown>>(sql`
@@ -118,10 +132,15 @@ export const adsLeadIdentityRepository = {
       return false
     }
     await adsLeadIdentityRepository.linkContact(input, tx)
-    await tx.execute(sql`
+    const linked = await tx.execute<Record<string, unknown>>(sql`
       UPDATE "FacebookLeadAdsLead" SET "contactId" = ${input.contactId}::bigint
       WHERE "id" = ${input.leadId}::bigint
+        AND (${input.processingToken ?? null}::text IS NULL OR "processingToken" = ${input.processingToken ?? null})
+      RETURNING "id"
     `)
+    if (input.processingToken !== undefined && linked.rows.length === 0) {
+      throw new AdsLeadLeaseLostError()
+    }
     return true
   },
 }

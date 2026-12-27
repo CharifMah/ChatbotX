@@ -17,6 +17,7 @@ import {
 } from "@chatbotx.io/database/partials"
 import {
   adsLeadIdentityRepository,
+  adsLeadRolloutRepository,
   isLeadIdentityErased,
   type LeadIdentity,
   lockLeadIdentity,
@@ -31,6 +32,8 @@ import {
   parseOrderByAsObject,
 } from "@chatbotx.io/database/utils"
 import { createId } from "@chatbotx.io/utils"
+import { adsLeadException } from "../ads-lead/errors"
+import { ADS_LEAD_PROTOCOL } from "../ads-lead/protocol"
 import { BaseService } from "../base.service"
 import { validationException } from "../errors"
 
@@ -227,7 +230,7 @@ export type LeadClaimResult =
 /** What the receipt engine does with a lead that the first processor may also have handled. */
 export type LegacyArbitration =
   | { decision: "process" }
-  | { decision: "handled" }
+  | { decision: "handled"; legacyRowId: string }
   | { decision: "wait"; until: Date }
 
 type LegacyAttemptRow = {
@@ -239,14 +242,15 @@ type LegacyAttemptRow = {
   waitUntil: Date | string
 }
 
-/** The rollout mode under a shared lock: it conflicts with the controller's flip, so it cannot change before commit. */
-const readRolloutModeForShare = async (
+/** The rollout row under a shared lock: it conflicts with the controller's flip, so it cannot change before commit. */
+const readRolloutForShare = async (
   tx: Transaction,
-): Promise<AdsLeadRolloutMode> => {
-  const result = await tx.execute<{ mode: AdsLeadRolloutMode }>(
-    sql`SELECT "mode" FROM "AdsLeadRollout" WHERE "id" = 1 FOR SHARE`,
-  )
-  return result.rows[0]?.mode ?? "legacy"
+): Promise<{ mode: AdsLeadRolloutMode; quietUntil: Date | null }> => {
+  const row = await adsLeadRolloutRepository.readForShare(tx)
+  return {
+    mode: row?.mode ?? "legacy",
+    quietUntil: row?.quietUntil ? new Date(row.quietUntil) : null,
+  }
 }
 
 /** The lead rows of one identity written by the first processor, with the facts the arbitration needs. */
@@ -270,9 +274,15 @@ const legacyAttemptRows = async (
   return result.rows
 }
 
-/** Inserts the receipt (or quarantined) row of a lead under the identity lock; a duplicate or an erased lead stores nothing. */
+/**
+ * Inserts the receipt (or quarantined) row of a lead under the identity lock; a duplicate or an
+ * erased lead stores nothing. A receipt accepted inside the quiet period after a flip waits for
+ * its end. In receipts mode a delivery that the current binding vouches for (`received`) also
+ * recovers a quarantined row of the same identity in place: it becomes the normal receipt.
+ */
 const insertReceipt = async (
   input: LeadReceiptInput & { state: "received" | "quarantined" },
+  rollout: { mode: AdsLeadRolloutMode; quietUntil: Date | null },
   tx: Transaction,
 ): Promise<void> => {
   const identity = {
@@ -284,6 +294,20 @@ const insertReceipt = async (
   if (await isLeadIdentityErased(identity, tx)) {
     return
   }
+  const nextAttemptAt = sql`GREATEST(now(), COALESCE(${rollout.quietUntil}::timestamptz, now()))`
+  if (input.state === "received" && rollout.mode === "receipts") {
+    const recovered = await tx.execute<Record<string, unknown>>(sql`
+      UPDATE "FacebookLeadAdsLead"
+      SET "state" = 'received', "route" = ${JSON.stringify(input.route)}::jsonb, "recovered" = true,
+          "nextAttemptAt" = ${nextAttemptAt}, "updatedAt" = now()
+      WHERE "workspaceId" = ${input.workspaceId}::bigint AND "network" = ${identity.network}
+        AND "leadgenId" = ${input.leadgenId} AND "state" = 'quarantined' AND "erasedAt" IS NULL
+      RETURNING "id"
+    `)
+    if (recovered.rows.length > 0) {
+      return
+    }
+  }
   await tx
     .insert(facebookLeadAdsLeadModel)
     .values({
@@ -294,9 +318,9 @@ const insertReceipt = async (
       formId: input.formId,
       adgroupId: input.adgroupId ?? null,
       state: input.state,
-      engineProtocol: LEGACY_ATTEMPT_PROTOCOL,
+      engineProtocol: ADS_LEAD_PROTOCOL,
       receivedAt: sql`now()`,
-      nextAttemptAt: input.state === "received" ? sql`now()` : null,
+      nextAttemptAt: input.state === "received" ? nextAttemptAt : null,
       route: input.route,
     })
     .onConflictDoNothing()
@@ -326,14 +350,14 @@ class FacebookLeadAdsLeadService extends BaseService {
     },
   ): Promise<LeadClaimResult> {
     return await db.transaction(async (tx) => {
-      const mode = await readRolloutModeForShare(tx)
+      const rollout = await readRolloutForShare(tx)
       const identity = {
         workspaceId: props.workspaceId,
         network: LEGACY_LEAD_NETWORK,
         leadgenId: props.leadgenId,
       }
-      if (mode === "receipts") {
-        await insertReceipt({ ...props, state: "received" }, tx)
+      if (rollout.mode === "receipts") {
+        await insertReceipt({ ...props, state: "received" }, rollout, tx)
         return { kind: "receipt" }
       }
       await lockLeadIdentity(identity, tx)
@@ -383,11 +407,11 @@ class FacebookLeadAdsLeadService extends BaseService {
     },
   ): Promise<boolean> {
     return await db.transaction(async (tx) => {
-      const mode = await readRolloutModeForShare(tx)
-      if (input.onlyInReceiptsMode && mode !== "receipts") {
+      const rollout = await readRolloutForShare(tx)
+      if (input.onlyInReceiptsMode && rollout.mode !== "receipts") {
         return false
       }
-      await insertReceipt(input, tx)
+      await insertReceipt(input, rollout, tx)
       return true
     })
   }
@@ -401,6 +425,45 @@ class FacebookLeadAdsLeadService extends BaseService {
     await db
       .delete(facebookLeadAdsLeadModel)
       .where(eq(facebookLeadAdsLeadModel.id, props.id))
+  }
+
+  /**
+   * An admin's decision to drop a lead that was quarantined (queued by older code, so nothing
+   * proves who accepted it): the answers are cleared and the row ends as a permanent failure
+   * that stays as the identity guard, so a redelivery is not stored again. Repeating it is a
+   * no-op. Any other state is `notQuarantined`; a lead outside the workspace is `notFound`.
+   */
+  async discardQuarantinedLead(props: {
+    workspaceId: string
+    leadId: string
+  }): Promise<{ leadId: string }> {
+    return await db.transaction(async (tx) => {
+      const found = await tx.execute<{
+        state: string
+        failureReason: string | null
+      }>(sql`
+        SELECT "state", "failureReason" FROM "FacebookLeadAdsLead"
+        WHERE "id" = ${props.leadId}::bigint AND "workspaceId" = ${props.workspaceId}::bigint
+        FOR UPDATE
+      `)
+      const row = found.rows[0]
+      if (!row) {
+        throw adsLeadException("notFound")
+      }
+      if (row.state === "failed" && row.failureReason === "discarded") {
+        return { leadId: props.leadId }
+      }
+      if (row.state !== "quarantined") {
+        throw adsLeadException("notQuarantined")
+      }
+      await tx.execute(sql`
+        UPDATE "FacebookLeadAdsLead"
+        SET "state" = 'failed', "failureClass" = 'permanent', "failureReason" = 'discarded',
+            "answers" = NULL, "consent" = NULL, "nextAttemptAt" = NULL, "updatedAt" = now()
+        WHERE "id" = ${props.leadId}::bigint
+      `)
+      return { leadId: props.leadId }
+    })
   }
 
   /** Proof of life of a running attempt; a superseded or finished attempt writes nothing. */
@@ -455,8 +518,11 @@ class FacebookLeadAdsLeadService extends BaseService {
   ): Promise<LegacyArbitration> {
     await lockLeadIdentity(identity, tx)
     const rows = await legacyAttemptRows(identity, tx)
-    if (rows.some((row) => row.done || row.engineProtocol === null)) {
-      return { decision: "handled" }
+    const handledRow = rows.find(
+      (row) => row.done || row.engineProtocol === null,
+    )
+    if (handledRow) {
+      return { decision: "handled", legacyRowId: handledRow.id }
     }
     const live = rows.filter((row) => !(row.superseded || row.stale))
     if (live.length > 0) {
@@ -500,7 +566,11 @@ class FacebookLeadAdsLeadService extends BaseService {
    * locked (see `linkExistingContact`). False when the contact is gone.
    */
   async linkExistingContact(
-    input: LeadIdentity & { contactId: string; leadId: string },
+    input: LeadIdentity & {
+      contactId: string
+      leadId: string
+      processingToken?: string
+    },
   ): Promise<boolean> {
     return await db.transaction((tx) =>
       adsLeadIdentityRepository.linkExistingContact(input, tx),

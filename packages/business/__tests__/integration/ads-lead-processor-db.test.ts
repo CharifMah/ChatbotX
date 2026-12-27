@@ -317,6 +317,7 @@ describe.skipIf(!throwaway)(
 
         await expect(arbitrate(leadgenId)).resolves.toEqual({
           decision: "handled",
+          legacyRowId: expect.any(String),
         })
       })
 
@@ -329,6 +330,7 @@ describe.skipIf(!throwaway)(
 
         await expect(arbitrate(leadgenId)).resolves.toEqual({
           decision: "handled",
+          legacyRowId: expect.any(String),
         })
       })
 
@@ -388,7 +390,7 @@ describe.skipIf(!throwaway)(
         await new Promise((resolve) => setTimeout(resolve, 200))
         await finish()
 
-        await expect(racing).resolves.toEqual({ decision: "handled" })
+        await expect(racing).resolves.toMatchObject({ decision: "handled" })
       })
 
       test("a stale row whose heartbeat is renewed during the supersede is re-read as alive: wait", async () => {

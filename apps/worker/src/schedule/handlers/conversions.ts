@@ -1,5 +1,9 @@
 import { redriveStalePendingAdsConversionEvents } from "@chatbotx.io/business/ads-conversion/pending-redrive"
 import { runAdsLeadBackfill } from "@chatbotx.io/business/ads-lead/backfill"
+import {
+  runAdsLeadErasureReconcile,
+  runAdsLeadIdentityBackfill,
+} from "@chatbotx.io/business/ads-lead/maintenance"
 import { adsSyncService } from "@chatbotx.io/business/ads-sync"
 import { runConversionHistoryBackfill } from "@chatbotx.io/business/conversions/history-backfill"
 import { runConversionHousekeeping } from "@chatbotx.io/business/conversions/stats-housekeeping"
@@ -16,6 +20,7 @@ import {
   type ScheduleJobData as ScheduleJob,
   ScheduleJobData,
 } from "@chatbotx.io/worker-config"
+import { runAdsLeadReceiptScan } from "../../integration/handlers/lead-ads/receipt-scanner"
 import { runExclusive } from "../../lib/run-exclusive"
 import { runIndependentSteps } from "../../lib/run-independent-steps"
 import {
@@ -23,9 +28,13 @@ import {
   conversionSchedules,
 } from "../conversion-schedules"
 import { adsAttributionFactRetention } from "./ads-attribution-fact-retention"
+import { runAdsLeadRolloutControllerJob } from "./ads-lead-rollout"
 
 const SECONDS_PER_MINUTE = 60
 const ADS_LEAD_BACKFILL_BUDGET_MILLISECONDS = 4 * SECONDS_PER_MINUTE * 1000
+const ADS_LEAD_MAINTENANCE_BUDGET = {
+  maxMilliseconds: 4 * SECONDS_PER_MINUTE * 1000,
+}
 
 const log = getChildLogger("conversions-schedule")
 
@@ -43,6 +52,13 @@ const runByJob = {
     runAdsLeadBackfill({
       maxMilliseconds: ADS_LEAD_BACKFILL_BUDGET_MILLISECONDS,
     }),
+  [ScheduleJobData.adsLeadRolloutController]: () =>
+    runAdsLeadRolloutControllerJob(),
+  [ScheduleJobData.adsLeadReceiptScan]: () => runAdsLeadReceiptScan(),
+  [ScheduleJobData.adsLeadIdentityBackfill]: () =>
+    runAdsLeadIdentityBackfill(ADS_LEAD_MAINTENANCE_BUDGET),
+  [ScheduleJobData.adsLeadErasureReconcile]: () =>
+    runAdsLeadErasureReconcile(ADS_LEAD_MAINTENANCE_BUDGET),
 } satisfies Record<ConversionScheduleJobType, () => Promise<unknown>>
 
 export const isConversionScheduleJob = (
