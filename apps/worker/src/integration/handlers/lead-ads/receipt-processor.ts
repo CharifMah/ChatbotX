@@ -4,6 +4,10 @@ import {
   facebookLeadAdsLeadService,
 } from "@chatbotx.io/business"
 import {
+  announceLeadReceived,
+  findContactInboxIdBySource,
+} from "@chatbotx.io/business/ads-lead/lead-events"
+import {
   adsLeadReceiptService,
   type ReceiptLease,
 } from "@chatbotx.io/business/ads-lead/receipt-processing"
@@ -252,6 +256,28 @@ const runReceipt = async (lease: ReceiptLease): Promise<void> => {
   ) {
     await adsLeadReceiptService.markPartial(lease, failedField)
     return
+  }
+  if (contactId && !lease.steps.triggerAnnouncedAt) {
+    // A step of its own, before the lead is completed: a queue that is down fails the run and
+    // the receipt is retried, so the trigger is never lost; a retry skips a step that finished.
+    await adsLeadReceiptService.assertHeld(lease)
+    await announceLeadReceived({
+      workspaceId: inbox.workspaceId,
+      leadId: lease.id,
+      contactId,
+      contactInboxId: psid
+        ? await findContactInboxIdBySource({
+            inboxId: inbox.id,
+            sourceId: psid,
+          })
+        : undefined,
+      network: LEGACY_LEAD_NETWORK,
+      adNetwork: LEGACY_LEAD_NETWORK,
+      source: "form",
+      formId,
+      adId: await adsLeadReceiptService.readAdId(lease),
+    })
+    await adsLeadReceiptService.markStep(lease, "triggerAnnouncedAt")
   }
   await adsLeadReceiptService.complete(lease, {
     matchedAutomationId: automation?.id ?? null,

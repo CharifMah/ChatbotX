@@ -45,6 +45,14 @@ vi.mock("@/middlewares/auth", () => ({
     key,
   }),
   workspaceAdsReadMiddleware: { kind: "adsRead" },
+  workspaceAccessMiddleware: () => ({ kind: "leadData" }),
+}))
+vi.mock("@chatbotx.io/business/ads-lead/export", () => ({
+  adsLeadExportService: {},
+}))
+vi.mock("@chatbotx.io/business/ads-lead/leads", () => ({ adsLeadService: {} }))
+vi.mock("@/features/ads/lib/recover-leads", () => ({
+  recoverLeadsOfWorkspace: vi.fn(),
 }))
 vi.mock("@/features/ads/schema/public", () => ({
   capiDeliverySummaryPublicResponse: {},
@@ -173,6 +181,27 @@ describe("Lead Ads private procedures", () => {
     ["GET", "/fb-lead-ads/forms"],
   ])("%s %s needs membership only, as before the Ads section", (method, suffix) => {
     expect(gatesAfterMembership(suffix, method)).toEqual(MEMBERSHIP_ONLY)
+  })
+})
+
+describe("Ads lead private twins", () => {
+  test.each([
+    ["GET", "/ads/leads"],
+    ["GET", "/ads/leads/{leadId}"],
+    ["POST", "/ads/leads/{leadId}/status"],
+    ["POST", "/ads/leads/{leadId}/value"],
+    ["POST", "/ads/leads/exports"],
+    ["GET", "/ads/leads/exports/{exportId}"],
+    ["GET", "/ads/leads/exports/{exportId}/download"],
+    ["POST", "/ads/leads/recover"],
+  ])("%s %s needs lead data access (ads, email and phone, not assigned-only)", (method, suffix) => {
+    expect(gatesAfterMembership(suffix, method)).toEqual([{ kind: "leadData" }])
+  })
+
+  test("erasing a lead needs a super admin and is a DELETE, open on a trial-expired workspace", () => {
+    expect(gatesAfterMembership("/ads/leads/{leadId}", "DELETE")).toEqual([
+      { kind: "permission", key: "superAdmin" },
+    ])
   })
 })
 

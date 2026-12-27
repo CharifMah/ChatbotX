@@ -4,6 +4,7 @@ import type { AdsLeadStatus } from "../../partials/ads-lead"
 export type AdsLeadListFilters = {
   status?: readonly AdsLeadStatus[]
   state?: readonly string[]
+  network?: string
   source?: "form" | "conversation"
   formId?: string
   contactId?: string
@@ -25,6 +26,9 @@ export const filterConditions = (filters: AdsLeadListFilters) => {
   }
   if (filters.state?.length) {
     conditions.push(sql`lead."state" IN (${csv(filters.state)})`)
+  }
+  if (filters.network) {
+    conditions.push(sql`lead."network" = ${filters.network}`)
   }
   if (filters.source) {
     conditions.push(sql`lead."source" = ${filters.source}`)

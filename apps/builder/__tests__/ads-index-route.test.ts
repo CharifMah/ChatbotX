@@ -96,6 +96,7 @@ describe("requireAdsPage", () => {
     await expect(requireAdsPage("1", "overview")).rejects.toThrow("notFound")
     await expect(requireAdsPage("1", "leads")).resolves.toEqual({
       canManage: false,
+      canUseLeadData: false,
       canExport: false,
       canBroadcast: false,
       isSuperAdmin: false,
@@ -123,6 +124,17 @@ describe("requireAdsPage", () => {
     ).resolves.toMatchObject({ canManage: true, canExport: true })
   })
 
+  test("lead data needs ads and email and phone, and no limit to assigned contacts", async () => {
+    asMember({ ads: true, emailAndPhone: true })
+    await expect(requireAdsPage("1", "leads")).resolves.toMatchObject({
+      canUseLeadData: true,
+    })
+    asMember({ ads: true })
+    await expect(requireAdsPage("1", "leads")).resolves.toMatchObject({
+      canUseLeadData: false,
+    })
+  })
+
   test("a member limited to their assigned contacts manages but never exports", async () => {
     asMember({ ads: true, onlyAssignedContacts: true })
     await expect(requireAdsPage("1", "ad-performance")).resolves.toMatchObject({
@@ -136,6 +148,7 @@ describe("requireAdsPage", () => {
 
     await expect(requireAdsPage("1", "ad-performance")).resolves.toEqual({
       canManage: true,
+      canUseLeadData: true,
       canExport: true,
       canBroadcast: true,
       isSuperAdmin: true,

@@ -5209,6 +5209,125 @@
         "title": "Sửa link theo dõi",
         "saved": "Đã lưu link"
       }
+    },
+    "leads": {
+      "retry": "Thử lại",
+      "tabs": {
+        "aria": "Các mục Lead",
+        "leads": "Lead",
+        "automations": "Tự động hóa"
+      },
+      "filters": {
+        "network": "Mạng",
+        "anyNetwork": "Mọi mạng",
+        "status": "Trạng thái",
+        "anyStatus": "Mọi trạng thái",
+        "form": "ID biểu mẫu lead",
+        "formPlaceholder": "Mọi biểu mẫu",
+        "from": "Gửi từ",
+        "to": "Gửi đến",
+        "clear": "Xóa bộ lọc"
+      },
+      "network": {
+        "meta": "Meta",
+        "none": "Hội thoại"
+      },
+      "status": {
+        "new": "Mới",
+        "inProgress": "Đang xử lý",
+        "qualified": "Đạt chuẩn",
+        "converted": "Đã chuyển đổi",
+        "lost": "Đã mất"
+      },
+      "state": {
+        "received": "Đang chờ được đọc",
+        "processing": "Đang được đọc",
+        "partial": "Một số câu trả lời chưa được áp dụng",
+        "failed": "Không đọc được",
+        "quarantined": "Đang chờ xác minh",
+        "legacy": "Nhận trước bản cập nhật lead"
+      },
+      "row": {
+        "conversationLead": "Lead từ hội thoại",
+        "formLead": "Lead từ biểu mẫu",
+        "test": "Thử nghiệm",
+        "recovered": "Đã khôi phục",
+        "erased": "Đã xóa",
+        "noAd": "Không có thông tin quảng cáo",
+        "timePending": "Chưa đọc được thời gian",
+        "statusAria": "Trạng thái lead"
+      },
+      "list": {
+        "empty": "Chưa có lead nào.",
+        "noMatch": "Không có lead nào khớp với các bộ lọc này.",
+        "loadMore": "Tải thêm",
+        "loadingMore": "Đang tải..."
+      },
+      "loadError": {
+        "title": "Không tải được lead",
+        "body": "Đã xảy ra lỗi khi đọc lead của bạn. Không có gì bị thay đổi."
+      },
+      "backfillPending": {
+        "title": "Lead đang được chuẩn bị",
+        "body": "Các lead trước đó của bạn vẫn đang được chuẩn bị cho danh sách này. Hãy thử lại sau vài phút."
+      },
+      "sheet": {
+        "title": "Lead",
+        "description": "Lead đến từ đâu, trạng thái của lead và những gì người đó đã trả lời.",
+        "loadError": "Không tải được lead này.",
+        "network": "Mạng",
+        "form": "Biểu mẫu",
+        "ad": "Quảng cáo",
+        "campaign": "Chiến dịch",
+        "contact": "ID liên hệ",
+        "noContact": "Chưa liên kết với liên hệ nào",
+        "failureReason": "Không thể đọc xong lead này: {reason}",
+        "statusTitle": "Trạng thái",
+        "notChangeable": "Không thể thay đổi lead này: lead được nhận trước bản cập nhật lead hoặc đang chờ xác minh.",
+        "value": "Giá trị",
+        "currency": "Tiền tệ",
+        "valueInvalid": "Nhập một số như 1250000.50 và một loại tiền tệ gồm ba chữ cái như VND, hoặc để trống cả hai.",
+        "saveValue": "Lưu giá trị",
+        "valueSaved": "Đã lưu giá trị",
+        "answers": "Câu trả lời",
+        "noAnswers": "Không có câu trả lời nào được lưu cho lead này.",
+        "erasedNote": "Lead này đã bị xóa. Các câu trả lời không còn nữa.",
+        "history": "Lịch sử trạng thái"
+      },
+      "erase": {
+        "button": "Xóa lead",
+        "title": "Xóa lead này?",
+        "description": "Các câu trả lời của người đó sẽ bị xóa vĩnh viễn và lead sẽ không được lưu lại nếu mạng gửi lại. Không thể hoàn tác.",
+        "confirm": "Xóa",
+        "done": "Đã xóa lead"
+      },
+      "export": {
+        "button": "Tải xuống CSV",
+        "preparing": "Đang chuẩn bị...",
+        "download": "Tải tệp xuống",
+        "failed": "Không chuẩn bị được tệp. Hãy thử lại.",
+        "invalidated": "Một lead đã bị xóa trong khi tệp đang được tạo, nên tệp đã bị hủy. Hãy thử lại.",
+        "expired": "Tệp không còn khả dụng. Hãy chuẩn bị lại."
+      },
+      "recover": {
+        "button": "Kiểm tra lead bị bỏ sót",
+        "checking": "Đang kiểm tra...",
+        "done": "Đã kiểm tra {pages, plural, one {# trang} other {# trang}}. Tìm thấy {found, plural, one {# lead bị bỏ sót} other {# lead bị bỏ sót}}.",
+        "partial": "Đã kiểm tra {pages, plural, one {# trang} other {# trang}} và tìm thấy {found, plural, one {# lead bị bỏ sót} other {# lead bị bỏ sót}}. Nhấn lại để tiếp tục."
+      },
+      "errors": {
+        "generic": "Đã xảy ra lỗi. Không có gì bị thay đổi.",
+        "backfillPending": "Các lead trước đó của bạn vẫn đang được chuẩn bị. Hãy thử lại sau vài phút.",
+        "stale": "Lead này đã bị người khác thay đổi. Lead đã được làm mới; hãy thử lại.",
+        "erased": "Lead này đã bị xóa và không thể thay đổi nữa.",
+        "notMutable": "Không thể thay đổi lead này ở trạng thái hiện tại.",
+        "receiptsNotEnabled": "Bản cập nhật lead chưa được bật trên máy chủ này.",
+        "disabled": "Xử lý lead đang bị tắt trên máy chủ này.",
+        "recoveryCoolingDown": "Lead vừa được kiểm tra cách đây ít phút. Hãy thử lại sau một phút.",
+        "exportNotReady": "Tệp chưa sẵn sàng hoặc không còn khả dụng.",
+        "capabilityRefused": "Máy chủ này đang được cập nhật. Hãy thử lại sau vài phút.",
+        "notFound": "Không tìm thấy lead này."
+      }
     }
   },
   "googleSheets": {
@@ -7576,6 +7695,19 @@
         "any": "Mọi bài viết",
         "selected": "Một số bài viết nhất định",
         "publishedFromPosts": "Chỉ bài viết đăng từ mục Bài viết"
+      },
+      "leadReceived": "Nhận được lead",
+      "leadReceivedFilters": {
+        "network": "Mạng",
+        "anyNetwork": "Mọi mạng",
+        "meta": "Meta",
+        "conversation": "Hội thoại được chuyển thành lead",
+        "form": "ID biểu mẫu lead",
+        "anyForm": "Mọi biểu mẫu",
+        "formHint": "Chỉ lead từ biểu mẫu này. Để trống để lấy mọi biểu mẫu.",
+        "adAccount": "ID tài khoản quảng cáo",
+        "anyAdAccount": "Mọi tài khoản quảng cáo",
+        "adAccountHint": "Chỉ lead từ quảng cáo trong tài khoản này. Quảng cáo chưa biết tài khoản sẽ không khớp. Chỉ kích hoạt với lead đã liên kết với một liên hệ."
       }
     },
     "actions": {

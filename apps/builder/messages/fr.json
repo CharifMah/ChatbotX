@@ -4920,6 +4920,125 @@
         "title": "Modifier le lien de suivi",
         "saved": "Lien enregistré"
       }
+    },
+    "leads": {
+      "retry": "Réessayer",
+      "tabs": {
+        "aria": "Sections des prospects",
+        "leads": "Prospects",
+        "automations": "Automatisations"
+      },
+      "filters": {
+        "network": "Réseau",
+        "anyNetwork": "Tous les réseaux",
+        "status": "Statut",
+        "anyStatus": "Tous les statuts",
+        "form": "ID du formulaire de prospect",
+        "formPlaceholder": "Tous les formulaires",
+        "from": "Envoyé depuis le",
+        "to": "Envoyé jusqu'au",
+        "clear": "Effacer les filtres"
+      },
+      "network": {
+        "meta": "Meta",
+        "none": "Conversation"
+      },
+      "status": {
+        "new": "Nouveau",
+        "inProgress": "En cours",
+        "qualified": "Qualifié",
+        "converted": "Converti",
+        "lost": "Perdu"
+      },
+      "state": {
+        "received": "En attente de lecture",
+        "processing": "Lecture en cours",
+        "partial": "Certaines réponses ne sont pas encore appliquées",
+        "failed": "Lecture impossible",
+        "quarantined": "En attente de vérification",
+        "legacy": "Reçu avant la mise à jour des prospects"
+      },
+      "row": {
+        "conversationLead": "Prospect de conversation",
+        "formLead": "Prospect de formulaire",
+        "test": "Test",
+        "recovered": "Récupéré",
+        "erased": "Effacé",
+        "noAd": "Aucune information sur la publicité",
+        "timePending": "Heure pas encore lue",
+        "statusAria": "Statut du prospect"
+      },
+      "list": {
+        "empty": "Aucun prospect pour le moment.",
+        "noMatch": "Aucun prospect ne correspond à ces filtres.",
+        "loadMore": "Charger plus",
+        "loadingMore": "Chargement..."
+      },
+      "loadError": {
+        "title": "Impossible de charger les prospects",
+        "body": "Une erreur s'est produite lors de la lecture de vos prospects. Rien n'a été modifié."
+      },
+      "backfillPending": {
+        "title": "Les prospects sont en cours de préparation",
+        "body": "Vos anciens prospects sont encore en cours de préparation pour cette liste. Réessayez dans quelques minutes."
+      },
+      "sheet": {
+        "title": "Prospect",
+        "description": "D'où vient le prospect, son statut et ce que la personne a répondu.",
+        "loadError": "Impossible de charger le prospect.",
+        "network": "Réseau",
+        "form": "Formulaire",
+        "ad": "Publicité",
+        "campaign": "Campagne",
+        "contact": "ID du contact",
+        "noContact": "Non lié à un contact",
+        "failureReason": "Impossible de terminer la lecture de ce prospect : {reason}",
+        "statusTitle": "Statut",
+        "notChangeable": "Ce prospect ne peut pas être modifié : il a été reçu avant la mise à jour des prospects ou il est en attente de vérification.",
+        "value": "Valeur",
+        "currency": "Devise",
+        "valueInvalid": "Saisissez un nombre comme 1250000.50 et une devise de trois lettres comme VND, ou laissez les deux vides.",
+        "saveValue": "Enregistrer la valeur",
+        "valueSaved": "Valeur enregistrée",
+        "answers": "Réponses",
+        "noAnswers": "Aucune réponse n'a été enregistrée pour ce prospect.",
+        "erasedNote": "Ce prospect a été effacé. Ses réponses ont disparu.",
+        "history": "Historique des statuts"
+      },
+      "erase": {
+        "button": "Effacer le prospect",
+        "title": "Effacer ce prospect ?",
+        "description": "Les réponses de la personne sont supprimées définitivement et le prospect ne sera pas enregistré à nouveau si le réseau le renvoie. Cette action est irréversible.",
+        "confirm": "Effacer",
+        "done": "Prospect effacé"
+      },
+      "export": {
+        "button": "Télécharger le CSV",
+        "preparing": "Préparation...",
+        "download": "Télécharger le fichier",
+        "failed": "Le fichier n'a pas pu être préparé. Réessayez.",
+        "invalidated": "Un prospect a été effacé pendant la création du fichier, qui a donc été abandonné. Réessayez.",
+        "expired": "Le fichier n'est plus disponible. Préparez-le à nouveau."
+      },
+      "recover": {
+        "button": "Rechercher les prospects manqués",
+        "checking": "Vérification...",
+        "done": "{pages, plural, one {# page vérifiée} other {# pages vérifiées}}. {found, plural, one {# prospect manqué trouvé} other {# prospects manqués trouvés}}.",
+        "partial": "{pages, plural, one {# page vérifiée} other {# pages vérifiées}} jusqu'ici, {found, plural, one {# prospect manqué trouvé} other {# prospects manqués trouvés}}. Appuyez à nouveau pour continuer."
+      },
+      "errors": {
+        "generic": "Une erreur s'est produite. Rien n'a été modifié.",
+        "backfillPending": "Vos anciens prospects sont encore en cours de préparation. Réessayez dans quelques minutes.",
+        "stale": "Ce prospect a été modifié par quelqu'un d'autre. Il a été actualisé ; réessayez.",
+        "erased": "Ce prospect a été effacé et ne peut plus être modifié.",
+        "notMutable": "Ce prospect ne peut pas être modifié dans son état actuel.",
+        "receiptsNotEnabled": "La mise à jour des prospects n'est pas encore activée sur ce serveur.",
+        "disabled": "Le traitement des prospects est désactivé sur ce serveur.",
+        "recoveryCoolingDown": "Les prospects ont été vérifiés il y a un instant. Réessayez dans une minute.",
+        "exportNotReady": "Le fichier n'est pas prêt ou n'est plus disponible.",
+        "capabilityRefused": "Ce serveur est en cours de mise à jour. Réessayez dans quelques minutes.",
+        "notFound": "Ce prospect est introuvable."
+      }
     }
   },
   "googleSheets": {
@@ -7971,6 +8090,19 @@
         "any": "N'importe quelle publication",
         "selected": "Publications spécifiques",
         "publishedFromPosts": "Uniquement les publications créées depuis Publications"
+      },
+      "leadReceived": "Prospect reçu",
+      "leadReceivedFilters": {
+        "network": "Réseau",
+        "anyNetwork": "Tous les réseaux",
+        "meta": "Meta",
+        "conversation": "Conversation transformée en prospect",
+        "form": "ID du formulaire de prospect",
+        "anyForm": "Tous les formulaires",
+        "formHint": "Uniquement les prospects de ce formulaire. Laissez vide pour tous les formulaires.",
+        "adAccount": "ID du compte publicitaire",
+        "anyAdAccount": "Tous les comptes publicitaires",
+        "adAccountHint": "Uniquement les prospects issus d'une publicité de ce compte. Une publicité dont le compte n'est pas encore connu ne correspond pas. Ne se déclenche que pour les prospects liés à un contact."
       }
     },
     "actions": {

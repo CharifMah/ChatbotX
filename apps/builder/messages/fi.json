@@ -4920,6 +4920,125 @@
         "title": "Muokkaa seurantalinkkiä",
         "saved": "Linkki tallennettu"
       }
+    },
+    "leads": {
+      "retry": "Yritä uudelleen",
+      "tabs": {
+        "aria": "Liidien osiot",
+        "leads": "Liidit",
+        "automations": "Automaatiot"
+      },
+      "filters": {
+        "network": "Verkosto",
+        "anyNetwork": "Mikä tahansa verkosto",
+        "status": "Tila",
+        "anyStatus": "Mikä tahansa tila",
+        "form": "Liidilomakkeen tunnus",
+        "formPlaceholder": "Mikä tahansa lomake",
+        "from": "Lähetetty alkaen",
+        "to": "Lähetetty asti",
+        "clear": "Tyhjennä suodattimet"
+      },
+      "network": {
+        "meta": "Meta",
+        "none": "Keskustelu"
+      },
+      "status": {
+        "new": "Uusi",
+        "inProgress": "Käsittelyssä",
+        "qualified": "Kelpoistettu",
+        "converted": "Konvertoitu",
+        "lost": "Menetetty"
+      },
+      "state": {
+        "received": "Odottaa lukemista",
+        "processing": "Luetaan",
+        "partial": "Joitakin vastauksia ei ole vielä otettu käyttöön",
+        "failed": "Lukeminen epäonnistui",
+        "quarantined": "Odottaa vahvistusta",
+        "legacy": "Vastaanotettu ennen liidipäivitystä"
+      },
+      "row": {
+        "conversationLead": "Keskusteluliidi",
+        "formLead": "Lomakeliidi",
+        "test": "Testi",
+        "recovered": "Palautettu",
+        "erased": "Poistettu",
+        "noAd": "Ei mainostietoja",
+        "timePending": "Aikaa ei ole vielä luettu",
+        "statusAria": "Liidin tila"
+      },
+      "list": {
+        "empty": "Ei vielä liidejä.",
+        "noMatch": "Mikään liidi ei vastaa näitä suodattimia.",
+        "loadMore": "Lataa lisää",
+        "loadingMore": "Ladataan..."
+      },
+      "loadError": {
+        "title": "Liidejä ei voitu ladata",
+        "body": "Liidien lukemisessa tapahtui virhe. Mitään ei muutettu."
+      },
+      "backfillPending": {
+        "title": "Liidejä valmistellaan",
+        "body": "Aiempia liidejäsi valmistellaan vielä tätä luetteloa varten. Yritä uudelleen muutaman minuutin kuluttua."
+      },
+      "sheet": {
+        "title": "Liidi",
+        "description": "Mistä liidi tuli, sen tila ja mitä henkilö vastasi.",
+        "loadError": "Liidiä ei voitu ladata.",
+        "network": "Verkosto",
+        "form": "Lomake",
+        "ad": "Mainos",
+        "campaign": "Kampanja",
+        "contact": "Yhteystiedon tunnus",
+        "noContact": "Ei linkitetty yhteystietoon",
+        "failureReason": "Tämän liidin lukemista ei voitu saattaa loppuun: {reason}",
+        "statusTitle": "Tila",
+        "notChangeable": "Tätä liidiä ei voi muuttaa: se vastaanotettiin ennen liidipäivitystä tai odottaa vahvistusta.",
+        "value": "Arvo",
+        "currency": "Valuutta",
+        "valueInvalid": "Syötä luku, kuten 1250000.50, ja kolmikirjaiminen valuutta, kuten VND, tai jätä molemmat tyhjiksi.",
+        "saveValue": "Tallenna arvo",
+        "valueSaved": "Arvo tallennettu",
+        "answers": "Vastaukset",
+        "noAnswers": "Tälle liidille ei tallennettu vastauksia.",
+        "erasedNote": "Tämä liidi poistettiin. Sen vastaukset ovat poissa.",
+        "history": "Tilahistoria"
+      },
+      "erase": {
+        "button": "Poista liidi",
+        "title": "Poistetaanko tämä liidi?",
+        "description": "Henkilön vastaukset poistetaan lopullisesti, eikä liidiä tallenneta uudelleen, vaikka verkosto lähettäisi sen uudestaan. Tätä ei voi perua.",
+        "confirm": "Poista",
+        "done": "Liidi poistettu"
+      },
+      "export": {
+        "button": "Lataa CSV",
+        "preparing": "Valmistellaan...",
+        "download": "Lataa tiedosto",
+        "failed": "Tiedostoa ei voitu valmistella. Yritä uudelleen.",
+        "invalidated": "Liidi poistettiin tiedoston luomisen aikana, joten tiedosto hylättiin. Yritä uudelleen.",
+        "expired": "Tiedosto ei ole enää saatavilla. Valmistele se uudelleen."
+      },
+      "recover": {
+        "button": "Tarkista ohitetut liidit",
+        "checking": "Tarkistetaan...",
+        "done": "Tarkistettu {pages, plural, one {# sivu} other {# sivua}}. Löydetty {found, plural, one {# ohitettu liidi} other {# ohitettua liidiä}}.",
+        "partial": "Tähän mennessä tarkistettu {pages, plural, one {# sivu} other {# sivua}} ja löydetty {found, plural, one {# ohitettu liidi} other {# ohitettua liidiä}}. Jatka painamalla uudelleen."
+      },
+      "errors": {
+        "generic": "Jokin meni pieleen. Mitään ei muutettu.",
+        "backfillPending": "Aiempia liidejäsi valmistellaan vielä. Yritä uudelleen muutaman minuutin kuluttua.",
+        "stale": "Joku toinen muutti tätä liidiä. Se päivitettiin; yritä uudelleen.",
+        "erased": "Tämä liidi poistettiin, eikä sitä voi enää muuttaa.",
+        "notMutable": "Tätä liidiä ei voi muuttaa sen nykyisessä tilassa.",
+        "receiptsNotEnabled": "Liidipäivitystä ei ole vielä otettu käyttöön tällä palvelimella.",
+        "disabled": "Liidien käsittely on pois päältä tällä palvelimella.",
+        "recoveryCoolingDown": "Liidit tarkistettiin hetki sitten. Yritä uudelleen minuutin kuluttua.",
+        "exportNotReady": "Tiedosto ei ole valmis tai ei ole enää saatavilla.",
+        "capabilityRefused": "Tätä palvelinta päivitetään. Yritä uudelleen muutaman minuutin kuluttua.",
+        "notFound": "Tätä liidiä ei löytynyt."
+      }
     }
   },
   "googleSheets": {
@@ -7971,6 +8090,19 @@
         "any": "Mikä tahansa julkaisu",
         "selected": "Tietyt julkaisut",
         "publishedFromPosts": "Vain Julkaisut-osiosta julkaistut julkaisut"
+      },
+      "leadReceived": "Liidi vastaanotettu",
+      "leadReceivedFilters": {
+        "network": "Verkosto",
+        "anyNetwork": "Mikä tahansa verkosto",
+        "meta": "Meta",
+        "conversation": "Liidiksi muutettu keskustelu",
+        "form": "Liidilomakkeen tunnus",
+        "anyForm": "Mikä tahansa lomake",
+        "formHint": "Vain tämän lomakkeen liidit. Jätä tyhjäksi, jos haluat mitä tahansa lomaketta.",
+        "adAccount": "Mainostilin tunnus",
+        "anyAdAccount": "Mikä tahansa mainostili",
+        "adAccountHint": "Vain tämän tilin mainoksesta tulleet liidit. Mainos, jonka tiliä ei vielä tunneta, ei täsmää. Laukeaa vain yhteystietoon linkitetyille liideille."
       }
     },
     "actions": {

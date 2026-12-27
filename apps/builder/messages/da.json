@@ -4920,6 +4920,125 @@
         "title": "Rediger sporingslink",
         "saved": "Link gemt"
       }
+    },
+    "leads": {
+      "retry": "Prøv igen",
+      "tabs": {
+        "aria": "Afsnit om leads",
+        "leads": "Leads",
+        "automations": "Automatiseringer"
+      },
+      "filters": {
+        "network": "Netværk",
+        "anyNetwork": "Alle netværk",
+        "status": "Status",
+        "anyStatus": "Alle statusser",
+        "form": "ID for leadformular",
+        "formPlaceholder": "Alle formularer",
+        "from": "Indsendt fra",
+        "to": "Indsendt til",
+        "clear": "Ryd filtre"
+      },
+      "network": {
+        "meta": "Meta",
+        "none": "Samtale"
+      },
+      "status": {
+        "new": "Ny",
+        "inProgress": "I gang",
+        "qualified": "Kvalificeret",
+        "converted": "Konverteret",
+        "lost": "Tabt"
+      },
+      "state": {
+        "received": "Venter på at blive læst",
+        "processing": "Bliver læst",
+        "partial": "Nogle svar er ikke anvendt endnu",
+        "failed": "Kunne ikke læses",
+        "quarantined": "Afventer bekræftelse",
+        "legacy": "Modtaget før lead-opdateringen"
+      },
+      "row": {
+        "conversationLead": "Lead fra samtale",
+        "formLead": "Lead fra formular",
+        "test": "Test",
+        "recovered": "Gendannet",
+        "erased": "Slettet",
+        "noAd": "Ingen annonceoplysninger",
+        "timePending": "Tidspunktet er ikke læst endnu",
+        "statusAria": "Leadets status"
+      },
+      "list": {
+        "empty": "Ingen leads endnu.",
+        "noMatch": "Ingen leads matcher disse filtre.",
+        "loadMore": "Indlæs flere",
+        "loadingMore": "Indlæser..."
+      },
+      "loadError": {
+        "title": "Leads kunne ikke indlæses",
+        "body": "Noget gik galt under læsningen af dine leads. Intet blev ændret."
+      },
+      "backfillPending": {
+        "title": "Leads bliver klargjort",
+        "body": "Dine tidligere leads bliver stadig klargjort til denne liste. Prøv igen om nogle minutter."
+      },
+      "sheet": {
+        "title": "Lead",
+        "description": "Hvor leadet kom fra, dets status og hvad personen svarede.",
+        "loadError": "Leadet kunne ikke indlæses.",
+        "network": "Netværk",
+        "form": "Formular",
+        "ad": "Annonce",
+        "campaign": "Kampagne",
+        "contact": "Kontakt-ID",
+        "noContact": "Ikke knyttet til en kontakt",
+        "failureReason": "Læsningen af dette lead kunne ikke gennemføres: {reason}",
+        "statusTitle": "Status",
+        "notChangeable": "Dette lead kan ikke ændres: det blev modtaget før lead-opdateringen eller afventer bekræftelse.",
+        "value": "Værdi",
+        "currency": "Valuta",
+        "valueInvalid": "Indtast et tal som 1250000.50 og en valuta på tre bogstaver som VND, eller lad begge felter være tomme.",
+        "saveValue": "Gem værdi",
+        "valueSaved": "Værdi gemt",
+        "answers": "Svar",
+        "noAnswers": "Der blev ikke gemt nogen svar for dette lead.",
+        "erasedNote": "Dette lead er slettet. Svarene er væk.",
+        "history": "Statushistorik"
+      },
+      "erase": {
+        "button": "Slet lead",
+        "title": "Slet dette lead?",
+        "description": "Personens svar fjernes for altid, og leadet gemmes ikke igen, hvis netværket sender det igen. Dette kan ikke fortrydes.",
+        "confirm": "Slet",
+        "done": "Lead slettet"
+      },
+      "export": {
+        "button": "Download CSV",
+        "preparing": "Forbereder...",
+        "download": "Download fil",
+        "failed": "Filen kunne ikke forberedes. Prøv igen.",
+        "invalidated": "Et lead blev slettet, mens filen blev lavet, så den blev kasseret. Prøv igen.",
+        "expired": "Filen er ikke længere tilgængelig. Forbered den igen."
+      },
+      "recover": {
+        "button": "Tjek for missede leads",
+        "checking": "Tjekker...",
+        "done": "Tjekkede {pages, plural, one {# side} other {# sider}}. Fandt {found, plural, one {# misset lead} other {# missede leads}}.",
+        "partial": "Har indtil videre tjekket {pages, plural, one {# side} other {# sider}} og fundet {found, plural, one {# misset lead} other {# missede leads}}. Tryk igen for at fortsætte."
+      },
+      "errors": {
+        "generic": "Noget gik galt. Intet blev ændret.",
+        "backfillPending": "Dine tidligere leads bliver stadig klargjort. Prøv igen om nogle minutter.",
+        "stale": "Dette lead blev ændret af en anden. Det er blevet opdateret; prøv igen.",
+        "erased": "Dette lead er slettet og kan ikke længere ændres.",
+        "notMutable": "Dette lead kan ikke ændres i sin nuværende tilstand.",
+        "receiptsNotEnabled": "Lead-opdateringen er endnu ikke slået til på denne server.",
+        "disabled": "Behandling af leads er slået fra på denne server.",
+        "recoveryCoolingDown": "Leads blev tjekket for et øjeblik siden. Prøv igen om et minut.",
+        "exportNotReady": "Filen er ikke klar eller er ikke længere tilgængelig.",
+        "capabilityRefused": "Denne server opdateres. Prøv igen om nogle minutter.",
+        "notFound": "Dette lead blev ikke fundet."
+      }
     }
   },
   "googleSheets": {
@@ -7971,6 +8090,19 @@
         "any": "Ethvert opslag",
         "selected": "Bestemte opslag",
         "publishedFromPosts": "Kun opslag udgivet fra Opslag"
+      },
+      "leadReceived": "Lead modtaget",
+      "leadReceivedFilters": {
+        "network": "Netværk",
+        "anyNetwork": "Alle netværk",
+        "meta": "Meta",
+        "conversation": "Samtale gjort til et lead",
+        "form": "ID for leadformular",
+        "anyForm": "Alle formularer",
+        "formHint": "Kun leads fra denne formular. Lad feltet være tomt for alle formularer.",
+        "adAccount": "ID for annoncekonto",
+        "anyAdAccount": "Alle annoncekonti",
+        "adAccountHint": "Kun leads fra en annonce på denne konto. En annonce, hvis konto endnu ikke er kendt, matcher ikke. Udløses kun for leads, der er knyttet til en kontakt."
       }
     },
     "actions": {

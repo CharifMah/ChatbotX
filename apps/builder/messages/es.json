@@ -5167,6 +5167,125 @@
         "title": "Editar enlace de seguimiento",
         "saved": "Enlace guardado"
       }
+    },
+    "leads": {
+      "retry": "Intentar de nuevo",
+      "tabs": {
+        "aria": "Secciones de clientes potenciales",
+        "leads": "Clientes potenciales",
+        "automations": "Automatizaciones"
+      },
+      "filters": {
+        "network": "Red",
+        "anyNetwork": "Cualquier red",
+        "status": "Estado",
+        "anyStatus": "Cualquier estado",
+        "form": "ID del formulario de clientes potenciales",
+        "formPlaceholder": "Cualquier formulario",
+        "from": "Enviado desde",
+        "to": "Enviado hasta",
+        "clear": "Borrar filtros"
+      },
+      "network": {
+        "meta": "Meta",
+        "none": "Conversación"
+      },
+      "status": {
+        "new": "Nuevo",
+        "inProgress": "En curso",
+        "qualified": "Cualificado",
+        "converted": "Convertido",
+        "lost": "Perdido"
+      },
+      "state": {
+        "received": "Pendiente de lectura",
+        "processing": "Leyéndose",
+        "partial": "Algunas respuestas aún no se han aplicado",
+        "failed": "No se pudo leer",
+        "quarantined": "Pendiente de verificación",
+        "legacy": "Recibido antes de la actualización de clientes potenciales"
+      },
+      "row": {
+        "conversationLead": "Cliente potencial de conversación",
+        "formLead": "Cliente potencial de formulario",
+        "test": "Prueba",
+        "recovered": "Recuperado",
+        "erased": "Borrado",
+        "noAd": "Sin información del anuncio",
+        "timePending": "Hora aún sin leer",
+        "statusAria": "Estado del cliente potencial"
+      },
+      "list": {
+        "empty": "Aún no hay clientes potenciales.",
+        "noMatch": "Ningún cliente potencial coincide con estos filtros.",
+        "loadMore": "Cargar más",
+        "loadingMore": "Cargando..."
+      },
+      "loadError": {
+        "title": "No se pudieron cargar los clientes potenciales",
+        "body": "Algo salió mal al leer tus clientes potenciales. No se cambió nada."
+      },
+      "backfillPending": {
+        "title": "Se están preparando los clientes potenciales",
+        "body": "Tus clientes potenciales anteriores aún se están preparando para esta lista. Inténtalo de nuevo en unos minutos."
+      },
+      "sheet": {
+        "title": "Cliente potencial",
+        "description": "De dónde vino el cliente potencial, su estado y lo que respondió la persona.",
+        "loadError": "No se pudo cargar el cliente potencial.",
+        "network": "Red",
+        "form": "Formulario",
+        "ad": "Anuncio",
+        "campaign": "Campaña",
+        "contact": "ID del contacto",
+        "noContact": "No vinculado a un contacto",
+        "failureReason": "No se pudo terminar de leer este cliente potencial: {reason}",
+        "statusTitle": "Estado",
+        "notChangeable": "Este cliente potencial no se puede cambiar: se recibió antes de la actualización de clientes potenciales o está pendiente de verificación.",
+        "value": "Valor",
+        "currency": "Moneda",
+        "valueInvalid": "Introduce un número como 1250000.50 y una moneda de tres letras como VND, o deja ambos vacíos.",
+        "saveValue": "Guardar valor",
+        "valueSaved": "Valor guardado",
+        "answers": "Respuestas",
+        "noAnswers": "No se guardó ninguna respuesta para este cliente potencial.",
+        "erasedNote": "Este cliente potencial se borró. Sus respuestas ya no existen.",
+        "history": "Historial de estados"
+      },
+      "erase": {
+        "button": "Borrar cliente potencial",
+        "title": "¿Borrar este cliente potencial?",
+        "description": "Las respuestas de la persona se eliminan para siempre y el cliente potencial no se volverá a guardar si la red lo envía otra vez. Esta acción no se puede deshacer.",
+        "confirm": "Borrar",
+        "done": "Cliente potencial borrado"
+      },
+      "export": {
+        "button": "Descargar CSV",
+        "preparing": "Preparando...",
+        "download": "Descargar archivo",
+        "failed": "No se pudo preparar el archivo. Inténtalo de nuevo.",
+        "invalidated": "Se borró un cliente potencial mientras se creaba el archivo, por lo que se descartó. Inténtalo de nuevo.",
+        "expired": "El archivo ya no está disponible. Prepáralo de nuevo."
+      },
+      "recover": {
+        "button": "Buscar clientes potenciales perdidos",
+        "checking": "Comprobando...",
+        "done": "Se {pages, plural, one {comprobó # página} other {comprobaron # páginas}}. Se {found, plural, one {encontró # cliente potencial perdido} other {encontraron # clientes potenciales perdidos}}.",
+        "partial": "Hasta ahora se {pages, plural, one {comprobó # página} other {comprobaron # páginas}} y se {found, plural, one {encontró # cliente potencial perdido} other {encontraron # clientes potenciales perdidos}}. Pulsa de nuevo para continuar."
+      },
+      "errors": {
+        "generic": "Algo salió mal. No se cambió nada.",
+        "backfillPending": "Tus clientes potenciales anteriores aún se están preparando. Inténtalo de nuevo en unos minutos.",
+        "stale": "Otra persona cambió este cliente potencial. Se actualizó; inténtalo de nuevo.",
+        "erased": "Este cliente potencial se borró y ya no se puede cambiar.",
+        "notMutable": "Este cliente potencial no se puede cambiar en su estado actual.",
+        "receiptsNotEnabled": "La actualización de clientes potenciales aún no está activada en este servidor.",
+        "disabled": "El procesamiento de clientes potenciales está desactivado en este servidor.",
+        "recoveryCoolingDown": "Los clientes potenciales se comprobaron hace un momento. Inténtalo de nuevo en un minuto.",
+        "exportNotReady": "El archivo no está listo o ya no está disponible.",
+        "capabilityRefused": "Este servidor se está actualizando. Inténtalo de nuevo en unos minutos.",
+        "notFound": "No se encontró este cliente potencial."
+      }
     }
   },
   "googleSheets": {
@@ -7971,6 +8090,19 @@
         "any": "Cualquier publicación",
         "selected": "Publicaciones específicas",
         "publishedFromPosts": "Solo publicaciones publicadas desde Publicaciones"
+      },
+      "leadReceived": "Cliente potencial recibido",
+      "leadReceivedFilters": {
+        "network": "Red",
+        "anyNetwork": "Cualquier red",
+        "meta": "Meta",
+        "conversation": "Conversación convertida en cliente potencial",
+        "form": "ID del formulario de clientes potenciales",
+        "anyForm": "Cualquier formulario",
+        "formHint": "Solo clientes potenciales de este formulario. Déjalo vacío para cualquier formulario.",
+        "adAccount": "ID de la cuenta publicitaria",
+        "anyAdAccount": "Cualquier cuenta publicitaria",
+        "adAccountHint": "Solo clientes potenciales de un anuncio de esta cuenta. Un anuncio cuya cuenta aún no se conoce no coincide. Solo se activa con clientes potenciales vinculados a un contacto."
       }
     },
     "actions": {

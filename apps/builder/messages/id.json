@@ -4920,6 +4920,125 @@
         "title": "Edit tautan pelacakan",
         "saved": "Tautan disimpan"
       }
+    },
+    "leads": {
+      "retry": "Coba lagi",
+      "tabs": {
+        "aria": "Bagian Prospek",
+        "leads": "Prospek",
+        "automations": "Otomasi"
+      },
+      "filters": {
+        "network": "Jaringan",
+        "anyNetwork": "Semua jaringan",
+        "status": "Status",
+        "anyStatus": "Semua status",
+        "form": "ID formulir prospek",
+        "formPlaceholder": "Semua formulir",
+        "from": "Dikirim dari",
+        "to": "Dikirim sampai",
+        "clear": "Hapus filter"
+      },
+      "network": {
+        "meta": "Meta",
+        "none": "Percakapan"
+      },
+      "status": {
+        "new": "Baru",
+        "inProgress": "Sedang diproses",
+        "qualified": "Memenuhi syarat",
+        "converted": "Dikonversi",
+        "lost": "Hilang"
+      },
+      "state": {
+        "received": "Menunggu untuk dibaca",
+        "processing": "Sedang dibaca",
+        "partial": "Sebagian jawaban belum diterapkan",
+        "failed": "Tidak dapat dibaca",
+        "quarantined": "Menunggu verifikasi",
+        "legacy": "Diterima sebelum pembaruan prospek"
+      },
+      "row": {
+        "conversationLead": "Prospek dari percakapan",
+        "formLead": "Prospek dari formulir",
+        "test": "Uji coba",
+        "recovered": "Dipulihkan",
+        "erased": "Dihapus",
+        "noAd": "Tidak ada informasi iklan",
+        "timePending": "Waktu belum dibaca",
+        "statusAria": "Status prospek"
+      },
+      "list": {
+        "empty": "Belum ada prospek.",
+        "noMatch": "Tidak ada prospek yang cocok dengan filter ini.",
+        "loadMore": "Muat lainnya",
+        "loadingMore": "Memuat..."
+      },
+      "loadError": {
+        "title": "Prospek tidak dapat dimuat",
+        "body": "Terjadi kesalahan saat membaca prospek Anda. Tidak ada yang diubah."
+      },
+      "backfillPending": {
+        "title": "Prospek sedang disiapkan",
+        "body": "Prospek Anda sebelumnya masih disiapkan untuk daftar ini. Coba lagi dalam beberapa menit."
+      },
+      "sheet": {
+        "title": "Prospek",
+        "description": "Asal prospek, statusnya, dan jawaban orang tersebut.",
+        "loadError": "Prospek tidak dapat dimuat.",
+        "network": "Jaringan",
+        "form": "Formulir",
+        "ad": "Iklan",
+        "campaign": "Kampanye",
+        "contact": "ID kontak",
+        "noContact": "Tidak terhubung ke kontak",
+        "failureReason": "Tidak dapat selesai membaca prospek ini: {reason}",
+        "statusTitle": "Status",
+        "notChangeable": "Prospek ini tidak dapat diubah: prospek diterima sebelum pembaruan prospek atau sedang menunggu verifikasi.",
+        "value": "Nilai",
+        "currency": "Mata uang",
+        "valueInvalid": "Masukkan angka seperti 1250000.50 dan mata uang tiga huruf seperti VND, atau kosongkan keduanya.",
+        "saveValue": "Simpan nilai",
+        "valueSaved": "Nilai disimpan",
+        "answers": "Jawaban",
+        "noAnswers": "Tidak ada jawaban yang tersimpan untuk prospek ini.",
+        "erasedNote": "Prospek ini telah dihapus. Jawabannya sudah hilang.",
+        "history": "Riwayat status"
+      },
+      "erase": {
+        "button": "Hapus prospek",
+        "title": "Hapus prospek ini?",
+        "description": "Jawaban orang tersebut dihapus secara permanen dan prospek tidak akan disimpan lagi jika jaringan mengirimkannya kembali. Tindakan ini tidak dapat dibatalkan.",
+        "confirm": "Hapus",
+        "done": "Prospek dihapus"
+      },
+      "export": {
+        "button": "Unduh CSV",
+        "preparing": "Menyiapkan...",
+        "download": "Unduh file",
+        "failed": "File tidak dapat disiapkan. Coba lagi.",
+        "invalidated": "Sebuah prospek dihapus saat file sedang dibuat, sehingga file dibuang. Coba lagi.",
+        "expired": "File tidak tersedia lagi. Siapkan lagi."
+      },
+      "recover": {
+        "button": "Periksa prospek yang terlewat",
+        "checking": "Memeriksa...",
+        "done": "Memeriksa {pages, plural, one {# halaman} other {# halaman}}. Menemukan {found, plural, one {# prospek yang terlewat} other {# prospek yang terlewat}}.",
+        "partial": "Sejauh ini memeriksa {pages, plural, one {# halaman} other {# halaman}} dan menemukan {found, plural, one {# prospek yang terlewat} other {# prospek yang terlewat}}. Tekan lagi untuk melanjutkan."
+      },
+      "errors": {
+        "generic": "Terjadi kesalahan. Tidak ada yang diubah.",
+        "backfillPending": "Prospek Anda sebelumnya masih disiapkan. Coba lagi dalam beberapa menit.",
+        "stale": "Prospek ini diubah oleh orang lain. Prospek telah dimuat ulang; coba lagi.",
+        "erased": "Prospek ini telah dihapus dan tidak dapat diubah lagi.",
+        "notMutable": "Prospek ini tidak dapat diubah dalam keadaannya saat ini.",
+        "receiptsNotEnabled": "Pembaruan prospek belum diaktifkan di server ini.",
+        "disabled": "Pemrosesan prospek dinonaktifkan di server ini.",
+        "recoveryCoolingDown": "Prospek baru saja diperiksa. Coba lagi dalam semenit.",
+        "exportNotReady": "File belum siap, atau tidak tersedia lagi.",
+        "capabilityRefused": "Server ini sedang diperbarui. Coba lagi dalam beberapa menit.",
+        "notFound": "Prospek ini tidak ditemukan."
+      }
     }
   },
   "googleSheets": {
@@ -7971,6 +8090,19 @@
         "any": "Postingan apa pun",
         "selected": "Postingan tertentu",
         "publishedFromPosts": "Hanya postingan yang dipublikasikan dari Postingan"
+      },
+      "leadReceived": "Prospek Diterima",
+      "leadReceivedFilters": {
+        "network": "Jaringan",
+        "anyNetwork": "Semua jaringan",
+        "meta": "Meta",
+        "conversation": "Percakapan yang dijadikan prospek",
+        "form": "ID formulir prospek",
+        "anyForm": "Semua formulir",
+        "formHint": "Hanya prospek dari formulir ini. Kosongkan untuk semua formulir.",
+        "adAccount": "ID akun iklan",
+        "anyAdAccount": "Semua akun iklan",
+        "adAccountHint": "Hanya prospek dari iklan di akun ini. Iklan yang akunnya belum diketahui tidak cocok. Hanya berjalan untuk prospek yang terhubung ke kontak."
       }
     },
     "actions": {

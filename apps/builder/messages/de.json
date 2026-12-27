@@ -4920,6 +4920,125 @@
         "title": "Tracking-Link bearbeiten",
         "saved": "Link gespeichert"
       }
+    },
+    "leads": {
+      "retry": "Erneut versuchen",
+      "tabs": {
+        "aria": "Lead-Bereiche",
+        "leads": "Leads",
+        "automations": "Automatisierungen"
+      },
+      "filters": {
+        "network": "Netzwerk",
+        "anyNetwork": "Beliebiges Netzwerk",
+        "status": "Status",
+        "anyStatus": "Beliebiger Status",
+        "form": "Lead-Formular-ID",
+        "formPlaceholder": "Beliebiges Formular",
+        "from": "Eingereicht ab",
+        "to": "Eingereicht bis",
+        "clear": "Filter zurücksetzen"
+      },
+      "network": {
+        "meta": "Meta",
+        "none": "Konversation"
+      },
+      "status": {
+        "new": "Neu",
+        "inProgress": "In Bearbeitung",
+        "qualified": "Qualifiziert",
+        "converted": "Konvertiert",
+        "lost": "Verloren"
+      },
+      "state": {
+        "received": "Wartet auf das Auslesen",
+        "processing": "Wird ausgelesen",
+        "partial": "Einige Antworten wurden noch nicht übernommen",
+        "failed": "Konnte nicht ausgelesen werden",
+        "quarantined": "Wartet auf Überprüfung",
+        "legacy": "Vor dem Lead-Update empfangen"
+      },
+      "row": {
+        "conversationLead": "Konversations-Lead",
+        "formLead": "Formular-Lead",
+        "test": "Test",
+        "recovered": "Wiederhergestellt",
+        "erased": "Gelöscht",
+        "noAd": "Keine Anzeigeninformationen",
+        "timePending": "Zeit noch nicht ausgelesen",
+        "statusAria": "Lead-Status"
+      },
+      "list": {
+        "empty": "Noch keine Leads.",
+        "noMatch": "Keine Leads entsprechen diesen Filtern.",
+        "loadMore": "Mehr laden",
+        "loadingMore": "Wird geladen..."
+      },
+      "loadError": {
+        "title": "Leads konnten nicht geladen werden",
+        "body": "Beim Lesen deiner Leads ist etwas schiefgelaufen. Es wurde nichts geändert."
+      },
+      "backfillPending": {
+        "title": "Leads werden vorbereitet",
+        "body": "Deine früheren Leads werden noch für diese Liste vorbereitet. Versuche es in einigen Minuten erneut."
+      },
+      "sheet": {
+        "title": "Lead",
+        "description": "Woher der Lead kam, sein Status und was die Person geantwortet hat.",
+        "loadError": "Der Lead konnte nicht geladen werden.",
+        "network": "Netzwerk",
+        "form": "Formular",
+        "ad": "Anzeige",
+        "campaign": "Kampagne",
+        "contact": "Kontakt-ID",
+        "noContact": "Nicht mit einem Kontakt verknüpft",
+        "failureReason": "Das Auslesen dieses Leads konnte nicht abgeschlossen werden: {reason}",
+        "statusTitle": "Status",
+        "notChangeable": "Dieser Lead kann nicht geändert werden: Er wurde vor dem Lead-Update empfangen oder wartet auf Überprüfung.",
+        "value": "Wert",
+        "currency": "Währung",
+        "valueInvalid": "Gib eine Zahl wie 1250000.50 und eine dreistellige Währung wie VND ein oder lass beide Felder leer.",
+        "saveValue": "Wert speichern",
+        "valueSaved": "Wert gespeichert",
+        "answers": "Antworten",
+        "noAnswers": "Für diesen Lead wurden keine Antworten gespeichert.",
+        "erasedNote": "Dieser Lead wurde gelöscht. Seine Antworten sind weg.",
+        "history": "Statusverlauf"
+      },
+      "erase": {
+        "button": "Lead löschen",
+        "title": "Diesen Lead löschen?",
+        "description": "Die Antworten der Person werden endgültig entfernt, und der Lead wird nicht erneut gespeichert, falls das Netzwerk ihn noch einmal sendet. Das kann nicht rückgängig gemacht werden.",
+        "confirm": "Löschen",
+        "done": "Lead gelöscht"
+      },
+      "export": {
+        "button": "CSV herunterladen",
+        "preparing": "Wird vorbereitet...",
+        "download": "Datei herunterladen",
+        "failed": "Die Datei konnte nicht vorbereitet werden. Versuche es erneut.",
+        "invalidated": "Während die Datei erstellt wurde, wurde ein Lead gelöscht, daher wurde sie verworfen. Versuche es erneut.",
+        "expired": "Die Datei ist nicht mehr verfügbar. Bereite sie erneut vor."
+      },
+      "recover": {
+        "button": "Nach verpassten Leads suchen",
+        "checking": "Wird geprüft...",
+        "done": "{pages, plural, one {# Seite} other {# Seiten}} geprüft. {found, plural, one {# verpasster Lead} other {# verpasste Leads}} gefunden.",
+        "partial": "Bisher {pages, plural, one {# Seite} other {# Seiten}} geprüft und {found, plural, one {# verpassten Lead} other {# verpasste Leads}} gefunden. Drücke erneut, um fortzufahren."
+      },
+      "errors": {
+        "generic": "Etwas ist schiefgelaufen. Es wurde nichts geändert.",
+        "backfillPending": "Deine früheren Leads werden noch vorbereitet. Versuche es in einigen Minuten erneut.",
+        "stale": "Dieser Lead wurde von jemand anderem geändert. Er wurde aktualisiert; versuche es erneut.",
+        "erased": "Dieser Lead wurde gelöscht und kann nicht mehr geändert werden.",
+        "notMutable": "Dieser Lead kann in seinem aktuellen Zustand nicht geändert werden.",
+        "receiptsNotEnabled": "Das Lead-Update ist auf diesem Server noch nicht aktiviert.",
+        "disabled": "Die Lead-Verarbeitung ist auf diesem Server deaktiviert.",
+        "recoveryCoolingDown": "Die Leads wurden gerade erst geprüft. Versuche es in einer Minute erneut.",
+        "exportNotReady": "Die Datei ist nicht bereit oder nicht mehr verfügbar.",
+        "capabilityRefused": "Dieser Server wird gerade aktualisiert. Versuche es in einigen Minuten erneut.",
+        "notFound": "Dieser Lead wurde nicht gefunden."
+      }
     }
   },
   "googleSheets": {
@@ -7971,6 +8090,19 @@
         "any": "Beliebiger Beitrag",
         "selected": "Bestimmte Beiträge",
         "publishedFromPosts": "Nur über Beiträge veröffentlichte Beiträge"
+      },
+      "leadReceived": "Lead empfangen",
+      "leadReceivedFilters": {
+        "network": "Netzwerk",
+        "anyNetwork": "Beliebiges Netzwerk",
+        "meta": "Meta",
+        "conversation": "Konversation zum Lead gemacht",
+        "form": "Lead-Formular-ID",
+        "anyForm": "Beliebiges Formular",
+        "formHint": "Nur Leads aus diesem Formular. Leer lassen für jedes Formular.",
+        "adAccount": "Werbekonto-ID",
+        "anyAdAccount": "Beliebiges Werbekonto",
+        "adAccountHint": "Nur Leads aus einer Anzeige in diesem Konto. Eine Anzeige, deren Konto noch nicht bekannt ist, passt nicht. Wird nur bei Leads ausgelöst, die mit einem Kontakt verknüpft sind."
       }
     },
     "actions": {

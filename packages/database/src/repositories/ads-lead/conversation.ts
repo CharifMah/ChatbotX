@@ -43,7 +43,12 @@ export const adsLeadConversationRepository = {
     },
     tx: DatabaseClient,
   ): Promise<
-    | { ok: true; attribution: ConversationAttribution | null }
+    | {
+        ok: true
+        attribution: ConversationAttribution | null
+        /** The contact inbox the conversation or touch came through, when it is known. */
+        contactInboxId: string | null
+      }
     | { ok: false; missing: Reference }
   > {
     const contact = await tx.execute<Record<string, unknown>>(sql`
@@ -54,9 +59,10 @@ export const adsLeadConversationRepository = {
     if (contact.rows.length === 0) {
       return { ok: false, missing: "contact" }
     }
+    let contactInboxId: string | null = null
     if (input.inboxId) {
-      const inbox = await tx.execute<Record<string, unknown>>(sql`
-        SELECT 1 FROM "ContactInbox" AS link
+      const inbox = await tx.execute<{ contactInboxId: string }>(sql`
+        SELECT link."id"::text AS "contactInboxId" FROM "ContactInbox" AS link
         JOIN "Inbox" AS inbox ON inbox."id" = link."inboxId"
         WHERE link."contactId" = ${input.contactId}::bigint AND inbox."id" = ${input.inboxId}::bigint
           AND inbox."workspaceId" = ${input.workspaceId}::bigint
@@ -65,18 +71,20 @@ export const adsLeadConversationRepository = {
       if (inbox.rows.length === 0) {
         return { ok: false, missing: "inbox" }
       }
+      contactInboxId = inbox.rows[0]?.contactInboxId ?? null
     }
     if (!input.touchId) {
-      return { ok: true, attribution: null }
+      return { ok: true, attribution: null, contactInboxId }
     }
     const touch = await tx.execute<{
+      contactInboxId: string
       provider: string | null
       adId: string | null
       campaignId: string | null
       adGroupId: string | null
       clickIdType: string | null
     }>(sql`
-      SELECT event."provider", event."adId", event."campaignId", event."adGroupId", event."clickIdType"
+      SELECT event."contactInboxId"::text AS "contactInboxId", event."provider", event."adId", event."campaignId", event."adGroupId", event."clickIdType"
       FROM "ContactReferralEvent" AS event
       JOIN "ContactInbox" AS link ON link."id" = event."contactInboxId"
       WHERE event."id" = ${input.touchId}::bigint AND event."workspaceId" = ${input.workspaceId}::bigint
@@ -89,6 +97,7 @@ export const adsLeadConversationRepository = {
     }
     return {
       ok: true,
+      contactInboxId: row.contactInboxId,
       attribution: {
         adId: row.adId,
         campaignId: row.campaignId,

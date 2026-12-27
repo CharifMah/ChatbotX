@@ -4920,6 +4920,125 @@
         "title": "Editar link de rastreio",
         "saved": "Link guardado"
       }
+    },
+    "leads": {
+      "retry": "Tentar novamente",
+      "tabs": {
+        "aria": "Secções de leads",
+        "leads": "Leads",
+        "automations": "Automatizações"
+      },
+      "filters": {
+        "network": "Rede",
+        "anyNetwork": "Qualquer rede",
+        "status": "Estado",
+        "anyStatus": "Qualquer estado",
+        "form": "ID do formulário de lead",
+        "formPlaceholder": "Qualquer formulário",
+        "from": "Submetido desde",
+        "to": "Submetido até",
+        "clear": "Limpar filtros"
+      },
+      "network": {
+        "meta": "Meta",
+        "none": "Conversa"
+      },
+      "status": {
+        "new": "Novo",
+        "inProgress": "Em curso",
+        "qualified": "Qualificado",
+        "converted": "Convertido",
+        "lost": "Perdido"
+      },
+      "state": {
+        "received": "A aguardar leitura",
+        "processing": "A ser lido",
+        "partial": "Algumas respostas ainda não foram aplicadas",
+        "failed": "Não foi possível ler",
+        "quarantined": "A aguardar verificação",
+        "legacy": "Recebido antes da atualização de leads"
+      },
+      "row": {
+        "conversationLead": "Lead de conversa",
+        "formLead": "Lead de formulário",
+        "test": "Teste",
+        "recovered": "Recuperado",
+        "erased": "Apagado",
+        "noAd": "Sem informações do anúncio",
+        "timePending": "Hora ainda não lida",
+        "statusAria": "Estado do lead"
+      },
+      "list": {
+        "empty": "Ainda não há leads.",
+        "noMatch": "Nenhum lead corresponde a estes filtros.",
+        "loadMore": "Carregar mais",
+        "loadingMore": "A carregar..."
+      },
+      "loadError": {
+        "title": "Não foi possível carregar os leads",
+        "body": "Algo correu mal ao ler os seus leads. Nada foi alterado."
+      },
+      "backfillPending": {
+        "title": "Os leads estão a ser preparados",
+        "body": "Os seus leads anteriores ainda estão a ser preparados para esta lista. Tente novamente dentro de alguns minutos."
+      },
+      "sheet": {
+        "title": "Lead",
+        "description": "De onde veio o lead, o seu estado e o que a pessoa respondeu.",
+        "loadError": "Não foi possível carregar o lead.",
+        "network": "Rede",
+        "form": "Formulário",
+        "ad": "Anúncio",
+        "campaign": "Campanha",
+        "contact": "ID do contacto",
+        "noContact": "Não associado a um contacto",
+        "failureReason": "Não foi possível terminar a leitura deste lead: {reason}",
+        "statusTitle": "Estado",
+        "notChangeable": "Este lead não pode ser alterado: foi recebido antes da atualização de leads ou está a aguardar verificação.",
+        "value": "Valor",
+        "currency": "Moeda",
+        "valueInvalid": "Introduza um número como 1250000.50 e uma moeda de três letras como VND, ou deixe ambos vazios.",
+        "saveValue": "Guardar valor",
+        "valueSaved": "Valor guardado",
+        "answers": "Respostas",
+        "noAnswers": "Não foram guardadas respostas para este lead.",
+        "erasedNote": "Este lead foi apagado. As respostas dele desapareceram.",
+        "history": "Histórico de estados"
+      },
+      "erase": {
+        "button": "Apagar lead",
+        "title": "Apagar este lead?",
+        "description": "As respostas da pessoa são removidas definitivamente e o lead não será guardado novamente se a rede o enviar outra vez. Esta ação não pode ser anulada.",
+        "confirm": "Apagar",
+        "done": "Lead apagado"
+      },
+      "export": {
+        "button": "Transferir CSV",
+        "preparing": "A preparar...",
+        "download": "Transferir ficheiro",
+        "failed": "Não foi possível preparar o ficheiro. Tente novamente.",
+        "invalidated": "Um lead foi apagado enquanto o ficheiro estava a ser criado, por isso foi descartado. Tente novamente.",
+        "expired": "O ficheiro já não está disponível. Prepare-o novamente."
+      },
+      "recover": {
+        "button": "Verificar leads perdidos",
+        "checking": "A verificar...",
+        "done": "{pages, plural, one {# página verificada} other {# páginas verificadas}}. {found, plural, one {# lead perdido encontrado} other {# leads perdidos encontrados}}.",
+        "partial": "Até agora, {pages, plural, one {# página verificada} other {# páginas verificadas}} e {found, plural, one {# lead perdido encontrado} other {# leads perdidos encontrados}}. Prima novamente para continuar."
+      },
+      "errors": {
+        "generic": "Algo correu mal. Nada foi alterado.",
+        "backfillPending": "Os seus leads anteriores ainda estão a ser preparados. Tente novamente dentro de alguns minutos.",
+        "stale": "Este lead foi alterado por outra pessoa. Foi atualizado; tente novamente.",
+        "erased": "Este lead foi apagado e já não pode ser alterado.",
+        "notMutable": "Este lead não pode ser alterado no estado atual.",
+        "receiptsNotEnabled": "A atualização de leads ainda não está ativada neste servidor.",
+        "disabled": "O processamento de leads está desativado neste servidor.",
+        "recoveryCoolingDown": "Os leads foram verificados há pouco. Tente novamente dentro de um minuto.",
+        "exportNotReady": "O ficheiro não está pronto ou já não está disponível.",
+        "capabilityRefused": "Este servidor está a ser atualizado. Tente novamente dentro de alguns minutos.",
+        "notFound": "Este lead não foi encontrado."
+      }
     }
   },
   "googleSheets": {
@@ -7967,6 +8086,19 @@
         "any": "Qualquer publicação",
         "selected": "Publicações específicas",
         "publishedFromPosts": "Apenas publicações feitas a partir de Publicações"
+      },
+      "leadReceived": "Lead recebido",
+      "leadReceivedFilters": {
+        "network": "Rede",
+        "anyNetwork": "Qualquer rede",
+        "meta": "Meta",
+        "conversation": "Conversa transformada em lead",
+        "form": "ID do formulário de lead",
+        "anyForm": "Qualquer formulário",
+        "formHint": "Apenas leads deste formulário. Deixe vazio para qualquer formulário.",
+        "adAccount": "ID da conta de anúncios",
+        "anyAdAccount": "Qualquer conta de anúncios",
+        "adAccountHint": "Apenas leads de um anúncio desta conta. Um anúncio cuja conta ainda não é conhecida não corresponde. Dispara apenas para leads associados a um contacto."
       }
     },
     "actions": {

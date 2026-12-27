@@ -249,6 +249,15 @@ export const adsLeadReceiptService = {
     )
   },
 
+  /** The ad the lead came from, as the attribution step stored it (null when the network did not say). */
+  async readAdId(lease: ReceiptLease): Promise<string | null> {
+    const result = await db.execute<{ adId: string | null }>(sql`
+      SELECT "adId" FROM "FacebookLeadAdsLead" WHERE ${heldBy(lease)}
+    `)
+    requireOneRow(result)
+    return result.rows[0]?.adId ?? null
+  },
+
   /** Remembers that a step finished, so a retry does not repeat it. */
   async markStep(lease: ReceiptLease, step: string): Promise<void> {
     requireOneRow(

@@ -2,6 +2,7 @@ import z from "zod"
 import { contactInfoUpdated } from "./contact-info-updated"
 import { customFieldValueChanged } from "./custom-field-value-changed"
 import { dateTimeBasedTrigger } from "./date-time-based-trigger"
+import { leadReceived } from "./lead-received"
 import {
   pipelineItemCreated,
   pipelineItemMovedToStage,
@@ -101,5 +102,11 @@ export const allConditions = {
   pipelineItemPriorityChanged,
 }
 
-export const conditionSchema = z.union(Object.values(allConditions))
+/**
+ * What a trigger can listen to: every shared condition and the ones outbound webhooks cannot
+ * (a lead trigger; a webhook for leads is a later step).
+ */
+export const triggerConditions = { ...allConditions, leadReceived }
+
+export const conditionSchema = z.union(Object.values(triggerConditions))
 export type ConditionInput = z.infer<typeof conditionSchema>

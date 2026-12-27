@@ -5905,6 +5905,125 @@
         "title": "Edit tracking link",
         "saved": "Link saved"
       }
+    },
+    "leads": {
+      "retry": "Try again",
+      "tabs": {
+        "aria": "Leads sections",
+        "leads": "Leads",
+        "automations": "Automations"
+      },
+      "filters": {
+        "network": "Network",
+        "anyNetwork": "Any network",
+        "status": "Status",
+        "anyStatus": "Any status",
+        "form": "Lead form ID",
+        "formPlaceholder": "Any form",
+        "from": "Submitted from",
+        "to": "Submitted until",
+        "clear": "Clear filters"
+      },
+      "network": {
+        "meta": "Meta",
+        "none": "Conversation"
+      },
+      "status": {
+        "new": "New",
+        "inProgress": "In progress",
+        "qualified": "Qualified",
+        "converted": "Converted",
+        "lost": "Lost"
+      },
+      "state": {
+        "received": "Waiting to be read",
+        "processing": "Being read",
+        "partial": "Some answers not applied yet",
+        "failed": "Could not be read",
+        "quarantined": "Awaiting verification",
+        "legacy": "Received before the lead update"
+      },
+      "row": {
+        "conversationLead": "Conversation lead",
+        "formLead": "Form lead",
+        "test": "Test",
+        "recovered": "Recovered",
+        "erased": "Erased",
+        "noAd": "No ad information",
+        "timePending": "Time not read yet",
+        "statusAria": "Lead status"
+      },
+      "list": {
+        "empty": "No leads yet.",
+        "noMatch": "No leads match these filters.",
+        "loadMore": "Load more",
+        "loadingMore": "Loading..."
+      },
+      "loadError": {
+        "title": "Leads could not be loaded",
+        "body": "Something went wrong while reading your leads. Nothing was changed."
+      },
+      "backfillPending": {
+        "title": "Leads are being prepared",
+        "body": "Your earlier leads are still being prepared for this list. Try again in a few minutes."
+      },
+      "sheet": {
+        "title": "Lead",
+        "description": "Where the lead came from, its status and what the person answered.",
+        "loadError": "The lead could not be loaded.",
+        "network": "Network",
+        "form": "Form",
+        "ad": "Ad",
+        "campaign": "Campaign",
+        "contact": "Contact ID",
+        "noContact": "Not linked to a contact",
+        "failureReason": "Could not finish reading this lead: {reason}",
+        "statusTitle": "Status",
+        "notChangeable": "This lead cannot be changed: it was received before the lead update or is awaiting verification.",
+        "value": "Value",
+        "currency": "Currency",
+        "valueInvalid": "Enter a number such as 1250000.50 and a three-letter currency such as VND, or leave both empty.",
+        "saveValue": "Save value",
+        "valueSaved": "Value saved",
+        "answers": "Answers",
+        "noAnswers": "No answers were stored for this lead.",
+        "erasedNote": "This lead was erased. Its answers are gone.",
+        "history": "Status history"
+      },
+      "erase": {
+        "button": "Erase lead",
+        "title": "Erase this lead?",
+        "description": "The person's answers are removed for good and the lead will not be stored again if the network sends it again. This cannot be undone.",
+        "confirm": "Erase",
+        "done": "Lead erased"
+      },
+      "export": {
+        "button": "Download CSV",
+        "preparing": "Preparing...",
+        "download": "Download file",
+        "failed": "The file could not be prepared. Try again.",
+        "invalidated": "A lead was erased while the file was being made, so it was discarded. Try again.",
+        "expired": "The file is no longer available. Prepare it again."
+      },
+      "recover": {
+        "button": "Check for missed leads",
+        "checking": "Checking...",
+        "done": "Checked {pages, plural, one {# page} other {# pages}}. Found {found, plural, one {# missed lead} other {# missed leads}}.",
+        "partial": "Checked {pages, plural, one {# page} other {# pages}} so far and found {found, plural, one {# missed lead} other {# missed leads}}. Press again to continue."
+      },
+      "errors": {
+        "generic": "Something went wrong. Nothing was changed.",
+        "backfillPending": "Your earlier leads are still being prepared. Try again in a few minutes.",
+        "stale": "This lead was changed by someone else. It was refreshed; try again.",
+        "erased": "This lead was erased and can no longer be changed.",
+        "notMutable": "This lead cannot be changed in its current state.",
+        "receiptsNotEnabled": "The lead update is not switched on for this server yet.",
+        "disabled": "Lead processing is switched off on this server.",
+        "recoveryCoolingDown": "Leads were checked a moment ago. Try again in a minute.",
+        "exportNotReady": "The file is not ready, or is no longer available.",
+        "capabilityRefused": "This server is being updated. Try again in a few minutes.",
+        "notFound": "This lead was not found."
+      }
     }
   },
   "googleSheets": {
@@ -8709,6 +8828,19 @@
         "any": "Any post",
         "selected": "Specific posts",
         "publishedFromPosts": "Only posts published from Posts"
+      },
+      "leadReceived": "Lead Received",
+      "leadReceivedFilters": {
+        "network": "Network",
+        "anyNetwork": "Any network",
+        "meta": "Meta",
+        "conversation": "Conversation made into a lead",
+        "form": "Lead form ID",
+        "anyForm": "Any form",
+        "formHint": "Only leads from this form. Leave empty for any form.",
+        "adAccount": "Ad account ID",
+        "anyAdAccount": "Any ad account",
+        "adAccountHint": "Only leads from an ad in this account. An ad whose account is not known yet does not match. Fires only for leads linked to a contact."
       }
     },
     "actions": {

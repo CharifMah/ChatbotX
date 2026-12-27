@@ -5167,6 +5167,125 @@
         "title": "İzleme bağlantısını düzenle",
         "saved": "Bağlantı kaydedildi"
       }
+    },
+    "leads": {
+      "retry": "Tekrar dene",
+      "tabs": {
+        "aria": "Potansiyel müşteri bölümleri",
+        "leads": "Potansiyel müşteriler",
+        "automations": "Otomasyonlar"
+      },
+      "filters": {
+        "network": "Ağ",
+        "anyNetwork": "Tüm ağlar",
+        "status": "Durum",
+        "anyStatus": "Tüm durumlar",
+        "form": "Potansiyel müşteri formu kimliği",
+        "formPlaceholder": "Tüm formlar",
+        "from": "Gönderim başlangıcı",
+        "to": "Gönderim bitişi",
+        "clear": "Filtreleri temizle"
+      },
+      "network": {
+        "meta": "Meta",
+        "none": "Konuşma"
+      },
+      "status": {
+        "new": "Yeni",
+        "inProgress": "Devam ediyor",
+        "qualified": "Nitelikli",
+        "converted": "Dönüştü",
+        "lost": "Kaybedildi"
+      },
+      "state": {
+        "received": "Okunmayı bekliyor",
+        "processing": "Okunuyor",
+        "partial": "Bazı yanıtlar henüz uygulanmadı",
+        "failed": "Okunamadı",
+        "quarantined": "Doğrulama bekleniyor",
+        "legacy": "Potansiyel müşteri güncellemesinden önce alındı"
+      },
+      "row": {
+        "conversationLead": "Konuşma kaynaklı potansiyel müşteri",
+        "formLead": "Form kaynaklı potansiyel müşteri",
+        "test": "Test",
+        "recovered": "Kurtarıldı",
+        "erased": "Silindi",
+        "noAd": "Reklam bilgisi yok",
+        "timePending": "Zaman henüz okunmadı",
+        "statusAria": "Potansiyel müşteri durumu"
+      },
+      "list": {
+        "empty": "Henüz potansiyel müşteri yok.",
+        "noMatch": "Bu filtrelere uyan potansiyel müşteri yok.",
+        "loadMore": "Daha fazla yükle",
+        "loadingMore": "Yükleniyor..."
+      },
+      "loadError": {
+        "title": "Potansiyel müşteriler yüklenemedi",
+        "body": "Potansiyel müşterileriniz okunurken bir sorun oluştu. Hiçbir şey değiştirilmedi."
+      },
+      "backfillPending": {
+        "title": "Potansiyel müşteriler hazırlanıyor",
+        "body": "Önceki potansiyel müşterileriniz bu liste için hâlâ hazırlanıyor. Birkaç dakika sonra tekrar deneyin."
+      },
+      "sheet": {
+        "title": "Potansiyel müşteri",
+        "description": "Potansiyel müşterinin nereden geldiği, durumu ve kişinin verdiği yanıtlar.",
+        "loadError": "Potansiyel müşteri yüklenemedi.",
+        "network": "Ağ",
+        "form": "Form",
+        "ad": "Reklam",
+        "campaign": "Kampanya",
+        "contact": "Kişi kimliği",
+        "noContact": "Bir kişiye bağlı değil",
+        "failureReason": "Bu potansiyel müşterinin okunması tamamlanamadı: {reason}",
+        "statusTitle": "Durum",
+        "notChangeable": "Bu potansiyel müşteri değiştirilemez: potansiyel müşteri güncellemesinden önce alındı veya doğrulama bekliyor.",
+        "value": "Değer",
+        "currency": "Para Birimi",
+        "valueInvalid": "1250000.50 gibi bir sayı ve VND gibi üç harfli bir para birimi girin ya da ikisini de boş bırakın.",
+        "saveValue": "Değeri kaydet",
+        "valueSaved": "Değer kaydedildi",
+        "answers": "Yanıtlar",
+        "noAnswers": "Bu potansiyel müşteri için kayıtlı yanıt yok.",
+        "erasedNote": "Bu potansiyel müşteri silindi. Yanıtları kalmadı.",
+        "history": "Durum geçmişi"
+      },
+      "erase": {
+        "button": "Potansiyel müşteriyi sil",
+        "title": "Bu potansiyel müşteri silinsin mi?",
+        "description": "Kişinin yanıtları kalıcı olarak silinir ve ağ tekrar gönderirse potansiyel müşteri yeniden kaydedilmez. Bu işlem geri alınamaz.",
+        "confirm": "Sil",
+        "done": "Potansiyel müşteri silindi"
+      },
+      "export": {
+        "button": "CSV indir",
+        "preparing": "Hazırlanıyor...",
+        "download": "Dosyayı indir",
+        "failed": "Dosya hazırlanamadı. Tekrar deneyin.",
+        "invalidated": "Dosya hazırlanırken bir potansiyel müşteri silindi, bu yüzden dosya atıldı. Tekrar deneyin.",
+        "expired": "Dosya artık mevcut değil. Yeniden hazırlayın."
+      },
+      "recover": {
+        "button": "Kaçırılan potansiyel müşterileri kontrol et",
+        "checking": "Kontrol ediliyor...",
+        "done": "Kontrol edilen: {pages, plural, one {# sayfa} other {# sayfa}}. Bulunan: {found, plural, one {# kaçırılan potansiyel müşteri} other {# kaçırılan potansiyel müşteri}}.",
+        "partial": "Şu ana kadar kontrol edilen: {pages, plural, one {# sayfa} other {# sayfa}}. Bulunan: {found, plural, one {# kaçırılan potansiyel müşteri} other {# kaçırılan potansiyel müşteri}}. Devam etmek için tekrar basın."
+      },
+      "errors": {
+        "generic": "Bir sorun oluştu. Hiçbir şey değiştirilmedi.",
+        "backfillPending": "Önceki potansiyel müşterileriniz hâlâ hazırlanıyor. Birkaç dakika sonra tekrar deneyin.",
+        "stale": "Bu potansiyel müşteri başka biri tarafından değiştirildi. Yenilendi; tekrar deneyin.",
+        "erased": "Bu potansiyel müşteri silindi ve artık değiştirilemez.",
+        "notMutable": "Bu potansiyel müşteri mevcut durumunda değiştirilemez.",
+        "receiptsNotEnabled": "Potansiyel müşteri güncellemesi bu sunucuda henüz açılmadı.",
+        "disabled": "Potansiyel müşteri işleme bu sunucuda kapalı.",
+        "recoveryCoolingDown": "Potansiyel müşteriler az önce kontrol edildi. Bir dakika sonra tekrar deneyin.",
+        "exportNotReady": "Dosya hazır değil veya artık mevcut değil.",
+        "capabilityRefused": "Bu sunucu güncelleniyor. Birkaç dakika sonra tekrar deneyin.",
+        "notFound": "Bu potansiyel müşteri bulunamadı."
+      }
     }
   },
   "googleSheets": {
@@ -7971,6 +8090,19 @@
         "any": "Herhangi bir gönderi",
         "selected": "Belirli gönderiler",
         "publishedFromPosts": "Yalnızca Gönderiler'den yayınlanan gönderiler"
+      },
+      "leadReceived": "Potansiyel müşteri alındığında",
+      "leadReceivedFilters": {
+        "network": "Ağ",
+        "anyNetwork": "Tüm ağlar",
+        "meta": "Meta",
+        "conversation": "Potansiyel müşteriye dönüştürülen konuşma",
+        "form": "Potansiyel müşteri formu kimliği",
+        "anyForm": "Tüm formlar",
+        "formHint": "Yalnızca bu formdan gelen potansiyel müşteriler. Tüm formlar için boş bırakın.",
+        "adAccount": "Reklam hesabı kimliği",
+        "anyAdAccount": "Tüm reklam hesapları",
+        "adAccountHint": "Yalnızca bu hesaptaki bir reklamdan gelen potansiyel müşteriler. Hesabı henüz bilinmeyen bir reklam eşleşmez. Yalnızca bir kişiye bağlı potansiyel müşteriler için tetiklenir."
       }
     },
     "actions": {

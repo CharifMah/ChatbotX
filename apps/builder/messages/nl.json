@@ -4920,6 +4920,125 @@
         "title": "Trackinglink bewerken",
         "saved": "Link opgeslagen"
       }
+    },
+    "leads": {
+      "retry": "Opnieuw proberen",
+      "tabs": {
+        "aria": "Lead-secties",
+        "leads": "Leads",
+        "automations": "Automatiseringen"
+      },
+      "filters": {
+        "network": "Netwerk",
+        "anyNetwork": "Elk netwerk",
+        "status": "Status",
+        "anyStatus": "Elke status",
+        "form": "Lead-formulier-ID",
+        "formPlaceholder": "Elk formulier",
+        "from": "Ingediend vanaf",
+        "to": "Ingediend tot",
+        "clear": "Filters wissen"
+      },
+      "network": {
+        "meta": "Meta",
+        "none": "Gesprek"
+      },
+      "status": {
+        "new": "Nieuw",
+        "inProgress": "In behandeling",
+        "qualified": "Gekwalificeerd",
+        "converted": "Geconverteerd",
+        "lost": "Verloren"
+      },
+      "state": {
+        "received": "Wacht om gelezen te worden",
+        "processing": "Wordt gelezen",
+        "partial": "Sommige antwoorden zijn nog niet toegepast",
+        "failed": "Kon niet worden gelezen",
+        "quarantined": "Wacht op verificatie",
+        "legacy": "Ontvangen vóór de leadupdate"
+      },
+      "row": {
+        "conversationLead": "Gesprekslead",
+        "formLead": "Formulierlead",
+        "test": "Test",
+        "recovered": "Hersteld",
+        "erased": "Gewist",
+        "noAd": "Geen advertentie-informatie",
+        "timePending": "Tijd nog niet gelezen",
+        "statusAria": "Leadstatus"
+      },
+      "list": {
+        "empty": "Nog geen leads.",
+        "noMatch": "Geen leads komen overeen met deze filters.",
+        "loadMore": "Meer laden",
+        "loadingMore": "Laden..."
+      },
+      "loadError": {
+        "title": "Leads konden niet worden geladen",
+        "body": "Er is iets misgegaan bij het lezen van je leads. Er is niets gewijzigd."
+      },
+      "backfillPending": {
+        "title": "Leads worden voorbereid",
+        "body": "Je eerdere leads worden nog voorbereid voor deze lijst. Probeer het over een paar minuten opnieuw."
+      },
+      "sheet": {
+        "title": "Lead",
+        "description": "Waar de lead vandaan kwam, de status en wat de persoon heeft geantwoord.",
+        "loadError": "De lead kon niet worden geladen.",
+        "network": "Netwerk",
+        "form": "Formulier",
+        "ad": "Advertentie",
+        "campaign": "Campagne",
+        "contact": "Contact-ID",
+        "noContact": "Niet gekoppeld aan een contact",
+        "failureReason": "Het lezen van deze lead kon niet worden voltooid: {reason}",
+        "statusTitle": "Status",
+        "notChangeable": "Deze lead kan niet worden gewijzigd: hij is ontvangen vóór de leadupdate of wacht op verificatie.",
+        "value": "Waarde",
+        "currency": "Valuta",
+        "valueInvalid": "Voer een getal in zoals 1250000.50 en een valuta van drie letters zoals VND, of laat beide leeg.",
+        "saveValue": "Waarde opslaan",
+        "valueSaved": "Waarde opgeslagen",
+        "answers": "Antwoorden",
+        "noAnswers": "Er zijn geen antwoorden opgeslagen voor deze lead.",
+        "erasedNote": "Deze lead is gewist. De antwoorden zijn verdwenen.",
+        "history": "Statusgeschiedenis"
+      },
+      "erase": {
+        "button": "Lead wissen",
+        "title": "Deze lead wissen?",
+        "description": "De antwoorden van de persoon worden definitief verwijderd en de lead wordt niet opnieuw opgeslagen als het netwerk hem opnieuw verstuurt. Dit kan niet ongedaan worden gemaakt.",
+        "confirm": "Wissen",
+        "done": "Lead gewist"
+      },
+      "export": {
+        "button": "CSV downloaden",
+        "preparing": "Voorbereiden...",
+        "download": "Bestand downloaden",
+        "failed": "Het bestand kon niet worden voorbereid. Probeer het opnieuw.",
+        "invalidated": "Er is een lead gewist terwijl het bestand werd gemaakt, dus het is verworpen. Probeer het opnieuw.",
+        "expired": "Het bestand is niet meer beschikbaar. Bereid het opnieuw voor."
+      },
+      "recover": {
+        "button": "Controleren op gemiste leads",
+        "checking": "Controleren...",
+        "done": "{pages, plural, one {# pagina} other {# pagina's}} gecontroleerd. {found, plural, one {# gemiste lead} other {# gemiste leads}} gevonden.",
+        "partial": "Tot nu toe {pages, plural, one {# pagina} other {# pagina's}} gecontroleerd en {found, plural, one {# gemiste lead} other {# gemiste leads}} gevonden. Druk opnieuw om door te gaan."
+      },
+      "errors": {
+        "generic": "Er is iets misgegaan. Er is niets gewijzigd.",
+        "backfillPending": "Je eerdere leads worden nog voorbereid. Probeer het over een paar minuten opnieuw.",
+        "stale": "Deze lead is door iemand anders gewijzigd. Hij is vernieuwd; probeer het opnieuw.",
+        "erased": "Deze lead is gewist en kan niet meer worden gewijzigd.",
+        "notMutable": "Deze lead kan in de huidige status niet worden gewijzigd.",
+        "receiptsNotEnabled": "De leadupdate is nog niet ingeschakeld op deze server.",
+        "disabled": "Leadverwerking is uitgeschakeld op deze server.",
+        "recoveryCoolingDown": "Leads zijn zojuist gecontroleerd. Probeer het over een minuut opnieuw.",
+        "exportNotReady": "Het bestand is niet klaar of niet meer beschikbaar.",
+        "capabilityRefused": "Deze server wordt bijgewerkt. Probeer het over een paar minuten opnieuw.",
+        "notFound": "Deze lead is niet gevonden."
+      }
     }
   },
   "googleSheets": {
@@ -7971,6 +8090,19 @@
         "any": "Elk bericht",
         "selected": "Specifieke berichten",
         "publishedFromPosts": "Alleen berichten die via Berichten zijn gepubliceerd"
+      },
+      "leadReceived": "Lead ontvangen",
+      "leadReceivedFilters": {
+        "network": "Netwerk",
+        "anyNetwork": "Elk netwerk",
+        "meta": "Meta",
+        "conversation": "Gesprek omgezet in een lead",
+        "form": "Lead-formulier-ID",
+        "anyForm": "Elk formulier",
+        "formHint": "Alleen leads van dit formulier. Laat leeg voor elk formulier.",
+        "adAccount": "Advertentieaccount-ID",
+        "anyAdAccount": "Elk advertentieaccount",
+        "adAccountHint": "Alleen leads van een advertentie in dit account. Een advertentie waarvan het account nog niet bekend is, komt niet overeen. Wordt alleen geactiveerd voor leads die aan een contact zijn gekoppeld."
       }
     },
     "actions": {

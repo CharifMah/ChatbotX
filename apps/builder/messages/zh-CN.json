@@ -1085,6 +1085,125 @@
         "title": "编辑跟踪链接",
         "saved": "链接已保存"
       }
+    },
+    "leads": {
+      "retry": "重试",
+      "tabs": {
+        "aria": "潜在客户分区",
+        "leads": "潜在客户",
+        "automations": "自动化"
+      },
+      "filters": {
+        "network": "网络",
+        "anyNetwork": "任何网络",
+        "status": "状态",
+        "anyStatus": "任何状态",
+        "form": "潜在客户表单 ID",
+        "formPlaceholder": "任何表单",
+        "from": "提交起始",
+        "to": "提交截止",
+        "clear": "清除筛选"
+      },
+      "network": {
+        "meta": "Meta",
+        "none": "对话"
+      },
+      "status": {
+        "new": "新建",
+        "inProgress": "跟进中",
+        "qualified": "已审核",
+        "converted": "已转化",
+        "lost": "已流失"
+      },
+      "state": {
+        "received": "等待读取",
+        "processing": "读取中",
+        "partial": "部分答案尚未应用",
+        "failed": "无法读取",
+        "quarantined": "等待验证",
+        "legacy": "在潜在客户更新之前收到"
+      },
+      "row": {
+        "conversationLead": "对话潜在客户",
+        "formLead": "表单潜在客户",
+        "test": "测试",
+        "recovered": "已恢复",
+        "erased": "已删除",
+        "noAd": "无广告信息",
+        "timePending": "尚未读取时间",
+        "statusAria": "潜在客户状态"
+      },
+      "list": {
+        "empty": "暂无潜在客户。",
+        "noMatch": "没有符合这些筛选条件的潜在客户。",
+        "loadMore": "加载更多",
+        "loadingMore": "加载中..."
+      },
+      "loadError": {
+        "title": "无法加载潜在客户",
+        "body": "读取潜在客户时出错。未做任何更改。"
+      },
+      "backfillPending": {
+        "title": "正在准备潜在客户",
+        "body": "您之前的潜在客户仍在为此列表做准备。请几分钟后重试。"
+      },
+      "sheet": {
+        "title": "潜在客户",
+        "description": "潜在客户的来源、状态以及对方的回答。",
+        "loadError": "无法加载该潜在客户。",
+        "network": "网络",
+        "form": "表单",
+        "ad": "广告",
+        "campaign": "营销活动",
+        "contact": "联系人 ID",
+        "noContact": "未关联联系人",
+        "failureReason": "无法完成读取该潜在客户：{reason}",
+        "statusTitle": "状态",
+        "notChangeable": "无法更改该潜在客户：它是在潜在客户更新之前收到的，或正在等待验证。",
+        "value": "值",
+        "currency": "货币",
+        "valueInvalid": "请输入如 1250000.50 的数字和如 VND 的三位字母货币代码，或两者都留空。",
+        "saveValue": "保存值",
+        "valueSaved": "值已保存",
+        "answers": "回答",
+        "noAnswers": "没有为该潜在客户存储任何回答。",
+        "erasedNote": "该潜在客户已被删除。其回答已不存在。",
+        "history": "状态历史"
+      },
+      "erase": {
+        "button": "删除潜在客户",
+        "title": "删除该潜在客户？",
+        "description": "对方的回答将被永久删除，如果网络再次发送，该潜在客户也不会再被存储。此操作无法撤销。",
+        "confirm": "删除",
+        "done": "潜在客户已删除"
+      },
+      "export": {
+        "button": "下载 CSV",
+        "preparing": "准备中...",
+        "download": "下载文件",
+        "failed": "无法准备文件。请重试。",
+        "invalidated": "文件生成期间有潜在客户被删除，因此文件已被丢弃。请重试。",
+        "expired": "文件已不可用。请重新准备。"
+      },
+      "recover": {
+        "button": "检查遗漏的潜在客户",
+        "checking": "检查中...",
+        "done": "已检查{pages, plural, one {# 页} other {# 页}}。发现{found, plural, one {# 条遗漏的潜在客户} other {# 条遗漏的潜在客户}}。",
+        "partial": "目前已检查{pages, plural, one {# 页} other {# 页}}，发现{found, plural, one {# 条遗漏的潜在客户} other {# 条遗漏的潜在客户}}。再次点击以继续。"
+      },
+      "errors": {
+        "generic": "出错了。未做任何更改。",
+        "backfillPending": "您之前的潜在客户仍在准备中。请几分钟后重试。",
+        "stale": "该潜在客户已被其他人更改。已刷新；请重试。",
+        "erased": "该潜在客户已被删除，无法再更改。",
+        "notMutable": "该潜在客户在当前状态下无法更改。",
+        "receiptsNotEnabled": "此服务器尚未启用潜在客户更新。",
+        "disabled": "此服务器已关闭潜在客户处理。",
+        "recoveryCoolingDown": "刚刚检查过潜在客户。请一分钟后重试。",
+        "exportNotReady": "文件尚未就绪，或已不可用。",
+        "capabilityRefused": "此服务器正在更新。请几分钟后重试。",
+        "notFound": "未找到该潜在客户。"
+      }
     }
   },
   "aiAgent": {
@@ -10238,6 +10357,19 @@
         "any": "任意帖子",
         "selected": "指定帖子",
         "publishedFromPosts": "仅限从“帖子”发布的帖子"
+      },
+      "leadReceived": "收到潜在客户",
+      "leadReceivedFilters": {
+        "network": "网络",
+        "anyNetwork": "任何网络",
+        "meta": "Meta",
+        "conversation": "转为潜在客户的对话",
+        "form": "潜在客户表单 ID",
+        "anyForm": "任何表单",
+        "formHint": "仅限来自此表单的潜在客户。留空表示任何表单。",
+        "adAccount": "广告账户 ID",
+        "anyAdAccount": "任何广告账户",
+        "adAccountHint": "仅限来自此账户中某条广告的潜在客户。账户尚未知的广告不会匹配。仅对已关联联系人的潜在客户触发。"
       }
     },
     "day": "日",

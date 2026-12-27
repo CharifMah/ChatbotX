@@ -4920,6 +4920,125 @@
         "title": "Modifica link di tracciamento",
         "saved": "Link salvato"
       }
+    },
+    "leads": {
+      "retry": "Riprova",
+      "tabs": {
+        "aria": "Sezioni dei lead",
+        "leads": "Lead",
+        "automations": "Automazioni"
+      },
+      "filters": {
+        "network": "Rete",
+        "anyNetwork": "Qualsiasi rete",
+        "status": "Stato",
+        "anyStatus": "Qualsiasi stato",
+        "form": "ID modulo lead",
+        "formPlaceholder": "Qualsiasi modulo",
+        "from": "Inviato dal",
+        "to": "Inviato fino al",
+        "clear": "Cancella filtri"
+      },
+      "network": {
+        "meta": "Meta",
+        "none": "Conversazione"
+      },
+      "status": {
+        "new": "Nuovo",
+        "inProgress": "In corso",
+        "qualified": "Qualificato",
+        "converted": "Convertito",
+        "lost": "Perso"
+      },
+      "state": {
+        "received": "In attesa di lettura",
+        "processing": "In lettura",
+        "partial": "Alcune risposte non sono ancora state applicate",
+        "failed": "Impossibile da leggere",
+        "quarantined": "In attesa di verifica",
+        "legacy": "Ricevuto prima dell'aggiornamento dei lead"
+      },
+      "row": {
+        "conversationLead": "Lead da conversazione",
+        "formLead": "Lead da modulo",
+        "test": "Test",
+        "recovered": "Recuperato",
+        "erased": "Eliminato",
+        "noAd": "Nessuna informazione sull'inserzione",
+        "timePending": "Orario non ancora letto",
+        "statusAria": "Stato del lead"
+      },
+      "list": {
+        "empty": "Nessun lead al momento.",
+        "noMatch": "Nessun lead corrisponde a questi filtri.",
+        "loadMore": "Carica altri",
+        "loadingMore": "Caricamento..."
+      },
+      "loadError": {
+        "title": "Impossibile caricare i lead",
+        "body": "Qualcosa è andato storto durante la lettura dei lead. Non è stato modificato nulla."
+      },
+      "backfillPending": {
+        "title": "I lead sono in preparazione",
+        "body": "I tuoi lead precedenti sono ancora in preparazione per questo elenco. Riprova tra qualche minuto."
+      },
+      "sheet": {
+        "title": "Lead",
+        "description": "Da dove proviene il lead, il suo stato e cosa ha risposto la persona.",
+        "loadError": "Impossibile caricare il lead.",
+        "network": "Rete",
+        "form": "Modulo",
+        "ad": "Inserzione",
+        "campaign": "Campagna",
+        "contact": "ID contatto",
+        "noContact": "Non collegato a un contatto",
+        "failureReason": "Impossibile completare la lettura di questo lead: {reason}",
+        "statusTitle": "Stato",
+        "notChangeable": "Questo lead non può essere modificato: è stato ricevuto prima dell'aggiornamento dei lead o è in attesa di verifica.",
+        "value": "Valore",
+        "currency": "Valuta",
+        "valueInvalid": "Inserisci un numero come 1250000.50 e una valuta di tre lettere come VND, oppure lascia vuoti entrambi i campi.",
+        "saveValue": "Salva valore",
+        "valueSaved": "Valore salvato",
+        "answers": "Risposte",
+        "noAnswers": "Nessuna risposta è stata memorizzata per questo lead.",
+        "erasedNote": "Questo lead è stato eliminato. Le sue risposte non esistono più.",
+        "history": "Cronologia degli stati"
+      },
+      "erase": {
+        "button": "Elimina lead",
+        "title": "Eliminare questo lead?",
+        "description": "Le risposte della persona vengono rimosse definitivamente e il lead non verrà memorizzato di nuovo se la rete lo invia ancora. Questa azione non può essere annullata.",
+        "confirm": "Elimina",
+        "done": "Lead eliminato"
+      },
+      "export": {
+        "button": "Scarica CSV",
+        "preparing": "Preparazione...",
+        "download": "Scarica il file",
+        "failed": "Impossibile preparare il file. Riprova.",
+        "invalidated": "Un lead è stato eliminato durante la creazione del file, quindi il file è stato scartato. Riprova.",
+        "expired": "Il file non è più disponibile. Preparalo di nuovo."
+      },
+      "recover": {
+        "button": "Controlla lead persi",
+        "checking": "Controllo...",
+        "done": "Controllate {pages, plural, one {# pagina} other {# pagine}}. Trovati {found, plural, one {# lead perso} other {# lead persi}}.",
+        "partial": "Finora controllate {pages, plural, one {# pagina} other {# pagine}} e trovati {found, plural, one {# lead perso} other {# lead persi}}. Premi di nuovo per continuare."
+      },
+      "errors": {
+        "generic": "Qualcosa è andato storto. Non è stato modificato nulla.",
+        "backfillPending": "I tuoi lead precedenti sono ancora in preparazione. Riprova tra qualche minuto.",
+        "stale": "Questo lead è stato modificato da qualcun altro. È stato aggiornato; riprova.",
+        "erased": "Questo lead è stato eliminato e non può più essere modificato.",
+        "notMutable": "Questo lead non può essere modificato nel suo stato attuale.",
+        "receiptsNotEnabled": "L'aggiornamento dei lead non è ancora attivo su questo server.",
+        "disabled": "L'elaborazione dei lead è disattivata su questo server.",
+        "recoveryCoolingDown": "I lead sono stati controllati poco fa. Riprova tra un minuto.",
+        "exportNotReady": "Il file non è pronto oppure non è più disponibile.",
+        "capabilityRefused": "Questo server è in fase di aggiornamento. Riprova tra qualche minuto.",
+        "notFound": "Questo lead non è stato trovato."
+      }
     }
   },
   "googleSheets": {
@@ -7971,6 +8090,19 @@
         "any": "Qualsiasi post",
         "selected": "Post specifici",
         "publishedFromPosts": "Solo i post pubblicati da Post"
+      },
+      "leadReceived": "Lead ricevuto",
+      "leadReceivedFilters": {
+        "network": "Rete",
+        "anyNetwork": "Qualsiasi rete",
+        "meta": "Meta",
+        "conversation": "Conversazione trasformata in lead",
+        "form": "ID modulo lead",
+        "anyForm": "Qualsiasi modulo",
+        "formHint": "Solo lead da questo modulo. Lascia vuoto per qualsiasi modulo.",
+        "adAccount": "ID account pubblicitario",
+        "anyAdAccount": "Qualsiasi account pubblicitario",
+        "adAccountHint": "Solo lead da un'inserzione di questo account. Un'inserzione il cui account non è ancora noto non corrisponde. Si attiva solo per i lead collegati a un contatto."
       }
     },
     "actions": {

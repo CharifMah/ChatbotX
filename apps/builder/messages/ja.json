@@ -4920,6 +4920,125 @@
         "title": "トラッキングリンクを編集",
         "saved": "リンクを保存しました"
       }
+    },
+    "leads": {
+      "retry": "再試行",
+      "tabs": {
+        "aria": "リードのセクション",
+        "leads": "リード",
+        "automations": "自動化"
+      },
+      "filters": {
+        "network": "ネットワーク",
+        "anyNetwork": "すべてのネットワーク",
+        "status": "ステータス",
+        "anyStatus": "すべてのステータス",
+        "form": "リードフォームID",
+        "formPlaceholder": "すべてのフォーム",
+        "from": "送信日（開始）",
+        "to": "送信日（終了）",
+        "clear": "フィルターをクリア"
+      },
+      "network": {
+        "meta": "Meta",
+        "none": "会話"
+      },
+      "status": {
+        "new": "新規",
+        "inProgress": "対応中",
+        "qualified": "見込みあり",
+        "converted": "成約",
+        "lost": "失注"
+      },
+      "state": {
+        "received": "読み取り待ち",
+        "processing": "読み取り中",
+        "partial": "一部の回答がまだ反映されていません",
+        "failed": "読み取れませんでした",
+        "quarantined": "確認待ち",
+        "legacy": "リード更新前に受信"
+      },
+      "row": {
+        "conversationLead": "会話リード",
+        "formLead": "フォームリード",
+        "test": "テスト",
+        "recovered": "復元済み",
+        "erased": "削除済み",
+        "noAd": "広告情報なし",
+        "timePending": "時刻はまだ読み取られていません",
+        "statusAria": "リードのステータス"
+      },
+      "list": {
+        "empty": "リードはまだありません。",
+        "noMatch": "これらのフィルターに一致するリードはありません。",
+        "loadMore": "さらに読み込む",
+        "loadingMore": "読み込み中..."
+      },
+      "loadError": {
+        "title": "リードを読み込めませんでした",
+        "body": "リードの読み取り中に問題が発生しました。変更はありません。"
+      },
+      "backfillPending": {
+        "title": "リードを準備中です",
+        "body": "以前のリードをこの一覧用に準備中です。数分後にもう一度お試しください。"
+      },
+      "sheet": {
+        "title": "リード",
+        "description": "リードの取得元、ステータス、相手の回答を表示します。",
+        "loadError": "リードを読み込めませんでした。",
+        "network": "ネットワーク",
+        "form": "フォーム",
+        "ad": "広告",
+        "campaign": "キャンペーン",
+        "contact": "連絡先ID",
+        "noContact": "連絡先に紐付いていません",
+        "failureReason": "このリードの読み取りを完了できませんでした: {reason}",
+        "statusTitle": "ステータス",
+        "notChangeable": "このリードは変更できません。リード更新前に受信したか、確認待ちです。",
+        "value": "値",
+        "currency": "通貨",
+        "valueInvalid": "1250000.50のような数値と、VNDのような3文字の通貨コードを入力するか、両方を空のままにしてください。",
+        "saveValue": "値を保存",
+        "valueSaved": "値を保存しました",
+        "answers": "回答",
+        "noAnswers": "このリードには保存された回答がありません。",
+        "erasedNote": "このリードは削除されました。回答は失われています。",
+        "history": "ステータス履歴"
+      },
+      "erase": {
+        "button": "リードを削除",
+        "title": "このリードを削除しますか？",
+        "description": "相手の回答は完全に削除され、ネットワークが再送してもリードは保存されません。この操作は元に戻せません。",
+        "confirm": "削除",
+        "done": "リードを削除しました"
+      },
+      "export": {
+        "button": "CSVをダウンロード",
+        "preparing": "準備中...",
+        "download": "ファイルをダウンロード",
+        "failed": "ファイルを準備できませんでした。もう一度お試しください。",
+        "invalidated": "ファイルの作成中にリードが削除されたため、ファイルは破棄されました。もう一度お試しください。",
+        "expired": "ファイルは利用できなくなりました。もう一度準備してください。"
+      },
+      "recover": {
+        "button": "見逃したリードを確認",
+        "checking": "確認中...",
+        "done": "{pages, plural, one {#ページ} other {#ページ}}を確認しました。見逃したリードは{found, plural, one {#件} other {#件}}見つかりました。",
+        "partial": "これまでに{pages, plural, one {#ページ} other {#ページ}}を確認し、見逃したリードが{found, plural, one {#件} other {#件}}見つかりました。続けるにはもう一度押してください。"
+      },
+      "errors": {
+        "generic": "問題が発生しました。変更はありません。",
+        "backfillPending": "以前のリードはまだ準備中です。数分後にもう一度お試しください。",
+        "stale": "このリードは他のユーザーによって変更されました。更新しました。もう一度お試しください。",
+        "erased": "このリードは削除されており、変更できません。",
+        "notMutable": "このリードは現在の状態では変更できません。",
+        "receiptsNotEnabled": "このサーバーでは、リード更新がまだ有効になっていません。",
+        "disabled": "このサーバーでは、リード処理がオフになっています。",
+        "recoveryCoolingDown": "リードは先ほど確認されました。1分後にもう一度お試しください。",
+        "exportNotReady": "ファイルの準備ができていないか、利用できなくなりました。",
+        "capabilityRefused": "このサーバーは更新中です。数分後にもう一度お試しください。",
+        "notFound": "このリードが見つかりません。"
+      }
     }
   },
   "googleSheets": {
@@ -7948,6 +8067,19 @@
         "any": "すべての投稿",
         "selected": "特定の投稿",
         "publishedFromPosts": "投稿から公開した投稿のみ"
+      },
+      "leadReceived": "リード受信",
+      "leadReceivedFilters": {
+        "network": "ネットワーク",
+        "anyNetwork": "すべてのネットワーク",
+        "meta": "Meta",
+        "conversation": "リードに変換された会話",
+        "form": "リードフォームID",
+        "anyForm": "すべてのフォーム",
+        "formHint": "このフォームからのリードのみ。すべてのフォームを対象にする場合は空のままにしてください。",
+        "adAccount": "広告アカウントID",
+        "anyAdAccount": "すべての広告アカウント",
+        "adAccountHint": "このアカウントの広告からのリードのみ。アカウントがまだ不明な広告は一致しません。連絡先に紐付いたリードに対してのみ実行されます。"
       }
     },
     "actions": {

@@ -5523,6 +5523,125 @@
         "title": "編輯追蹤連結",
         "saved": "連結已儲存"
       }
+    },
+    "leads": {
+      "retry": "重試",
+      "tabs": {
+        "aria": "潛在客戶分區",
+        "leads": "潛在客戶",
+        "automations": "自動化"
+      },
+      "filters": {
+        "network": "網路",
+        "anyNetwork": "任何網路",
+        "status": "狀態",
+        "anyStatus": "任何狀態",
+        "form": "潛在客戶表單 ID",
+        "formPlaceholder": "任何表單",
+        "from": "提交起始",
+        "to": "提交截止",
+        "clear": "清除篩選"
+      },
+      "network": {
+        "meta": "Meta",
+        "none": "對話"
+      },
+      "status": {
+        "new": "新建",
+        "inProgress": "跟進中",
+        "qualified": "已審核",
+        "converted": "已轉換",
+        "lost": "已流失"
+      },
+      "state": {
+        "received": "等待讀取",
+        "processing": "讀取中",
+        "partial": "部分答案尚未套用",
+        "failed": "無法讀取",
+        "quarantined": "等待驗證",
+        "legacy": "在潛在客戶更新之前收到"
+      },
+      "row": {
+        "conversationLead": "對話潛在客戶",
+        "formLead": "表單潛在客戶",
+        "test": "測試",
+        "recovered": "已復原",
+        "erased": "已刪除",
+        "noAd": "無廣告資訊",
+        "timePending": "尚未讀取時間",
+        "statusAria": "潛在客戶狀態"
+      },
+      "list": {
+        "empty": "尚無潛在客戶。",
+        "noMatch": "沒有符合這些篩選條件的潛在客戶。",
+        "loadMore": "載入更多",
+        "loadingMore": "載入中..."
+      },
+      "loadError": {
+        "title": "無法載入潛在客戶",
+        "body": "讀取潛在客戶時發生錯誤。未做任何變更。"
+      },
+      "backfillPending": {
+        "title": "正在準備潛在客戶",
+        "body": "您先前的潛在客戶仍在為此清單做準備。請幾分鐘後重試。"
+      },
+      "sheet": {
+        "title": "潛在客戶",
+        "description": "潛在客戶的來源、狀態以及對方的回答。",
+        "loadError": "無法載入該潛在客戶。",
+        "network": "網路",
+        "form": "表單",
+        "ad": "廣告",
+        "campaign": "行銷活動",
+        "contact": "聯絡人 ID",
+        "noContact": "未連結聯絡人",
+        "failureReason": "無法完成讀取該潛在客戶：{reason}",
+        "statusTitle": "狀態",
+        "notChangeable": "無法變更該潛在客戶：它是在潛在客戶更新之前收到的，或正在等待驗證。",
+        "value": "值",
+        "currency": "貨幣",
+        "valueInvalid": "請輸入如 1250000.50 的數字和如 VND 的三位字母貨幣代碼，或兩者都留空。",
+        "saveValue": "儲存值",
+        "valueSaved": "值已儲存",
+        "answers": "回答",
+        "noAnswers": "沒有為該潛在客戶儲存任何回答。",
+        "erasedNote": "該潛在客戶已被刪除。其回答已不存在。",
+        "history": "狀態記錄"
+      },
+      "erase": {
+        "button": "刪除潛在客戶",
+        "title": "刪除該潛在客戶？",
+        "description": "對方的回答將被永久移除，如果網路再次傳送，該潛在客戶也不會再被儲存。此操作無法復原。",
+        "confirm": "刪除",
+        "done": "潛在客戶已刪除"
+      },
+      "export": {
+        "button": "下載 CSV",
+        "preparing": "準備中...",
+        "download": "下載檔案",
+        "failed": "無法準備檔案。請重試。",
+        "invalidated": "檔案產生期間有潛在客戶被刪除，因此檔案已被捨棄。請重試。",
+        "expired": "檔案已無法使用。請重新準備。"
+      },
+      "recover": {
+        "button": "檢查遺漏的潛在客戶",
+        "checking": "檢查中...",
+        "done": "已檢查{pages, plural, one {# 頁} other {# 頁}}。發現{found, plural, one {# 筆遺漏的潛在客戶} other {# 筆遺漏的潛在客戶}}。",
+        "partial": "目前已檢查{pages, plural, one {# 頁} other {# 頁}}，發現{found, plural, one {# 筆遺漏的潛在客戶} other {# 筆遺漏的潛在客戶}}。再按一次以繼續。"
+      },
+      "errors": {
+        "generic": "發生錯誤。未做任何變更。",
+        "backfillPending": "您先前的潛在客戶仍在準備中。請幾分鐘後重試。",
+        "stale": "該潛在客戶已被其他人變更。已重新整理；請重試。",
+        "erased": "該潛在客戶已被刪除，無法再變更。",
+        "notMutable": "該潛在客戶在目前狀態下無法變更。",
+        "receiptsNotEnabled": "此伺服器尚未啟用潛在客戶更新。",
+        "disabled": "此伺服器已關閉潛在客戶處理。",
+        "recoveryCoolingDown": "剛剛檢查過潛在客戶。請一分鐘後重試。",
+        "exportNotReady": "檔案尚未就緒，或已無法使用。",
+        "capabilityRefused": "此伺服器正在更新。請幾分鐘後重試。",
+        "notFound": "找不到該潛在客戶。"
+      }
     }
   },
   "googleSheets": {
@@ -8017,6 +8136,19 @@
         "any": "任何貼文",
         "selected": "指定貼文",
         "publishedFromPosts": "僅限從「貼文」發布的貼文"
+      },
+      "leadReceived": "收到潛在客戶",
+      "leadReceivedFilters": {
+        "network": "網路",
+        "anyNetwork": "任何網路",
+        "meta": "Meta",
+        "conversation": "轉為潛在客戶的對話",
+        "form": "潛在客戶表單 ID",
+        "anyForm": "任何表單",
+        "formHint": "僅限來自此表單的潛在客戶。留空表示任何表單。",
+        "adAccount": "廣告帳號 ID",
+        "anyAdAccount": "任何廣告帳號",
+        "adAccountHint": "僅限來自此帳號中某則廣告的潛在客戶。帳號尚未知的廣告不會符合。僅對已連結聯絡人的潛在客戶觸發。"
       }
     },
     "actions": {

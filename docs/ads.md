@@ -469,6 +469,39 @@ unchanged (`docs/ads-conversion-tracking.md`).
 - `buildMessagingAdsToolPath` builds every link to the list or to one account, and the OAuth return for
   Click-to-Message goes back to that account.
 
+### Leads screens and the `leadReceived` trigger (leads PR 2)
+
+- **Page.** `/ads/leads` has two tabs in the URL (`?tab=leads|automations`): **Leads** (the default) and
+  **Automations** (the table that was here before, unchanged). A member who does not pass `hasLeadDataAccess`
+  (`ads` and `emailAndPhone`, and not limited to assigned contacts; a super admin passes) gets the
+  Automations tab only, because a lead's answers are personal data and the lead service has no per-member
+  projection (workspace tokens are workspace-wide by their own rule).
+- **Builder twins** (`features/ads/api/leads.ts`, the same services as `public-leads.ts`): `listLeads`,
+  `getLead`, `setLeadStatus`, `setLeadValue`, `exportLeads`, `getLeadExport`, `downloadLeadExport`,
+  `recoverLeads` (one shared `recoverLeadsOfWorkspace`) and `eraseLead`. Erase is super admin only and is a
+  `DELETE`, so it stays open on a trial-expired workspace (invariant 14). The public list and the export got a
+  `network` filter (`meta`, or `none` for conversation leads).
+- **States.** Skeleton while loading; an error panel with Retry; a "leads are being prepared" panel on a 409
+  `adsLeadsBackfillPending`; "no leads yet" or "no match" only after a read that succeeded and was empty. A
+  lead of the old processor (`legacy`) or one awaiting verification (`quarantined`) is listed but its status
+  and value are locked; an engine that is not switched on answers `adsLeadReceiptsNotEnabled` to "Check for
+  missed leads" and the panel says so. The CSV is made in the background (polled until `ready`,
+  `failed`, `invalidated` or `expired`) and a fresh one-minute link is asked for on the click.
+- **Not built here.** Search by name, phone or email (needs an index over the answers and a public filter),
+  a deep link to the contact (no contact route exists), "make lead" in the UI, and pickers for the form and
+  ad account of the trigger (the condition takes their ids).
+- **Trigger `leadReceived`** (contact-linked leads only: a form lead whose answer carries the Messenger
+  `inbox_url`, or a conversation made a lead). It is a step of the receipt worker before the lead is
+  completed (`steps.triggerAnnouncedAt`), so a queue that is down fails the run and the receipt is retried; the
+  queue job id is `lead_received-<leadId>`. The event carries ids only (lead, network, ad network, source,
+  form, ad) and the contact inbox the person came through, so actions act on that inbox. Its condition
+  `value` pins `network`, `formId` and `adAccountId` (empty = any); the ad account is read through
+  `AdsAdOwnership`, so an ad whose account is not recorded yet never matches an account pin. A template drops a
+  row that pins a form or ad account and switches that trigger off. Only triggers listen.
+- **Outbound webhook for leads is not built.** The `adsLeads` webhook condition, its delivery rows and the
+  outbox wait for the ads-attention webhook dispatch to merge so it is reused, not copied. Meanwhile the
+  `AdsLeadEvent` rows stay undelivered (`dispatchedAt` NULL), as before.
+
 ## Conversions
 
 `/ads/conversions` shows the **Google Ads** statistics (`ads` or `analytics`, with `ads.google` visible; own error

@@ -44,6 +44,12 @@ vi.mock("@chatbotx.io/integration-messenger/apis/leadgen", () => ({
   getLeadAdAttribution: graph.getLeadAdAttribution,
 }))
 
+const eventMocks = vi.hoisted(() => ({ emitLeadReceived: vi.fn() }))
+vi.mock("@chatbotx.io/events", async (importOriginal) => ({
+  ...(await importOriginal<typeof import("@chatbotx.io/events")>()),
+  emitLeadReceived: eventMocks.emitLeadReceived,
+}))
+
 const leadResponse = (psid: string | null, email = "ada@example.test") => ({
   id: "lead",
   created_time: "2026-10-23T08:00:00+0000",
@@ -161,6 +167,8 @@ describe.skipIf(!hasThrowawayDatabase())(
       graph.getLeadgenFormName.mockReset()
       graph.getLeadAdAttribution.mockReset()
       graph.getLeadAdAttribution.mockRejectedValue(new Error("graph #100"))
+      eventMocks.emitLeadReceived.mockReset()
+      eventMocks.emitLeadReceived.mockResolvedValue(undefined)
       await setMode("receipts")
     })
 
@@ -229,6 +237,53 @@ describe.skipIf(!hasThrowawayDatabase())(
         sql`SELECT "kind", "dispatchedAt" FROM "AdsLeadEvent" WHERE "leadId" = ${id}::bigint`,
       )
       expect(events).toEqual([{ kind: "received", dispatchedAt: null }])
+      // Told once, with the inbox the contact came through; the second run found the step done.
+      expect(eventMocks.emitLeadReceived).toHaveBeenCalledTimes(1)
+      expect(eventMocks.emitLeadReceived).toHaveBeenCalledWith(
+        world.workspaceId,
+        world.contact.contactId,
+        expect.objectContaining({
+          leadId: id,
+          network: "meta",
+          source: "form",
+          formId: "8001",
+        }),
+        world.contact.contactInboxId,
+      )
+    })
+
+    test("a trigger queue that is down fails the run and keeps the lead retryable; the retry tells the trigger once", async () => {
+      const world = await buildWorld()
+      await seedAutomation(world, [])
+      graph.getLead.mockResolvedValue(leadResponse(world.psid))
+      const id = await accept(world, "9810")
+      eventMocks.emitLeadReceived.mockRejectedValueOnce(new Error("redis down"))
+
+      await process(id)
+      expect(await leadOf("9810")).toMatchObject({ state: "failed" })
+      expect(
+        await rowsOf(
+          sql`SELECT 1 FROM "AdsLeadEvent" WHERE "leadId" = ${id}::bigint`,
+        ),
+      ).toHaveLength(0)
+
+      await makeDue(id)
+      await process(id)
+
+      expect(await leadOf("9810")).toMatchObject({ state: "ready" })
+      expect(eventMocks.emitLeadReceived).toHaveBeenCalledTimes(2)
+    })
+
+    test("a lead with no contact tells no trigger", async () => {
+      const world = await buildWorld()
+      await seedAutomation(world, [])
+      graph.getLead.mockResolvedValue(leadResponse(null))
+      const id = await accept(world, "9811")
+
+      await process(id)
+
+      expect(await leadOf("9811")).toMatchObject({ state: "ready" })
+      expect(eventMocks.emitLeadReceived).not.toHaveBeenCalled()
     })
 
     test("a lead of a new person creates the contact and links it atomically; a lead with no PSID is kept without a contact", async () => {

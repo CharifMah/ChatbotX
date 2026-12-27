@@ -3238,6 +3238,125 @@
         "title": "Redigera spårningslänk",
         "saved": "Länken sparades"
       }
+    },
+    "leads": {
+      "retry": "Försök igen",
+      "tabs": {
+        "aria": "Leads-avsnitt",
+        "leads": "Leads",
+        "automations": "Automatiseringar"
+      },
+      "filters": {
+        "network": "Nätverk",
+        "anyNetwork": "Alla nätverk",
+        "status": "Status",
+        "anyStatus": "Alla statusar",
+        "form": "Leadformulär-ID",
+        "formPlaceholder": "Alla formulär",
+        "from": "Skickad från",
+        "to": "Skickad till",
+        "clear": "Rensa filter"
+      },
+      "network": {
+        "meta": "Meta",
+        "none": "Konversation"
+      },
+      "status": {
+        "new": "Ny",
+        "inProgress": "Pågår",
+        "qualified": "Kvalificerad",
+        "converted": "Konverterad",
+        "lost": "Förlorad"
+      },
+      "state": {
+        "received": "Väntar på att läsas",
+        "processing": "Läses",
+        "partial": "Vissa svar har inte tillämpats än",
+        "failed": "Kunde inte läsas",
+        "quarantined": "Väntar på verifiering",
+        "legacy": "Mottagen före leaduppdateringen"
+      },
+      "row": {
+        "conversationLead": "Konversationslead",
+        "formLead": "Formulärlead",
+        "test": "Test",
+        "recovered": "Återskapad",
+        "erased": "Raderad",
+        "noAd": "Ingen annonsinformation",
+        "timePending": "Tiden har inte lästs än",
+        "statusAria": "Leadstatus"
+      },
+      "list": {
+        "empty": "Inga leads än.",
+        "noMatch": "Inga leads matchar de här filtren.",
+        "loadMore": "Visa fler",
+        "loadingMore": "Laddar..."
+      },
+      "loadError": {
+        "title": "Leads kunde inte laddas",
+        "body": "Något gick fel när dina leads lästes. Inget har ändrats."
+      },
+      "backfillPending": {
+        "title": "Leads förbereds",
+        "body": "Dina tidigare leads förbereds fortfarande för den här listan. Försök igen om några minuter."
+      },
+      "sheet": {
+        "title": "Lead",
+        "description": "Varifrån leaden kom, dess status och vad personen svarade.",
+        "loadError": "Leaden kunde inte laddas.",
+        "network": "Nätverk",
+        "form": "Formulär",
+        "ad": "Annons",
+        "campaign": "Kampanj",
+        "contact": "Kontakt-ID",
+        "noContact": "Inte kopplad till någon kontakt",
+        "failureReason": "Det gick inte att läsa klart den här leaden: {reason}",
+        "statusTitle": "Status",
+        "notChangeable": "Den här leaden kan inte ändras: den togs emot före leaduppdateringen eller väntar på verifiering.",
+        "value": "Värde",
+        "currency": "Valuta",
+        "valueInvalid": "Ange ett tal som 1250000.50 och en valuta med tre bokstäver som VND, eller lämna båda tomma.",
+        "saveValue": "Spara värde",
+        "valueSaved": "Värdet sparades",
+        "answers": "Svar",
+        "noAnswers": "Inga svar sparades för den här leaden.",
+        "erasedNote": "Den här leaden har raderats. Svaren är borta.",
+        "history": "Statushistorik"
+      },
+      "erase": {
+        "button": "Radera lead",
+        "title": "Radera den här leaden?",
+        "description": "Personens svar tas bort för gott och leaden sparas inte igen om nätverket skickar den på nytt. Det går inte att ångra.",
+        "confirm": "Radera",
+        "done": "Leaden raderades"
+      },
+      "export": {
+        "button": "Ladda ned CSV",
+        "preparing": "Förbereder...",
+        "download": "Ladda ned fil",
+        "failed": "Filen kunde inte förberedas. Försök igen.",
+        "invalidated": "En lead raderades medan filen skapades, så filen kasserades. Försök igen.",
+        "expired": "Filen är inte längre tillgänglig. Förbered den igen."
+      },
+      "recover": {
+        "button": "Sök efter missade leads",
+        "checking": "Kontrollerar...",
+        "done": "Kontrollerade {pages, plural, one {# sida} other {# sidor}}. Hittade {found, plural, one {# missad lead} other {# missade leads}}.",
+        "partial": "Hittills kontrollerade {pages, plural, one {# sida} other {# sidor}} och hittade {found, plural, one {# missad lead} other {# missade leads}}. Tryck igen för att fortsätta."
+      },
+      "errors": {
+        "generic": "Något gick fel. Inget har ändrats.",
+        "backfillPending": "Dina tidigare leads förbereds fortfarande. Försök igen om några minuter.",
+        "stale": "Den här leaden ändrades av någon annan. Den har uppdaterats; försök igen.",
+        "erased": "Den här leaden har raderats och kan inte längre ändras.",
+        "notMutable": "Den här leaden kan inte ändras i sitt nuvarande tillstånd.",
+        "receiptsNotEnabled": "Leaduppdateringen är inte aktiverad på den här servern än.",
+        "disabled": "Leadhantering är avstängd på den här servern.",
+        "recoveryCoolingDown": "Leads kontrollerades nyss. Försök igen om en minut.",
+        "exportNotReady": "Filen är inte klar eller är inte längre tillgänglig.",
+        "capabilityRefused": "Den här servern uppdateras. Försök igen om några minuter.",
+        "notFound": "Den här leaden hittades inte."
+      }
     }
   },
   "facebookCommentAutomation": {
@@ -10238,6 +10357,19 @@
         "any": "Valfritt inlägg",
         "selected": "Specifika inlägg",
         "publishedFromPosts": "Endast inlägg som publicerats från Inlägg"
+      },
+      "leadReceived": "Lead mottagen",
+      "leadReceivedFilters": {
+        "network": "Nätverk",
+        "anyNetwork": "Alla nätverk",
+        "meta": "Meta",
+        "conversation": "Konversation som gjorts till en lead",
+        "form": "Leadformulär-ID",
+        "anyForm": "Alla formulär",
+        "formHint": "Endast leads från det här formuläret. Lämna tomt för alla formulär.",
+        "adAccount": "Annonskonto-ID",
+        "anyAdAccount": "Alla annonskonton",
+        "adAccountHint": "Endast leads från en annons i det här kontot. En annons vars konto inte är känt än matchar inte. Utlöses bara för leads som är kopplade till en kontakt."
       }
     },
     "day": "Dag",

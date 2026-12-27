@@ -40,6 +40,11 @@ vi.mock("@chatbotx.io/filesystem", () => ({
     ),
   },
 }))
+const emitLeadReceived = vi.hoisted(() => vi.fn())
+vi.mock("@chatbotx.io/events", async (importOriginal) => ({
+  ...(await importOriginal<typeof import("@chatbotx.io/events")>()),
+  emitLeadReceived,
+}))
 vi.mock("@chatbotx.io/worker-config", async (importOriginal) => ({
   ...(await importOriginal<typeof import("@chatbotx.io/worker-config")>()),
   enqueueAdsLeadIntake: vi.fn(),
@@ -286,6 +291,7 @@ describe.skipIf(!throwaway)(
     })
 
     test("a conversation lead needs the engine on, raises the floors, is idempotent and reopens as a new occurrence", async () => {
+      emitLeadReceived.mockClear()
       const contactId = await insertContact()
       await rollout(sql`"mode" = 'legacy'`)
       await expect(
@@ -300,6 +306,19 @@ describe.skipIf(!throwaway)(
         idempotencyKey: "conv-1",
       })
       expect(created).toMatchObject({ created: true, occurrence: 1 })
+      // Told once for the new lead, as a conversation lead of that contact.
+      expect(emitLeadReceived).toHaveBeenCalledTimes(1)
+      expect(emitLeadReceived).toHaveBeenCalledWith(
+        workspaceId,
+        contactId,
+        expect.objectContaining({
+          leadId: created.leadId,
+          network: "none",
+          source: "conversation",
+          formId: null,
+        }),
+        undefined,
+      )
       const [capabilities] = await rows(
         sql`SELECT "capabilities" FROM "AdsLeadRollout" WHERE "id" = 1`,
       )
@@ -323,6 +342,8 @@ describe.skipIf(!throwaway)(
         idempotencyKey: "conv-1",
       })
       expect(replay.leadId).toBe(created.leadId)
+      // Finding the open lead and replaying a key tell no trigger again.
+      expect(emitLeadReceived).toHaveBeenCalledTimes(1)
 
       const reopened = await adsLeadService.createFromContact({
         workspaceId,

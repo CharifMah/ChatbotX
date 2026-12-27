@@ -126,6 +126,14 @@ vi.mock("@/features/ads-connect/components/ads-connect-error-alert", () => ({
 vi.mock("@/features/ads/components/ads-soon-card", () => ({
   AdsSoonCard: ({ slug }: { slug: string }) => <span data-soon={slug} />,
 }))
+vi.mock("@/features/ads/components/leads/ads-leads-view", () => ({
+  AdsLeadsView: () => <span data-leads-view />,
+}))
+vi.mock("@/features/ads/components/leads/ads-leads-tabs", () => ({
+  AdsLeadsTabs: ({ active }: { active: string }) => (
+    <span data-leads-tabs={active} />
+  ),
+}))
 vi.mock(
   "@/features/facebook-lead-ad-automation/components/facebook-lead-ads-table",
   () => ({ FacebookLeadAdsTable: () => <span data-leads-table /> }),
@@ -317,14 +325,49 @@ describe("Connections page", () => {
 describe("Leads pages", () => {
   test.each([
     ["no Ads permission", { contacts: true }],
-    ["ads", { ads: true }],
-    ["super admin", { superAdmin: true }],
-  ])("a member with %s opens the list, the create form and an automation", async (_label, permissions) => {
+    ["ads without email and phone", { ads: true }],
+    [
+      "ads, email and phone, assigned contacts only",
+      { ads: true, emailAndPhone: true, onlyAssignedContacts: true },
+    ],
+  ])("a member with %s gets the automations table and no lead data", async (_label, permissions) => {
     asMember(permissions)
 
-    expect(
-      html(await LeadsPage({ params: Promise.resolve(params), searchParams })),
-    ).toContain("data-leads-table")
+    const page = html(
+      await LeadsPage({ params: Promise.resolve(params), searchParams }),
+    )
+
+    expect(page).toContain("data-leads-table")
+    expect(page).not.toContain("data-leads-view")
+    expect(page).not.toContain("data-leads-tabs")
+  })
+
+  test.each([
+    ["ads, email and phone", { ads: true, emailAndPhone: true }],
+    ["super admin", { superAdmin: true }],
+  ])("a member with %s opens the leads tab by default", async (_label, permissions) => {
+    asMember(permissions)
+
+    const page = html(
+      await LeadsPage({ params: Promise.resolve(params), searchParams }),
+    )
+
+    expect(page).toContain("data-leads-view")
+    expect(page).toContain('data-leads-tabs="leads"')
+    expect(page).not.toContain("data-leads-table")
+  })
+
+  test("the automations tab keeps the table, the create form and an automation", async () => {
+    asMember({ superAdmin: true })
+
+    const page = html(
+      await LeadsPage({
+        params: Promise.resolve(params),
+        searchParams: Promise.resolve({ tab: "automations" }),
+      }),
+    )
+    expect(page).toContain("data-leads-table")
+    expect(page).toContain('data-leads-tabs="automations"')
     expect(
       html(await CreateLeadPage({ params: Promise.resolve(params) })),
     ).toContain("data-create")

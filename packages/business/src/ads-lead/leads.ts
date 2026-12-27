@@ -8,13 +8,16 @@ import {
   adsLeadConversationRepository,
   adsLeadRepository,
   adsLeadRolloutRepository,
+  CONVERSATION_LEAD_NETWORK,
   CONVERSATION_NONE,
   type LockedLead,
   type StatusChangeResult,
 } from "@chatbotx.io/database/repositories/ads-lead"
 import type { z } from "zod"
+import { logger } from "../logger"
 import { assertLeadCapability, ensureLeadFeaturesFloor } from "./capability"
 import { adsLeadException } from "./errors"
+import { announceLeadReceived } from "./lead-events"
 import { ADS_LEAD_PROTOCOL } from "./protocol"
 import type {
   createLeadFromContactOutputSchema,
@@ -183,7 +186,10 @@ export const adsLeadService = {
       inboxId: input.inboxId ?? null,
       touchId: input.touchId ?? null,
     })
-    return await db.transaction(async (tx) => {
+    // Set only by the call that wrote the lead, never by a replay or a find of the open one.
+    let newLeadAd: { adId: string | null; adNetwork: string | null } | undefined
+    let contactInboxIdOfNewLead: string | undefined
+    const result = await db.transaction(async (tx) => {
       const request = input.idempotencyKey
         ? await adsLeadRepository.beginRequest(
             {
@@ -242,6 +248,14 @@ export const adsLeadService = {
         }
         throw error
       }
+      if (created.created) {
+        contactInboxIdOfNewLead = references.contactInboxId ?? undefined
+        newLeadAd = {
+          adId: references.attribution?.adId ?? null,
+          adNetwork:
+            references.attribution?.route.conversation.provider ?? null,
+        }
+      }
       if (request?.kind === "new") {
         await adsLeadRepository.finishRequest(
           {
@@ -254,6 +268,27 @@ export const adsLeadService = {
       }
       return created
     })
+    if (newLeadAd) {
+      // The lead is stored and the caller asked for it: a queue that is down is logged, not an error of the call.
+      try {
+        await announceLeadReceived({
+          workspaceId: input.workspaceId,
+          leadId: result.leadId,
+          contactId: input.contactId,
+          contactInboxId: contactInboxIdOfNewLead,
+          network: CONVERSATION_LEAD_NETWORK,
+          source: "conversation",
+          ...newLeadAd,
+          formId: null,
+        })
+      } catch (err) {
+        logger.warn(
+          { err, leadId: result.leadId },
+          "lead received trigger event was not queued",
+        )
+      }
+    }
+    return result
   },
 
   /** Closes an open conversation lead; the next one for the same conversation and touch is a new occurrence. */

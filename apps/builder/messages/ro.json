@@ -1717,6 +1717,125 @@
         "title": "Editați linkul de urmărire",
         "saved": "Link salvat"
       }
+    },
+    "leads": {
+      "retry": "Încearcă din nou",
+      "tabs": {
+        "aria": "Secțiuni Lead-uri",
+        "leads": "Lead-uri",
+        "automations": "Automatizări"
+      },
+      "filters": {
+        "network": "Rețea",
+        "anyNetwork": "Orice rețea",
+        "status": "Stare",
+        "anyStatus": "Orice stare",
+        "form": "ID formular lead",
+        "formPlaceholder": "Orice formular",
+        "from": "Trimis de la",
+        "to": "Trimis până la",
+        "clear": "Șterge filtrele"
+      },
+      "network": {
+        "meta": "Meta",
+        "none": "Conversație"
+      },
+      "status": {
+        "new": "Nou",
+        "inProgress": "În lucru",
+        "qualified": "Calificat",
+        "converted": "Convertit",
+        "lost": "Pierdut"
+      },
+      "state": {
+        "received": "Așteaptă să fie citit",
+        "processing": "Se citește",
+        "partial": "Unele răspunsuri nu au fost aplicate încă",
+        "failed": "Nu a putut fi citit",
+        "quarantined": "Se așteaptă verificarea",
+        "legacy": "Primit înainte de actualizarea lead-urilor"
+      },
+      "row": {
+        "conversationLead": "Lead din conversație",
+        "formLead": "Lead din formular",
+        "test": "Test",
+        "recovered": "Recuperat",
+        "erased": "Șters",
+        "noAd": "Fără informații despre anunț",
+        "timePending": "Ora nu a fost citită încă",
+        "statusAria": "Starea lead-ului"
+      },
+      "list": {
+        "empty": "Niciun lead încă.",
+        "noMatch": "Niciun lead nu corespunde acestor filtre.",
+        "loadMore": "Încarcă mai multe",
+        "loadingMore": "Se încarcă..."
+      },
+      "loadError": {
+        "title": "Lead-urile nu au putut fi încărcate",
+        "body": "Ceva nu a funcționat la citirea lead-urilor. Nimic nu a fost modificat."
+      },
+      "backfillPending": {
+        "title": "Lead-urile se pregătesc",
+        "body": "Lead-urile tale anterioare sunt încă în curs de pregătire pentru această listă. Încearcă din nou peste câteva minute."
+      },
+      "sheet": {
+        "title": "Lead",
+        "description": "De unde a venit lead-ul, starea lui și ce a răspuns persoana.",
+        "loadError": "Lead-ul nu a putut fi încărcat.",
+        "network": "Rețea",
+        "form": "Formular",
+        "ad": "Anunț",
+        "campaign": "Campanie",
+        "contact": "ID contact",
+        "noContact": "Nu este asociat unui contact",
+        "failureReason": "Citirea acestui lead nu a putut fi finalizată: {reason}",
+        "statusTitle": "Stare",
+        "notChangeable": "Acest lead nu poate fi modificat: a fost primit înainte de actualizarea lead-urilor sau se așteaptă verificarea.",
+        "value": "Valoare",
+        "currency": "Monedă",
+        "valueInvalid": "Introdu un număr, de exemplu 1250000.50, și o monedă din trei litere, de exemplu VND, sau lasă ambele câmpuri goale.",
+        "saveValue": "Salvează valoarea",
+        "valueSaved": "Valoare salvată",
+        "answers": "Răspunsuri",
+        "noAnswers": "Pentru acest lead nu s-a stocat niciun răspuns.",
+        "erasedNote": "Acest lead a fost șters. Răspunsurile lui au dispărut.",
+        "history": "Istoricul stărilor"
+      },
+      "erase": {
+        "button": "Șterge lead-ul",
+        "title": "Ștergi acest lead?",
+        "description": "Răspunsurile persoanei sunt eliminate definitiv, iar lead-ul nu va fi stocat din nou dacă rețeaua îl trimite iar. Această acțiune nu poate fi anulată.",
+        "confirm": "Șterge",
+        "done": "Lead șters"
+      },
+      "export": {
+        "button": "Descarcă CSV",
+        "preparing": "Se pregătește...",
+        "download": "Descarcă fișierul",
+        "failed": "Fișierul nu a putut fi pregătit. Încearcă din nou.",
+        "invalidated": "Un lead a fost șters în timp ce fișierul se crea, așa că fișierul a fost eliminat. Încearcă din nou.",
+        "expired": "Fișierul nu mai este disponibil. Pregătește-l din nou."
+      },
+      "recover": {
+        "button": "Verifică lead-urile ratate",
+        "checking": "Se verifică...",
+        "done": "Au fost verificate {pages, plural, one {# pagină} other {# pagini}}. Găsite: {found, plural, one {# lead ratat} other {# lead-uri ratate}}.",
+        "partial": "Până acum au fost verificate {pages, plural, one {# pagină} other {# pagini}} și găsite: {found, plural, one {# lead ratat} other {# lead-uri ratate}}. Apasă din nou pentru a continua."
+      },
+      "errors": {
+        "generic": "Ceva nu a funcționat. Nimic nu a fost modificat.",
+        "backfillPending": "Lead-urile tale anterioare sunt încă în curs de pregătire. Încearcă din nou peste câteva minute.",
+        "stale": "Acest lead a fost modificat de altcineva. A fost reîmprospătat; încearcă din nou.",
+        "erased": "Acest lead a fost șters și nu mai poate fi modificat.",
+        "notMutable": "Acest lead nu poate fi modificat în starea lui actuală.",
+        "receiptsNotEnabled": "Actualizarea lead-urilor nu este încă activată pe acest server.",
+        "disabled": "Procesarea lead-urilor este dezactivată pe acest server.",
+        "recoveryCoolingDown": "Lead-urile au fost verificate acum un moment. Încearcă din nou peste un minut.",
+        "exportNotReady": "Fișierul nu este gata sau nu mai este disponibil.",
+        "capabilityRefused": "Acest server se actualizează. Încearcă din nou peste câteva minute.",
+        "notFound": "Acest lead nu a fost găsit."
+      }
     }
   },
   "googleSheets": {
@@ -7971,6 +8090,19 @@
         "any": "Orice postare",
         "selected": "Postări specifice",
         "publishedFromPosts": "Doar postările publicate din Postări"
+      },
+      "leadReceived": "Lead primit",
+      "leadReceivedFilters": {
+        "network": "Rețea",
+        "anyNetwork": "Orice rețea",
+        "meta": "Meta",
+        "conversation": "Conversație transformată în lead",
+        "form": "ID formular lead",
+        "anyForm": "Orice formular",
+        "formHint": "Doar lead-urile din acest formular. Lasă gol pentru orice formular.",
+        "adAccount": "ID cont publicitar",
+        "anyAdAccount": "Orice cont publicitar",
+        "adAccountHint": "Doar lead-urile dintr-un anunț al acestui cont. Un anunț al cărui cont nu este încă cunoscut nu corespunde. Se declanșează doar pentru lead-urile asociate unui contact."
       }
     },
     "actions": {

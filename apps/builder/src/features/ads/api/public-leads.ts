@@ -1,7 +1,6 @@
 import { facebookLeadAdsLeadService } from "@chatbotx.io/business"
 import { adsLeadExportService } from "@chatbotx.io/business/ads-lead/export"
 import { adsLeadService } from "@chatbotx.io/business/ads-lead/leads"
-import { recoverWorkspace } from "@chatbotx.io/business/ads-lead/recovery"
 import {
   closeLeadOutputSchema,
   createLeadExportInputSchema,
@@ -25,8 +24,6 @@ import {
   setLeadStatusInputSchema,
   setLeadValueInputSchema,
 } from "@chatbotx.io/business/ads-lead/schema"
-import { createLeadFormReader } from "@chatbotx.io/integration-messenger/apis/leadgen"
-import type { MessengerAuthValue } from "@chatbotx.io/integration-messenger/schema"
 import { workspaceTokenAuthAPIForScope } from "@/orpc"
 import {
   changeLeadErrors,
@@ -40,6 +37,7 @@ import {
   readLeadExportErrors,
   recoverLeadsErrors,
 } from "../lib/lead-error-sets"
+import { recoverLeadsOfWorkspace } from "../lib/recover-leads"
 
 /** Reading leads: the reporting scope. Writing needs a full-access token (the workspace-token rule). */
 const readTokenAuthAPI = workspaceTokenAuthAPIForScope("ads")
@@ -53,8 +51,6 @@ const actorOf = (context: {
   scope: `token:${context.apiToken?.id ?? "unknown"}`,
   userId: null,
 })
-
-const RECOVER_BUDGET_MILLISECONDS = 20_000
 
 const WORKSPACE_WIDE =
   " Tokens are workspace-wide: every lead of the workspace is visible, whoever owns the contact."
@@ -250,18 +246,9 @@ export const adsLeadsPublicRouter = {
     .output(recoverLeadsOutputSchema)
     .errors(recoverLeadsErrors)
     .handler(({ context, input }) =>
-      recoverWorkspace({
+      recoverLeadsOfWorkspace({
         workspaceId: context.workspace.id,
         integrationId: input.integrationId,
-        budgetMilliseconds: RECOVER_BUDGET_MILLISECONDS,
-        createReader: ({ pageId, auth }) => {
-          const messenger = auth as MessengerAuthValue
-          return createLeadFormReader(
-            pageId,
-            messenger.tokens.accessToken,
-            messenger.metadata.version,
-          )
-        },
       }),
     ),
 

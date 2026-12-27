@@ -5905,6 +5905,125 @@
         "title": "İzləmə linkini redaktə et",
         "saved": "Link yadda saxlanıldı"
       }
+    },
+    "leads": {
+      "retry": "Yenidən cəhd edin",
+      "tabs": {
+        "aria": "Potensial müştəri bölmələri",
+        "leads": "Potensial müştərilər",
+        "automations": "Avtomatlaşdırmalar"
+      },
+      "filters": {
+        "network": "Şəbəkə",
+        "anyNetwork": "İstənilən şəbəkə",
+        "status": "Status",
+        "anyStatus": "İstənilən status",
+        "form": "Potensial müştəri formasının ID-si",
+        "formPlaceholder": "İstənilən forma",
+        "from": "Göndərilmə tarixi (başlanğıc)",
+        "to": "Göndərilmə tarixi (son)",
+        "clear": "Filtrləri təmizlə"
+      },
+      "network": {
+        "meta": "Meta",
+        "none": "Söhbət"
+      },
+      "status": {
+        "new": "Yeni",
+        "inProgress": "Davam edir",
+        "qualified": "Uyğun",
+        "converted": "Çevrilib",
+        "lost": "İtirilib"
+      },
+      "state": {
+        "received": "Oxunmağı gözləyir",
+        "processing": "Oxunur",
+        "partial": "Bəzi cavablar hələ tətbiq edilməyib",
+        "failed": "Oxunmadı",
+        "quarantined": "Doğrulama gözlənilir",
+        "legacy": "Potensial müştəri yenilənməsindən əvvəl alınıb"
+      },
+      "row": {
+        "conversationLead": "Söhbətdən potensial müştəri",
+        "formLead": "Formadan potensial müştəri",
+        "test": "Test",
+        "recovered": "Bərpa edilib",
+        "erased": "Silinib",
+        "noAd": "Reklam məlumatı yoxdur",
+        "timePending": "Vaxt hələ oxunmayıb",
+        "statusAria": "Potensial müştərinin statusu"
+      },
+      "list": {
+        "empty": "Hələ potensial müştəri yoxdur.",
+        "noMatch": "Bu filtrlərə uyğun potensial müştəri yoxdur.",
+        "loadMore": "Daha çox yüklə",
+        "loadingMore": "Yüklənir..."
+      },
+      "loadError": {
+        "title": "Potensial müştərilər yüklənmədi",
+        "body": "Potensial müştərilər oxunarkən xəta baş verdi. Heç nə dəyişdirilmədi."
+      },
+      "backfillPending": {
+        "title": "Potensial müştərilər hazırlanır",
+        "body": "Əvvəlki potensial müştərilər bu siyahı üçün hələ hazırlanır. Bir neçə dəqiqə sonra yenidən cəhd edin."
+      },
+      "sheet": {
+        "title": "Potensial müştəri",
+        "description": "Potensial müştərinin haradan gəldiyi, statusu və şəxsin verdiyi cavablar.",
+        "loadError": "Potensial müştəri yüklənmədi.",
+        "network": "Şəbəkə",
+        "form": "Forma",
+        "ad": "Reklam",
+        "campaign": "Kampaniya",
+        "contact": "Kontakt ID-si",
+        "noContact": "Kontaktla əlaqələndirilməyib",
+        "failureReason": "Bu potensial müştərinin oxunması tamamlanmadı: {reason}",
+        "statusTitle": "Status",
+        "notChangeable": "Bu potensial müştəri dəyişdirilə bilməz: o, potensial müştəri yenilənməsindən əvvəl alınıb və ya doğrulama gözləyir.",
+        "value": "Dəyər",
+        "currency": "Valyuta",
+        "valueInvalid": "1250000.50 kimi bir rəqəm və VND kimi üç hərfli valyuta daxil edin və ya hər ikisini boş buraxın.",
+        "saveValue": "Dəyəri saxla",
+        "valueSaved": "Dəyər saxlanıldı",
+        "answers": "Cavablar",
+        "noAnswers": "Bu potensial müştəri üçün heç bir cavab saxlanmayıb.",
+        "erasedNote": "Bu potensial müştəri silinib. Cavabları yoxdur.",
+        "history": "Status tarixçəsi"
+      },
+      "erase": {
+        "button": "Potensial müştərini sil",
+        "title": "Bu potensial müştəri silinsin?",
+        "description": "Şəxsin cavabları birdəfəlik silinir və şəbəkə onu yenidən göndərsə, potensial müştəri bir daha saxlanmayacaq. Bu əməliyyatı geri qaytarmaq olmaz.",
+        "confirm": "Sil",
+        "done": "Potensial müştəri silindi"
+      },
+      "export": {
+        "button": "CSV yüklə",
+        "preparing": "Hazırlanır...",
+        "download": "Faylı yüklə",
+        "failed": "Fayl hazırlanmadı. Yenidən cəhd edin.",
+        "invalidated": "Fayl hazırlanarkən bir potensial müştəri silindi, ona görə fayl ləğv edildi. Yenidən cəhd edin.",
+        "expired": "Fayl artıq mövcud deyil. Yenidən hazırlayın."
+      },
+      "recover": {
+        "button": "Buraxılmış potensial müştəriləri yoxla",
+        "checking": "Yoxlanılır...",
+        "done": "{pages, plural, one {# səhifə} other {# səhifə}} yoxlanıldı. {found, plural, one {# buraxılmış potensial müştəri} other {# buraxılmış potensial müştəri}} tapıldı.",
+        "partial": "İndiyədək {pages, plural, one {# səhifə} other {# səhifə}} yoxlanıldı və {found, plural, one {# buraxılmış potensial müştəri} other {# buraxılmış potensial müştəri}} tapıldı. Davam etmək üçün yenidən basın."
+      },
+      "errors": {
+        "generic": "Nəsə səhv getdi. Heç nə dəyişdirilmədi.",
+        "backfillPending": "Əvvəlki potensial müştərilər hələ hazırlanır. Bir neçə dəqiqə sonra yenidən cəhd edin.",
+        "stale": "Bu potensial müştəri başqası tərəfindən dəyişdirilib. Yeniləndi; yenidən cəhd edin.",
+        "erased": "Bu potensial müştəri silinib və artıq dəyişdirilə bilməz.",
+        "notMutable": "Bu potensial müştəri hazırkı vəziyyətində dəyişdirilə bilməz.",
+        "receiptsNotEnabled": "Potensial müştəri yenilənməsi bu serverdə hələ aktiv edilməyib.",
+        "disabled": "Potensial müştərilərin emalı bu serverdə söndürülüb.",
+        "recoveryCoolingDown": "Potensial müştərilər bir az əvvəl yoxlanıldı. Bir dəqiqə sonra yenidən cəhd edin.",
+        "exportNotReady": "Fayl hazır deyil və ya artıq mövcud deyil.",
+        "capabilityRefused": "Bu server yenilənir. Bir neçə dəqiqə sonra yenidən cəhd edin.",
+        "notFound": "Bu potensial müştəri tapılmadı."
+      }
     }
   },
   "googleSheets": {
@@ -8709,6 +8828,19 @@
         "any": "İstənilən paylaşım",
         "selected": "Seçilmiş paylaşımlar",
         "publishedFromPosts": "Yalnız Paylaşımlar bölməsindən dərc edilənlər"
+      },
+      "leadReceived": "Potensial müştəri alındı",
+      "leadReceivedFilters": {
+        "network": "Şəbəkə",
+        "anyNetwork": "İstənilən şəbəkə",
+        "meta": "Meta",
+        "conversation": "Potensial müştəriyə çevrilmiş söhbət",
+        "form": "Potensial müştəri formasının ID-si",
+        "anyForm": "İstənilən forma",
+        "formHint": "Yalnız bu formadan gələn potensial müştərilər. İstənilən forma üçün boş buraxın.",
+        "adAccount": "Reklam hesabının ID-si",
+        "anyAdAccount": "İstənilən reklam hesabı",
+        "adAccountHint": "Yalnız bu hesabdakı reklamdan gələn potensial müştərilər. Hesabı hələ məlum olmayan reklam uyğun gəlmir. Yalnız kontaktla əlaqələndirilmiş potensial müştərilər üçün işə düşür."
       }
     },
     "actions": {

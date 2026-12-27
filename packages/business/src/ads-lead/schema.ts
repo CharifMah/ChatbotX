@@ -81,6 +81,13 @@ export const leadFiltersSchema = z.object({
     .max(7)
     .optional()
     .describe("Only leads in one of these processing states."),
+  network: z
+    .string()
+    .max(32)
+    .optional()
+    .describe(
+      "Only leads of this network (`meta`; `none` for conversation leads).",
+    ),
   source: z
     .enum(adsLeadSources)
     .optional()
