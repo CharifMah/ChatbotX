@@ -40,19 +40,20 @@ export const judgeLeadRoute = (
   route: LeadRouteAuthority,
   binding: LeadBinding,
 ): "authorised" | "foreign" | "unverifiable" => {
-  if (binding.pageAppId === null) {
-    return "unverifiable"
-  }
-  if (binding.pageAppId !== route.appId) {
-    return "foreign"
-  }
   // The platform route has no owner: any tenant may inherit the platform app, so the matching
-  // app id is its whole claim.
+  // app id is its whole claim. An owner route that owns neither the workspace nor its tenant is
+  // foreign whatever the Page stored, so it never reaches another workspace's quarantine.
   const ownsBinding =
     route.ownerUserId === null ||
     route.ownerUserId === binding.workspaceOwnerId ||
     route.ownerUserId === binding.tenantOwnerId
-  return ownsBinding ? "authorised" : "foreign"
+  if (!ownsBinding) {
+    return "foreign"
+  }
+  if (binding.pageAppId === null) {
+    return "unverifiable"
+  }
+  return binding.pageAppId === route.appId ? "authorised" : "foreign"
 }
 
 /** What ingress stamps on a delivery: the authenticated route's authority, tied to the Page it was judged against. */

@@ -167,6 +167,18 @@ describe("a lead delivery is accepted only through the route that owns its Page"
     expect(enqueuedData().receiptScope).toBeUndefined()
   })
 
+  test("another owner's route to a legacy Page with no app id is dropped, never quarantined in that workspace", async () => {
+    resolveBinding.mockResolvedValue({ ...rootBinding, pageAppId: null })
+
+    await deliver(ownerRoute("owner-2"))
+
+    expect(enqueue).not.toHaveBeenCalled()
+    expect(warn).toHaveBeenCalledWith(
+      expect.objectContaining({ integrationIdentifier: "page-1" }),
+      "Lead delivery dropped: its route does not own the Page",
+    )
+  })
+
   test("a Page that does not resolve is enqueued unstamped; any other failure is not swallowed", async () => {
     identify.mockRejectedValueOnce(new IntegrationNotFoundError("gone"))
     await deliver(platform)
