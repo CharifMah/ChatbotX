@@ -5,7 +5,7 @@ import { resolveChannelPolicy } from "@/lib/workspace/resolve-visible-channels"
 import { connectLinkProviders } from "./link-providers"
 
 /** Channels this workspace is offered for links, split by whether a link can connect them yet. */
-type LinkProviderCandidates = {
+export type LinkProviderCandidates = {
   /** Session OAuth, visible to the tenant and with a platform credential configured. */
   connectable: IntegrationType[]
   /** Offered to the tenant but with no platform credential: set the channel up first. */

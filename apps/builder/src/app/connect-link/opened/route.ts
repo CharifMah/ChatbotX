@@ -8,7 +8,6 @@ import {
   isLimitedByLink,
 } from "@/features/connect-links/lib/bundle-rate-limit"
 import { bundleTokenSchema } from "@/features/connect-links/lib/bundle-token"
-import { NO_STORE_CACHE_CONTROL } from "@/features/connect-links/lib/no-store"
 import { logger } from "@/lib/log"
 
 const bodySchema = z.object({ token: bundleTokenSchema })
@@ -16,7 +15,7 @@ const bodySchema = z.object({ token: bundleTokenSchema })
 const respond = (status: number) =>
   new NextResponse(null, {
     status,
-    headers: { "Cache-Control": NO_STORE_CACHE_CONTROL },
+    headers: { "Cache-Control": "no-store" },
   })
 
 /**

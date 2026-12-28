@@ -1,10 +1,15 @@
 "use client"
 
 import { Button } from "@chatbotx.io/ui/components/ui/button"
-import { useMutation, useQueryClient } from "@tanstack/react-query"
+import {
+  type UseMutationOptions,
+  useMutation,
+  useQueryClient,
+} from "@tanstack/react-query"
 import {
   CopyIcon,
   Loader2Icon,
+  type LucideIcon,
   PowerOffIcon,
   RefreshCwIcon,
 } from "lucide-react"
@@ -18,13 +23,13 @@ import {
   useInvalidateConnectLinks,
   useReportConnectLinkError,
 } from "../lib/use-connect-link-feedback"
+import type { ConnectLinkBundleResource } from "../schema/bundle-resource"
 
 /** What an action needs to name and address a link: `revision` makes a stale tab fail instead of overwrite. */
-export type ConnectLinkTarget = {
-  id: string
-  name: string
-  revision: number
-}
+type ConnectLinkTarget = Pick<
+  ConnectLinkBundleResource,
+  "id" | "name" | "revision"
+>
 
 type ConnectLinkActionProps = {
   workspaceId: string
@@ -105,58 +110,103 @@ export function CopyLinkButton(props: ConnectLinkActionProps) {
   )
 }
 
-export function NewLinkButton(props: ConnectLinkActionProps) {
-  const { workspaceId, link } = props
-  const t = useTranslations("connectLinkDialog")
+/** A button that opens a confirm dialog and, once confirmed, runs one mutation on the link. */
+function ConfirmedLinkAction<TData, TVariables>({
+  Icon,
+  label,
+  buttonVariant,
+  buttonClassName,
+  disabled,
+  ariaLabel,
+  dialog,
+  mutationOptions,
+  variables,
+  doneMessage,
+  onDone,
+}: {
+  Icon: LucideIcon
+  label: string
+  buttonVariant: "outline" | "ghost"
+  buttonClassName?: string
+  disabled?: boolean
+  ariaLabel?: string
+  dialog: { title: string; description: string; confirmLabel: string }
+  mutationOptions: UseMutationOptions<TData, Error, TVariables>
+  variables: TVariables
+  doneMessage: string
+  onDone?: () => void
+}) {
   const [open, setOpen] = useState(false)
   const invalidate = useInvalidateConnectLinks()
   const reportError = useReportConnectLinkError()
-  const ariaLabel = useActionLabel(props)
 
-  const rotate = useMutation(
-    orpc.connectLinkBundlesAPI.rotate.mutationOptions({
-      onSuccess: async () => {
-        setOpen(false)
-        toast.success(t("newLinkDone"))
-        await invalidate()
-      },
-      onError: async (error) => {
-        setOpen(false)
-        await reportError(error)
-      },
-    }),
-  )
+  const mutation = useMutation({
+    ...mutationOptions,
+    onSuccess: async () => {
+      setOpen(false)
+      toast.success(doneMessage)
+      onDone?.()
+      await invalidate()
+    },
+    onError: async (error) => {
+      setOpen(false)
+      await reportError(error)
+    },
+  })
 
   return (
     <>
       <Button
-        aria-label={ariaLabel(t("newLink"))}
-        disabled={props.disabled}
+        aria-label={ariaLabel}
+        className={buttonClassName}
+        disabled={disabled}
         onClick={() => setOpen(true)}
         size="sm"
         type="button"
-        variant="outline"
+        variant={buttonVariant}
       >
-        <RefreshCwIcon aria-hidden />
-        {t("newLink")}
+        <Icon aria-hidden />
+        {label}
       </Button>
       <ConfirmDialog
-        confirmLabel={t("newLinkConfirm")}
-        description={t("newLinkDescription")}
+        confirmLabel={dialog.confirmLabel}
+        description={dialog.description}
         destructive
-        isPending={rotate.isPending}
-        onConfirm={() =>
-          rotate.mutate({
-            workspaceId,
-            id: link.id,
-            expectedRevision: link.revision,
-          })
-        }
+        isPending={mutation.isPending}
+        onConfirm={() => mutation.mutate(variables)}
         onOpenChange={setOpen}
         open={open}
-        title={t("newLinkTitle", { name: link.name })}
+        title={dialog.title}
       />
     </>
+  )
+}
+
+export function NewLinkButton(props: ConnectLinkActionProps) {
+  const { workspaceId, link } = props
+  const t = useTranslations("connectLinkDialog")
+  const ariaLabel = useActionLabel(props)
+
+  return (
+    <ConfirmedLinkAction
+      ariaLabel={ariaLabel(t("newLink"))}
+      buttonVariant="outline"
+      dialog={{
+        title: t("newLinkTitle", { name: link.name }),
+        description: t("newLinkDescription"),
+        confirmLabel: t("newLinkConfirm"),
+      }}
+      disabled={props.disabled}
+      doneMessage={t("newLinkDone")}
+      Icon={RefreshCwIcon}
+      label={t("newLink")}
+      mutationOptions={orpc.connectLinkBundlesAPI.rotate.mutationOptions()}
+      variables={{
+        workspaceId,
+        id: link.id,
+        expectedRevision: link.revision,
+      }}
+    />
   )
 }
 
@@ -166,50 +216,25 @@ export function TurnOffLinkButton({
 }: ConnectLinkActionProps & { onTurnedOff?: () => void }) {
   const { workspaceId, link } = props
   const t = useTranslations("connectLinkDialog")
-  const [open, setOpen] = useState(false)
-  const invalidate = useInvalidateConnectLinks()
-  const reportError = useReportConnectLinkError()
   const ariaLabel = useActionLabel(props)
 
-  const revoke = useMutation(
-    orpc.connectLinkBundlesAPI.revoke.mutationOptions({
-      onSuccess: async () => {
-        setOpen(false)
-        toast.success(t("turnedOff"))
-        onTurnedOff?.()
-        await invalidate()
-      },
-      onError: async (error) => {
-        setOpen(false)
-        await reportError(error)
-      },
-    }),
-  )
-
   return (
-    <>
-      <Button
-        aria-label={ariaLabel(t("turnOff"))}
-        className="text-destructive hover:text-destructive"
-        disabled={props.disabled}
-        onClick={() => setOpen(true)}
-        size="sm"
-        type="button"
-        variant="ghost"
-      >
-        <PowerOffIcon aria-hidden />
-        {t("turnOff")}
-      </Button>
-      <ConfirmDialog
-        confirmLabel={t("turnOffConfirm")}
-        description={t("turnOffDescription")}
-        destructive
-        isPending={revoke.isPending}
-        onConfirm={() => revoke.mutate({ workspaceId, id: link.id })}
-        onOpenChange={setOpen}
-        open={open}
-        title={t("turnOffTitle", { name: link.name })}
-      />
-    </>
+    <ConfirmedLinkAction
+      ariaLabel={ariaLabel(t("turnOff"))}
+      buttonClassName="text-destructive hover:text-destructive"
+      buttonVariant="ghost"
+      dialog={{
+        title: t("turnOffTitle", { name: link.name }),
+        description: t("turnOffDescription"),
+        confirmLabel: t("turnOffConfirm"),
+      }}
+      disabled={props.disabled}
+      doneMessage={t("turnedOff")}
+      Icon={PowerOffIcon}
+      label={t("turnOff")}
+      mutationOptions={orpc.connectLinkBundlesAPI.revoke.mutationOptions()}
+      onDone={onTurnedOff}
+      variables={{ workspaceId, id: link.id }}
+    />
   )
 }

@@ -6,7 +6,6 @@ import {
   auditLogRepository,
   authAccountRepository,
   connectLinkBundleRepository,
-  connectLinkRepository,
   contactNoteRepository,
   conversationParticipantRepository,
   mobileRefreshTokenRepository,
@@ -55,7 +54,6 @@ beforeEach(() => {
   vi.spyOn(tenantRepository, "setStatusByOwner").mockResolvedValue(undefined)
   vi.spyOn(accountApiTokenRepository, "deleteAllForUser").mockResolvedValue([])
   vi.spyOn(accountApiTokenService, "invalidateForUser").mockResolvedValue()
-  vi.spyOn(connectLinkRepository, "revokeByIssuerUser").mockResolvedValue(0)
   vi.spyOn(connectLinkBundleRepository, "revokeByIssuerUser").mockResolvedValue(
     0,
   )
@@ -159,10 +157,7 @@ describe("userService.requestAccountDeletion", () => {
       "t1",
       "t2",
     ])
-    const revoke = vi
-      .spyOn(connectLinkRepository, "revokeByIssuerCredential")
-      .mockResolvedValue(undefined as never)
-    const revokeBundles = vi
+    const revokeByCredential = vi
       .spyOn(connectLinkBundleRepository, "revokeByIssuerCredential")
       .mockResolvedValue(0)
     vi.spyOn(accountApiTokenService, "invalidateForUser").mockResolvedValue()
@@ -193,31 +188,12 @@ describe("userService.requestAccountDeletion", () => {
       transaction,
     )
     // Links the user issued directly die in the same transaction too.
-    expect(connectLinkRepository.revokeByIssuerUser).toHaveBeenCalledWith(
-      { issuerUserId: "user-1" },
-      transaction,
-    )
     expect(connectLinkBundleRepository.revokeByIssuerUser).toHaveBeenCalledWith(
       { issuerUserId: "user-1" },
       transaction,
     )
-    // Bundles lock before their attempts, on both revoke paths.
-    expect(
-      vi.mocked(connectLinkBundleRepository.revokeByIssuerUser).mock
-        .invocationCallOrder[0],
-    ).toBeLessThan(
-      vi.mocked(connectLinkRepository.revokeByIssuerUser).mock
-        .invocationCallOrder[0],
-    )
-    expect(revokeBundles.mock.invocationCallOrder[0]).toBeLessThan(
-      revoke.mock.invocationCallOrder[0],
-    )
     for (const id of ["t1", "t2"]) {
-      expect(revoke).toHaveBeenCalledWith(
-        { issuerCredentialId: `account:${id}` },
-        transaction,
-      )
-      expect(revokeBundles).toHaveBeenCalledWith(
+      expect(revokeByCredential).toHaveBeenCalledWith(
         { issuerCredentialId: `account:${id}` },
         transaction,
       )

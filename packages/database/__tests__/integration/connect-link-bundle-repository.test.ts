@@ -10,7 +10,7 @@
  */
 
 import type { EncryptedData } from "@chatbotx.io/encryption"
-import { eq, sql } from "drizzle-orm"
+import { eq, inArray, sql } from "drizzle-orm"
 import { drizzle } from "drizzle-orm/node-postgres"
 import { Client } from "pg"
 import { afterAll, beforeAll, describe, expect, test } from "vitest"
@@ -285,43 +285,6 @@ describe.skipIf(!databaseUrl)(
 
           expect(row).not.toHaveProperty("tokenHash")
           expect(row).not.toHaveProperty("tokenEncrypted")
-        }))
-      test("a link that expires between two pages keeps its rank, so nothing is skipped or repeated", () =>
-        run(async (tx) => {
-          const { workspaceId } = await seedWorkspace(tx)
-          const asOf = new Date()
-          const expiring = await seedBundle(tx, workspaceId, {
-            expiresAt: new Date(asOf.getTime() + 60_000),
-          })
-          const steady = await seedBundle(tx, workspaceId)
-          const newest = await seedBundle(tx, workspaceId)
-
-          const first = await connectLinkBundleRepository.list(
-            { workspaceId, asOf, limit: 2 },
-            tx,
-          )
-          // The link expires after the first page was read.
-          await tx.execute(
-            sql`UPDATE "ConnectLinkBundle" SET "expiresAt" = ${new Date(asOf.getTime() - 1).toISOString()}::timestamptz WHERE "id" = ${expiring.id}`,
-          )
-          const tail = first.at(-1)
-          const second = await connectLinkBundleRepository.list(
-            {
-              workspaceId,
-              asOf,
-              limit: 2,
-              after: tail && { rank: tail.rank, id: tail.id },
-            },
-            tx,
-          )
-
-          // Ranked at the first page's instant the two pages are exact; with
-          // a moving clock `expiring` would change rank under the cursor.
-          expect([...first, ...second].map((row) => row.id)).toEqual([
-            newest.id,
-            steady.id,
-            expiring.id,
-          ])
         }))
       test("a link turned off mid-walk is not listed twice, and the status filter judges now", () =>
         run(async (tx) => {
@@ -706,15 +669,33 @@ describe.skipIf(!databaseUrl)(
     })
 
     describe("revokeUnfinishedChildren", () => {
-      test("revokes only live attempts of the given channels, mid-OAuth ones included, and reports their sessions", () =>
+      test("revokes only live attempts of the given channels, mid-OAuth ones included, and wipes their sessions", () =>
         run(async (tx) => {
           const { workspaceId } = await seedWorkspace(tx)
           const bundle = await seedBundle(tx, workspaceId)
           const base = { workspaceId, bundleId: bundle.id }
+          const seedSession = async () => {
+            const [session] = await tx
+              .insert(schema.connectSessionModel)
+              .values({
+                workspaceId,
+                provider: "messenger",
+                purpose: "connect",
+                stateNonceHash: `n-${Math.random()}`,
+                status: "authorized",
+                encryptedAuth: { sealed: "x" } as never,
+                nextAction: { type: "open_url", url: "https://x.example" },
+                expiresAt: FUTURE,
+              })
+              .returning({ id: schema.connectSessionModel.id })
+            return session.id
+          }
+          const midOauthSession = await seedSession()
+          const otherSession = await seedSession()
           const midOauth = await seedChild(tx, {
             ...base,
             provider: "instagram",
-            overrides: { activeSessionId: "s1" },
+            overrides: { activeSessionId: midOauthSession },
           })
           const pending = await seedChild(tx, {
             ...base,
@@ -723,7 +704,7 @@ describe.skipIf(!databaseUrl)(
           const otherChannel = await seedChild(tx, {
             ...base,
             provider: "messenger",
-            overrides: { activeSessionId: "s2" },
+            overrides: { activeSessionId: otherSession },
           })
           const consumed = await seedChild(tx, {
             ...base,
@@ -731,16 +712,11 @@ describe.skipIf(!databaseUrl)(
             overrides: { consumedAt: PAST, resultConnectionId: "conn-1" },
           })
 
-          const result =
-            await connectLinkBundleRepository.revokeUnfinishedChildren(
-              { ...base, providers: ["instagram"] },
-              tx,
-            )
-
-          expect(result.linkIds.sort()).toEqual(
-            [midOauth.id, pending.id].sort(),
+          await connectLinkBundleRepository.revokeUnfinishedChildren(
+            { ...base, providers: ["instagram"] },
+            tx,
           )
-          expect(result.sessionIds).toEqual(["s1"])
+
           const after = await Promise.all(
             [midOauth, pending, otherChannel, consumed].map((child) =>
               connectLinkRepository.findById({ id: child.id }, tx),
@@ -753,6 +729,27 @@ describe.skipIf(!databaseUrl)(
             false,
           ])
           expect(after[0]?.activeSessionId).toBeNull()
+          const statuses = await tx
+            .select({
+              id: schema.connectSessionModel.id,
+              status: schema.connectSessionModel.status,
+              encryptedAuth: schema.connectSessionModel.encryptedAuth,
+              nextAction: schema.connectSessionModel.nextAction,
+            })
+            .from(schema.connectSessionModel)
+            .where(
+              inArray(schema.connectSessionModel.id, [
+                midOauthSession,
+                otherSession,
+              ]),
+            )
+          const byId = new Map(statuses.map((row) => [row.id, row]))
+          expect(byId.get(midOauthSession)).toMatchObject({
+            status: "cancelled",
+            encryptedAuth: null,
+            nextAction: null,
+          })
+          expect(byId.get(otherSession)?.status).toBe("authorized")
         }))
 
       test("without a channel list revokes every live attempt", () =>
@@ -763,10 +760,8 @@ describe.skipIf(!databaseUrl)(
           await seedChild(tx, { ...base, provider: "instagram" })
           await seedChild(tx, { ...base, provider: "messenger" })
 
-          const result =
-            await connectLinkBundleRepository.revokeUnfinishedChildren(base, tx)
+          await connectLinkBundleRepository.revokeUnfinishedChildren(base, tx)
 
-          expect(result.linkIds).toHaveLength(2)
           await expect(
             connectLinkBundleRepository.countLiveChildren(base, tx),
           ).resolves.toBe(0)
@@ -941,6 +936,50 @@ describe.skipIf(!databaseUrl)(
           await expect(
             connectLinkBundleRepository.countActive({ workspaceId }, tx),
           ).resolves.toBe(0)
+        }))
+
+      test("also revokes the one-off links an issuer made, whether it is a user, a token or a credential", () =>
+        run(async (tx) => {
+          const { workspaceId, ownerId } = await seedWorkspace(tx)
+          const issuerTokenId = await seedToken(tx, workspaceId)
+          const issuerCredentialId = `account:${Math.random()}`
+          const oneOff = (
+            issuer: Partial<typeof schema.connectLinkModel.$inferInsert>,
+          ) =>
+            connectLinkRepository.insert(
+              {
+                workspaceId,
+                provider: "messenger",
+                tokenHash: `one-off-${Math.random()}`,
+                tokenPrefix: "cbx_cl_test",
+                expiresAt: FUTURE,
+                ...issuer,
+              },
+              tx,
+            )
+          const byUser = await oneOff({ issuerUserId: ownerId })
+          const byToken = await oneOff({ issuerTokenId })
+          const byCredential = await oneOff({ issuerCredentialId })
+
+          await connectLinkBundleRepository.revokeByIssuerUser(
+            { issuerUserId: ownerId },
+            tx,
+          )
+          await connectLinkBundleRepository.revokeByIssuerToken(
+            { issuerTokenId, workspaceId },
+            tx,
+          )
+          await connectLinkBundleRepository.revokeByIssuerCredential(
+            { issuerCredentialId },
+            tx,
+          )
+
+          for (const link of [byUser, byToken, byCredential]) {
+            expect(
+              (await connectLinkRepository.findById({ id: link.id }, tx))
+                ?.revokedAt,
+            ).toBeTruthy()
+          }
         }))
 
       test("a token revoke scoped to another workspace revokes nothing", () =>

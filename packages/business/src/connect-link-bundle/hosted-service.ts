@@ -3,7 +3,6 @@ import {
   CONNECT_LINK_BUNDLE_CHILD_TTL_MS,
   CONNECT_LINK_BUNDLE_MAX_LIVE_ATTEMPTS,
   type ConnectLinkBundleStatus,
-  connectLinkBundleTokenAad,
   type IntegrationType,
 } from "@chatbotx.io/database/partials"
 import {
@@ -12,7 +11,6 @@ import {
   connectLinkBundleRepository,
 } from "@chatbotx.io/database/repositories"
 import type { ConnectLinkModel } from "@chatbotx.io/database/types"
-import { encryptUtils } from "@chatbotx.io/encryption"
 import { isBigintId } from "@chatbotx.io/utils/bigint-id"
 import { BaseService } from "../base.service"
 import { connectLinkService } from "../connect-link"
@@ -28,7 +26,7 @@ import {
   attemptTokenHash,
   CONNECT_LINK_BUNDLE_TOKEN_PREFIX,
   deriveConnectLinkBundleStatus,
-  encryptedTokenSchema,
+  openBundleToken,
 } from "./helpers"
 
 const RETENTION_DAYS = 90
@@ -110,16 +108,7 @@ export class ConnectLinkBundleHostedService extends BaseService {
     const status = deriveConnectLinkBundleStatus(found.bundle)
     const linkToken =
       status === "active" && found.tokenEncrypted
-        ? (
-            await encryptUtils.decryptObject(
-              found.tokenEncrypted,
-              encryptedTokenSchema,
-              connectLinkBundleTokenAad(
-                found.bundle.workspaceId,
-                found.bundle.id,
-              ),
-            )
-          ).token
+        ? await openBundleToken(found.tokenEncrypted, found.bundle)
         : null
     return { child: found.child, bundle: found.bundle, status, linkToken }
   }
@@ -144,13 +133,13 @@ export class ConnectLinkBundleHostedService extends BaseService {
    * that is unknown, expired or turned off is a 410. `revision` and
    * `updatedAt` are never touched.
    */
-  async recordOpened(token: string): Promise<"recorded" | "throttled"> {
+  async recordOpened(token: string): Promise<void> {
     if (!token.startsWith(CONNECT_LINK_BUNDLE_TOKEN_PREFIX)) {
       throw connectLinkUnavailableException()
     }
     const tokenHash = await hashToken(token)
     if (await connectLinkBundleRepository.touchOpened({ tokenHash })) {
-      return "recorded"
+      return
     }
     const bundle = await connectLinkBundleRepository.findByTokenHash({
       tokenHash,
@@ -158,7 +147,6 @@ export class ConnectLinkBundleHostedService extends BaseService {
     if (!bundle || deriveConnectLinkBundleStatus(bundle) !== "active") {
       throw connectLinkUnavailableException()
     }
-    return "throttled"
   }
 
   /**

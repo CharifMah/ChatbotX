@@ -31,10 +31,10 @@ export type BundleTokenRotationResult = {
   toRotate: number
 }
 
-type Repository = {
-  compareAndSet: typeof connectLinkBundleRepository.compareAndSetToken
-  listAfter: typeof connectLinkBundleRepository.listTokenRowsAfter
-}
+type Repository = Pick<
+  typeof connectLinkBundleRepository,
+  "compareAndSetToken" | "listTokenRowsAfter"
+>
 
 export const rotateConnectLinkBundleTokens = async (options: {
   activeKid: string
@@ -43,12 +43,7 @@ export const rotateConnectLinkBundleTokens = async (options: {
   dryRun: boolean
   repository?: Repository
 }): Promise<BundleTokenRotationResult> => {
-  const repository = options.repository ?? {
-    compareAndSet: (input, tx) =>
-      connectLinkBundleRepository.compareAndSetToken(input, tx),
-    listAfter: (input, tx) =>
-      connectLinkBundleRepository.listTokenRowsAfter(input, tx),
-  }
+  const repository = options.repository ?? connectLinkBundleRepository
   const batchSize = options.batchSize ?? BUNDLE_TOKEN_ROTATION_BATCH_SIZE
   const result: BundleTokenRotationResult = {
     errors: 0,
@@ -69,7 +64,7 @@ export const rotateConnectLinkBundleTokens = async (options: {
         return
       }
       const aad = connectLinkBundleTokenAad(row.workspaceId, row.id)
-      const replaced = await repository.compareAndSet({
+      const replaced = await repository.compareAndSetToken({
         id: row.id,
         workspaceId: row.workspaceId,
         expected: row.tokenEncrypted,
@@ -94,7 +89,10 @@ export const rotateConnectLinkBundleTokens = async (options: {
 
   let afterId: string | null = null
   while (true) {
-    const page = await repository.listAfter({ afterId, limit: batchSize })
+    const page = await repository.listTokenRowsAfter({
+      afterId,
+      limit: batchSize,
+    })
     for (const row of page) {
       await rotateRow(row)
     }

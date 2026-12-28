@@ -49,7 +49,7 @@ beforeEach(() => {
   vi.clearAllMocks()
   mocks.isLimitedByIp.mockResolvedValue(false)
   mocks.isLimitedByLink.mockResolvedValue(false)
-  mocks.recordOpened.mockResolvedValue("recorded")
+  mocks.recordOpened.mockResolvedValue(undefined)
 })
 
 describe("POST /connect-link/opened", () => {
@@ -58,11 +58,6 @@ describe("POST /connect-link/opened", () => {
     expect(response.status).toBe(204)
     expect(response.headers.get("Cache-Control")).toBe("no-store")
     expect(mocks.recordOpened).toHaveBeenCalledWith(TOKEN)
-  })
-
-  test("a throttled write is still a quiet 204", async () => {
-    mocks.recordOpened.mockResolvedValue("throttled")
-    expect((await post()).status).toBe(204)
   })
 
   test("an address over its limit gets 429 before the body is read or any lookup", async () => {

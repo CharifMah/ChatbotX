@@ -227,11 +227,7 @@ export const connectSessionRepository = {
    * Only active sessions change; returns how many did.
    */
   async cancelActiveByIds(
-    input: {
-      workspaceId: string
-      ids: string[]
-      statuses: ConnectSessionStatus[]
-    },
+    input: { workspaceId: string; ids: string[] },
     tx: DatabaseClient = db,
   ): Promise<number> {
     if (input.ids.length === 0) {
@@ -249,7 +245,7 @@ export const connectSessionRepository = {
         and(
           eq(connectSessionModel.workspaceId, input.workspaceId),
           inArray(connectSessionModel.id, input.ids),
-          inArray(connectSessionModel.status, input.statuses),
+          inArray(connectSessionModel.status, ACTIVE_CONNECT_SESSION_STATUSES),
         ),
       )
       .returning({ id: connectSessionModel.id })

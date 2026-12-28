@@ -3,6 +3,8 @@
 import { renderToStaticMarkup } from "react-dom/server"
 import { beforeEach, describe, expect, test, vi } from "vitest"
 
+const OPENED_BEACON = "opened-beacon-marker"
+
 const mocks = vi.hoisted(() => ({
   findByToken: vi.fn(),
   summarizeAccounts: vi.fn(),
@@ -34,6 +36,10 @@ vi.mock("@chatbotx.io/connections", () => ({
 vi.mock("@/features/connect-links/lib/connectable-link-providers", () => ({
   resolveConnectableLinkProviders: mocks.connectable,
 }))
+vi.mock(
+  "@/features/connect-links/components/connect-link-opened-beacon",
+  () => ({ ConnectLinkOpenedBeacon: () => OPENED_BEACON }),
+)
 vi.mock("@/app/connect-link/bundle-actions", () => ({
   startConnectLinkBundleAttemptAction: vi.fn(),
 }))
@@ -41,25 +47,6 @@ vi.mock("@/app/connect-link/bundle-actions", () => ({
 const { ConnectLinkBundlePage } = await import(
   "../src/features/connect-links/components/connect-link-bundle-page"
 )
-
-const { ConnectLinkOpenedBeacon } = await import(
-  "../src/features/connect-links/components/connect-link-opened-beacon"
-)
-
-/** Whether a React element tree (as returned by a server component) holds an element of `type`. */
-const containsElementOfType = (node: unknown, type: unknown): boolean => {
-  if (Array.isArray(node)) {
-    return node.some((child) => containsElementOfType(child, type))
-  }
-  if (typeof node !== "object" || node === null) {
-    return false
-  }
-  const element = node as { type?: unknown; props?: { children?: unknown } }
-  return (
-    element.type === type ||
-    containsElementOfType(element.props?.children, type)
-  )
-}
 
 const TOKEN = `cbx_clb_${"c".repeat(43)}`
 
@@ -108,6 +95,7 @@ describe("connect link bundle page", () => {
     }
     expect(html).not.toContain("addAnother")
     expect(html).toContain("providerInstagramFacebook")
+    expect(html).toContain(OPENED_BEACON)
   })
 
   test("every card carries its own attempt token, so a double click is one attempt", async () => {
@@ -180,42 +168,12 @@ describe("connect link bundle page", () => {
     expect(html).toContain("moreAccounts:{&quot;count&quot;:242}")
   })
 
-  test("a card whose accounts are all older than any page is still Connected", async () => {
-    mocks.summarizeAccounts.mockResolvedValue([
-      summary("tiktok", ["Old shop"], 1),
-    ])
-    expect(await render()).toContain("addAnother")
-  })
-
   test("a link with no connectable channel says so instead of showing empty cards", async () => {
     mocks.connectable.mockResolvedValue([])
     const html = await render()
     expect(html).toContain("nothingToConnectTitle")
     expect(html).not.toContain('name="provider"')
-  })
-
-  test.each([
-    ["cards", ["messenger", "instagramFacebook", "tiktok"]],
-    ["no connectable channel", []],
-  ])("the open beacon is on the page with %s", async (_name, connectable) => {
-    mocks.connectable.mockResolvedValue(connectable)
-    const element = await ConnectLinkBundlePage({
-      token: TOKEN,
-      error: undefined,
-    })
-    expect(containsElementOfType(element, ConnectLinkOpenedBeacon)).toBe(true)
-  })
-
-  test.each([
-    "turned_off",
-    "expired",
-  ])("a %s link sends no beacon (the server would refuse it)", async (status) => {
-    mocks.findByToken.mockResolvedValue(view({ status }))
-    const element = await ConnectLinkBundlePage({
-      token: TOKEN,
-      error: undefined,
-    })
-    expect(containsElementOfType(element, ConnectLinkOpenedBeacon)).toBe(false)
+    expect(html).toContain(OPENED_BEACON)
   })
 
   test.each([
@@ -226,6 +184,8 @@ describe("connect link bundle page", () => {
     const html = await render()
     expect(html).toContain(title)
     expect(html).not.toContain('name="provider"')
+    // No beacon: the server would refuse it.
+    expect(html).not.toContain(OPENED_BEACON)
     expect(mocks.summarizeAccounts).not.toHaveBeenCalled()
   })
 

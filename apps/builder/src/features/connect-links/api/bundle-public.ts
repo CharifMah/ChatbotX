@@ -1,8 +1,9 @@
 import { connectLinkBundleService } from "@chatbotx.io/business/connect-link-bundle"
-import {
-  connectLinkNoChannelAvailableException,
-  validationException,
-} from "@chatbotx.io/business/errors"
+import { connectLinkNoChannelAvailableException } from "@chatbotx.io/business/errors"
+import type {
+  IntegrationType,
+  WorkspaceApiTokenScope,
+} from "@chatbotx.io/database/partials"
 import { tokenScopeAllowsProvider } from "@/features/connections/lib/connection-scope"
 import { mcpSpec } from "@/lib/orpc/mcp-annotations"
 import {
@@ -19,7 +20,6 @@ import {
   providersAllowedByScopes,
 } from "../lib/bundle-token-scope"
 import { resolveConnectableLinkProviders } from "../lib/connectable-link-providers"
-import { NO_STORE_CACHE_CONTROL } from "../lib/no-store"
 import { resolveIssuer } from "../lib/resolve-issuer"
 import {
   toConnectLinkBundleAccountResource,
@@ -46,6 +46,26 @@ const workspaceTokenAuthAPI = workspaceTokenAuthAPIForScope([
   "integrations",
 ])
 
+/** The link, once the token is known to be authorized for every channel it offers (and any `extraProviders`). */
+const findAuthorizedBundle = async (
+  context: {
+    workspace: { id: string }
+    apiToken: { scopes: WorkspaceApiTokenScope[] | null | undefined }
+  },
+  id: string,
+  extraProviders: readonly IntegrationType[] = [],
+) => {
+  const bundle = await connectLinkBundleService.getBundle({
+    id,
+    workspaceId: context.workspace.id,
+  })
+  assertTokenScopeForProviders(context.apiToken.scopes, [
+    ...bundle.providers,
+    ...extraProviders,
+  ])
+  return bundle
+}
+
 export const connectLinkBundlesPublicRouter = {
   create: workspaceTokenAuthAPI
     .route({
@@ -68,26 +88,24 @@ export const connectLinkBundlesPublicRouter = {
     .output(connectLinkBundleDetailResource)
     .errors(possibleErrorsOnCreatingConnectLinkBundle)
     .handler(async ({ context, input }) => {
-      context.resHeaders?.set("Cache-Control", NO_STORE_CACHE_CONTROL)
+      context.resHeaders?.set("Cache-Control", "no-store")
       const eligible = await resolveConnectableLinkProviders(
         context.workspace.id,
       )
+      if (!input.providers && eligible.length === 0) {
+        throw connectLinkNoChannelAvailableException()
+      }
       const providers =
         input.providers ??
         eligible.filter((provider) =>
           tokenScopeAllowsProvider(context.apiToken.scopes, provider),
         )
-      if (!input.providers) {
-        if (eligible.length === 0) {
-          throw connectLinkNoChannelAvailableException()
-        }
-        if (providers.length === 0) {
-          // Nothing was asked for, so a token that may use none of the offered
-          // channels is forbidden (this throws), not a validation error.
-          assertTokenScopeForProviders(context.apiToken.scopes, eligible)
-        }
-      }
-      assertTokenScopeForProviders(context.apiToken.scopes, providers)
+      // Nothing asked for and none of the offered channels allowed: forbidden
+      // (this throws), not a validation error.
+      assertTokenScopeForProviders(
+        context.apiToken.scopes,
+        providers.length > 0 ? providers : eligible,
+      )
       // Resolved before the link exists: nothing fallible is left after it commits.
       const shareUrl = await resolveBundleShareUrl(context.workspace)
       const { view, token } = await connectLinkBundleService.create({
@@ -164,7 +182,7 @@ export const connectLinkBundlesPublicRouter = {
     .output(connectLinkBundleDetailResource)
     .errors(possibleErrorsOnFindingResource)
     .handler(async ({ context, input }) => {
-      context.resHeaders?.set("Cache-Control", NO_STORE_CACHE_CONTROL)
+      context.resHeaders?.set("Cache-Control", "no-store")
       const workspaceId = context.workspace.id
       const [view, eligible, shareUrl] = await Promise.all([
         connectLinkBundleService.get({ id: input.id, workspaceId }),
@@ -209,12 +227,7 @@ export const connectLinkBundlesPublicRouter = {
     .output(connectLinkBundleAccountListResource)
     .errors(possibleErrorsOnFindingResource)
     .handler(async ({ context, input }) => {
-      const workspaceId = context.workspace.id
-      const bundle = await connectLinkBundleService.getBundle({
-        id: input.id,
-        workspaceId,
-      })
-      assertTokenScopeForProviders(context.apiToken.scopes, bundle.providers)
+      const bundle = await findAuthorizedBundle(context, input.id)
       const page = await connectLinkBundleService.listAccounts({
         bundle,
         before: input.cursor,
@@ -246,18 +259,8 @@ export const connectLinkBundlesPublicRouter = {
     .output(connectLinkBundleResource)
     .errors(possibleErrorsOnEditingConnectLinkBundle)
     .handler(async ({ context, input }) => {
-      if (input.name === undefined && input.providers === undefined) {
-        throw validationException("name", "Provide `name` or `providers`.")
-      }
       const workspaceId = context.workspace.id
-      const bundle = await connectLinkBundleService.getBundle({
-        id: input.id,
-        workspaceId,
-      })
-      assertTokenScopeForProviders(context.apiToken.scopes, [
-        ...bundle.providers,
-        ...(input.providers ?? []),
-      ])
+      await findAuthorizedBundle(context, input.id, input.providers)
       const eligible = await resolveConnectableLinkProviders(workspaceId)
       const view = await connectLinkBundleService.update({
         id: input.id,
@@ -290,13 +293,9 @@ export const connectLinkBundlesPublicRouter = {
     .output(connectLinkBundleDetailResource)
     .errors(possibleErrorsOnEditingConnectLinkBundle)
     .handler(async ({ context, input }) => {
-      context.resHeaders?.set("Cache-Control", NO_STORE_CACHE_CONTROL)
+      context.resHeaders?.set("Cache-Control", "no-store")
       const workspaceId = context.workspace.id
-      const bundle = await connectLinkBundleService.getBundle({
-        id: input.id,
-        workspaceId,
-      })
-      assertTokenScopeForProviders(context.apiToken.scopes, bundle.providers)
+      await findAuthorizedBundle(context, input.id)
       // Read before the mutation: a failed lookup afterwards would answer an error for a rotate that committed.
       const [eligible, shareUrl] = await Promise.all([
         resolveConnectableLinkProviders(workspaceId),
@@ -336,11 +335,7 @@ export const connectLinkBundlesPublicRouter = {
     .errors(possibleErrorsOnRevokingConnectLinkBundle)
     .handler(async ({ context, input }) => {
       const workspaceId = context.workspace.id
-      const bundle = await connectLinkBundleService.getBundle({
-        id: input.id,
-        workspaceId,
-      })
-      assertTokenScopeForProviders(context.apiToken.scopes, bundle.providers)
+      await findAuthorizedBundle(context, input.id)
       // Read before the mutation: a failed lookup afterwards would answer an error for a turn-off that committed.
       const eligible = await resolveConnectableLinkProviders(workspaceId)
       const view = await connectLinkBundleService.revoke({

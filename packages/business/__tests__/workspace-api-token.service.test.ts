@@ -29,13 +29,9 @@ const insertDefault = vi.fn(async (): Promise<unknown> => null)
 const setEncryptedToken = vi.fn(async (): Promise<void> => undefined)
 
 const revokeByIssuerToken = vi.fn(async (): Promise<number> => 0)
-const revokeBundlesByIssuerToken = vi.fn(async (): Promise<number> => 0)
 
 vi.mock("@chatbotx.io/database/repositories", () => ({
-  connectLinkRepository: { revokeByIssuerToken },
-  connectLinkBundleRepository: {
-    revokeByIssuerToken: revokeBundlesByIssuerToken,
-  },
+  connectLinkBundleRepository: { revokeByIssuerToken },
   workspaceApiTokenRepository: {
     findByTokenHash,
     listByWorkspaceId,
@@ -429,16 +425,8 @@ describe("workspaceApiTokenService.deleteToken", () => {
 
     expect(transaction).toHaveBeenCalledTimes(1)
     expect(revokeByIssuerToken).toHaveBeenCalledWith(
-      { issuerTokenId: "t-1" },
-      db,
-    )
-    expect(revokeBundlesByIssuerToken).toHaveBeenCalledWith(
       { issuerTokenId: "t-1", workspaceId: "ws-1" },
       db,
-    )
-    // Bundle, then attempts: the lock order of every other writer.
-    expect(revokeBundlesByIssuerToken.mock.invocationCallOrder[0]).toBeLessThan(
-      revokeByIssuerToken.mock.invocationCallOrder[0],
     )
   })
 
@@ -452,7 +440,6 @@ describe("workspaceApiTokenService.deleteToken", () => {
       { id: "t-2", workspaceId: "ws-1" },
       db,
     )
-    expect(revokeBundlesByIssuerToken).not.toHaveBeenCalled()
     expect(revokeByIssuerToken).not.toHaveBeenCalled()
     expect(deleteByIdForWorkspace).not.toHaveBeenCalled()
   })
@@ -469,7 +456,7 @@ describe("workspaceApiTokenService.deleteToken", () => {
 
     expect(transaction).not.toHaveBeenCalled()
     expect(revokeByIssuerToken).toHaveBeenCalledWith(
-      { issuerTokenId: "t-1" },
+      { issuerTokenId: "t-1", workspaceId: "ws-1" },
       tx,
     )
   })

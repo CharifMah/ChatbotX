@@ -9,8 +9,7 @@ export const purgeMethods = {
   ): Promise<number> {
     const result = await tx.execute<Record<string, unknown>>(sql`
       UPDATE "ConnectLinkBundle"
-      SET "tokenEncrypted" = NULL,
-          "updatedAt" = "updatedAt"
+      SET "tokenEncrypted" = NULL
       WHERE "id" = ANY(ARRAY(
         SELECT "id" FROM "ConnectLinkBundle"
         WHERE "tokenEncrypted" IS NOT NULL

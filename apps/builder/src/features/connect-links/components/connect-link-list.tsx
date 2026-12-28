@@ -106,7 +106,6 @@ function ConnectLinkRow({
   const named = link.providers.slice(0, MAX_NAMED_CHANNELS).map(providerLabel)
   const hiddenCount = link.providers.length - named.length
   const channels = `${named.join(", ")}${hiddenCount > 0 ? ` +${hiddenCount}` : ""}`
-  const target = { id: link.id, name: link.name, revision: link.revision }
 
   return (
     <li className="flex flex-col gap-2 rounded-lg border bg-card p-3 text-start">
@@ -129,7 +128,7 @@ function ConnectLinkRow({
       </p>
       {isActive ? (
         <div className="flex flex-wrap items-center gap-2">
-          <CopyLinkButton link={target} nameInLabel workspaceId={workspaceId} />
+          <CopyLinkButton link={link} nameInLabel workspaceId={workspaceId} />
           <Button
             aria-label={t("actionFor", {
               action: tCommon("actions.edit"),
@@ -142,9 +141,9 @@ function ConnectLinkRow({
           >
             {tCommon("actions.edit")}
           </Button>
-          <NewLinkButton link={target} nameInLabel workspaceId={workspaceId} />
+          <NewLinkButton link={link} nameInLabel workspaceId={workspaceId} />
           <TurnOffLinkButton
-            link={target}
+            link={link}
             nameInLabel
             workspaceId={workspaceId}
           />

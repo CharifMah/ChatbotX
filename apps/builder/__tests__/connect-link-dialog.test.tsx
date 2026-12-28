@@ -405,17 +405,6 @@ describe("link list", () => {
     expect(text()).not.toMatch(IN_THE_FUTURE)
   })
 
-  test("Edit opens that link", async () => {
-    const onOpenLink = vi.fn()
-    api.list.mockResolvedValue(page([summary()]))
-    await renderList(onOpenLink)
-    await settle()
-
-    await click(button("Edit: Spring campaign"))
-
-    expect(onOpenLink).toHaveBeenCalledWith("l1")
-  })
-
   test("New link asks first: Cancel does nothing, Confirm re-keys with the revision and reloads the list", async () => {
     api.list.mockResolvedValue(page([summary()]))
     api.rotate.mockResolvedValue(detail({ revision: 4 }))
@@ -750,22 +739,6 @@ describe("link detail", () => {
     expect(hasButton("New link")).toBe(false)
   })
 
-  test("Turn off from here asks first, then returns to the list", async () => {
-    api.revoke.mockResolvedValue(summary({ status: "turned_off" }))
-    const onBack = await renderDetail()
-
-    await click(button("Turn off"))
-    expect(api.revoke).not.toHaveBeenCalled()
-    // The page's own button stays behind the dialog; the confirm button is the last one.
-    const turnOffButtons = buttons().filter(
-      (candidate) => candidate.textContent === "Turn off",
-    )
-    await click(turnOffButtons.at(-1) as HTMLButtonElement)
-
-    expect(api.revoke).toHaveBeenCalledTimes(1)
-    expect(onBack).toHaveBeenCalled()
-  })
-
   test("New link and Turn off wait while a change is saving, so they cannot send an old revision", async () => {
     api.update.mockReturnValue(new Promise(() => undefined))
     await renderDetail()
@@ -795,7 +768,7 @@ describe("link detail", () => {
     expect(() => checkbox("TikTok")).toThrow()
   })
 
-  test("Turn off goes back at once, without flashing the turned-off state", async () => {
+  test("Turn off from here asks first, then goes back at once, without flashing the turned-off state", async () => {
     api.revoke.mockResolvedValue(summary({ status: "turned_off" }))
     const onBack = await renderDetail()
     let backedBeforeReload = false
@@ -805,11 +778,14 @@ describe("link detail", () => {
     })
 
     await click(button("Turn off"))
+    expect(api.revoke).not.toHaveBeenCalled()
+    // The page's own button stays behind the dialog; the confirm button is the last one.
     const turnOffButtons = buttons().filter(
       (candidate) => candidate.textContent === "Turn off",
     )
     await click(turnOffButtons.at(-1) as HTMLButtonElement)
 
+    expect(api.revoke).toHaveBeenCalledTimes(1)
     expect(onBack).toHaveBeenCalled()
     expect(backedBeforeReload).toBe(true)
   })

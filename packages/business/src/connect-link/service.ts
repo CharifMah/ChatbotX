@@ -118,15 +118,6 @@ export type CreateConnectLinkInput = {
 }
 
 class ConnectLinkService extends BaseService {
-  /** Best-effort: an audit failure must not undo an already-committed write. */
-  private async safeAudit(action: string, detail: string): Promise<void> {
-    try {
-      await this.audit(action, detail)
-    } catch (err) {
-      logger.warn({ err, action }, "Failed to record connect link audit log")
-    }
-  }
-
   async create(
     input: CreateConnectLinkInput,
     tx: DatabaseClient = db,

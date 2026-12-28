@@ -82,11 +82,13 @@ export const resolveBundleContinue = async (input: {
   if (status === "connected") {
     return { kind: "connected", linkPath }
   }
-  if (status === "revoked" && !bundle.providers.includes(child.provider)) {
-    return { kind: "providerUnavailable", linkPath }
-  }
   if (status === "revoked") {
-    return { kind: "attemptFailed", linkPath }
+    return {
+      kind: bundle.providers.includes(child.provider)
+        ? "attemptFailed"
+        : "providerUnavailable",
+      linkPath,
+    }
   }
   if (status === "expired") {
     return { kind: "startAgain", linkPath }

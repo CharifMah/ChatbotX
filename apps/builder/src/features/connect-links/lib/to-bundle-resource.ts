@@ -1,12 +1,14 @@
 import type { ConnectLinkBundleView } from "@chatbotx.io/business/connect-link-bundle"
 import type { IntegrationType } from "@chatbotx.io/database/partials"
 import type { ConnectLinkBundleAccountRow } from "@chatbotx.io/database/repositories"
+import type { ConnectLinkBundlePrivateDetail } from "../schema/bundle-private"
 import type {
   ConnectLinkBundleAccountResource,
   ConnectLinkBundleDetailResource,
   ConnectLinkBundleResource,
 } from "../schema/bundle-resource"
 import type { BundleShareUrl } from "./bundle-share-url"
+import type { LinkProviderCandidates } from "./connectable-link-providers"
 
 /** Never exposes the token hash, its ciphertext or the issuer columns. */
 export const toConnectLinkBundleResource = (
@@ -36,6 +38,23 @@ export const toConnectLinkBundleDetail = (input: {
 }): ConnectLinkBundleDetailResource => ({
   ...toConnectLinkBundleResource(input.view, input.eligibleProviders),
   url: input.token ? input.shareUrl(input.token) : null,
+})
+
+/** The Settings dialog's detail: the public detail plus which channels it may tick and which are not set up yet. */
+export const toConnectLinkBundlePrivateDetail = (input: {
+  view: ConnectLinkBundleView
+  candidates: LinkProviderCandidates
+  shareUrl: BundleShareUrl
+  token: string | null
+}): ConnectLinkBundlePrivateDetail => ({
+  ...toConnectLinkBundleDetail({
+    view: input.view,
+    eligibleProviders: input.candidates.connectable,
+    shareUrl: input.shareUrl,
+    token: input.token,
+  }),
+  connectableProviders: input.candidates.connectable,
+  notSetUpProviders: input.candidates.notSetUp,
 })
 
 export const toConnectLinkBundleAccountResource = (

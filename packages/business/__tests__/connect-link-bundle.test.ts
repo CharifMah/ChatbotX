@@ -3,83 +3,57 @@ import { beforeEach, describe, expect, test, vi } from "vitest"
 const HEX_64_PATTERN = /^[0-9a-f]{64}$/
 const DEFAULT_NAME_PATTERN = /^Link \d{4}-\d{2}-\d{2}$/
 
-const mocks = vi.hoisted(() => {
-  const tx = { tag: "tx", execute: vi.fn(async () => undefined) }
+const { transaction, tx, repository, connectLink, audit } = vi.hoisted(() => {
+  const txClient = { tag: "tx", execute: vi.fn(async () => undefined) }
   return {
-    tx,
+    tx: txClient,
     transaction: vi.fn(
-      async (fn: (t: unknown) => Promise<unknown>) => await fn(tx),
+      async (fn: (t: unknown) => Promise<unknown>) => await fn(txClient),
     ),
-    insert: vi.fn(),
-    countActive: vi.fn(),
-    findById: vi.fn(),
-    findByTokenHash: vi.fn(),
-    lockByTokenHash: vi.fn(),
-    lockChild: vi.fn(),
-    revokeLockedChild: vi.fn(),
-    clearBrowserNonces: vi.fn(),
-    findChildBundleId: vi.fn(),
-    lockIssuersForKeyShare: vi.fn(),
-    summarizeAccounts: vi.fn(),
-    findTokenEncrypted: vi.fn(),
-    lockById: vi.fn(),
-    update: vi.fn(),
-    revoke: vi.fn(),
-    touchOpened: vi.fn(),
-    countConnectedAccounts: vi.fn(),
-    countLiveChildren: vi.fn(),
-    findChildByAttemptHash: vi.fn(),
-    revokeUnfinishedChildren: vi.fn(),
-    list: vi.fn(),
-    databaseNow: vi.fn(),
-    listAccounts: vi.fn(),
-    upsertAccount: vi.fn(),
-    clearExpiredTokens: vi.fn(),
-    purgeFinishedStep: vi.fn(),
-    createBundleChild: vi.fn(),
-    consumeOrThrow: vi.fn(),
-    parseBrowserCookie: vi.fn(),
-    findAttemptByBrowserCookie: vi.fn(),
-    finishFailedChild: vi.fn(),
-    cancelActiveByIds: vi.fn(),
+    repository: {
+      insert: vi.fn(),
+      countActive: vi.fn(),
+      findById: vi.fn(),
+      findByTokenHash: vi.fn(),
+      lockByTokenHash: vi.fn(),
+      lockChild: vi.fn(),
+      revokeLockedChild: vi.fn(),
+      clearBrowserNonces: vi.fn(),
+      findChildBundleId: vi.fn(),
+      lockIssuersForKeyShare: vi.fn(),
+      summarizeAccounts: vi.fn(),
+      findTokenEncrypted: vi.fn(),
+      lockById: vi.fn(),
+      update: vi.fn(),
+      revoke: vi.fn(),
+      touchOpened: vi.fn(),
+      countConnectedAccounts: vi.fn(),
+      countLiveChildren: vi.fn(),
+      findChildByAttemptHash: vi.fn(),
+      revokeUnfinishedChildren: vi.fn(),
+      list: vi.fn(),
+      databaseNow: vi.fn(),
+      listAccounts: vi.fn(),
+      upsertAccount: vi.fn(),
+      clearExpiredTokens: vi.fn(),
+      purgeFinishedStep: vi.fn(),
+      findAttemptByBrowserCookie: vi.fn(),
+      finishFailedChild: vi.fn(),
+    },
+    connectLink: {
+      createBundleChild: vi.fn(),
+      consumeOrThrow: vi.fn(),
+      parseBrowserCookie: vi.fn(),
+    },
     audit: vi.fn(async () => undefined),
   }
 })
 
 vi.mock("@chatbotx.io/database/client", () => ({
-  db: { transaction: mocks.transaction },
+  db: { transaction },
 }))
 vi.mock("@chatbotx.io/database/repositories", () => ({
-  connectLinkBundleRepository: {
-    insert: mocks.insert,
-    countActive: mocks.countActive,
-    findById: mocks.findById,
-    findByTokenHash: mocks.findByTokenHash,
-    lockByTokenHash: mocks.lockByTokenHash,
-    lockChild: mocks.lockChild,
-    revokeLockedChild: mocks.revokeLockedChild,
-    clearBrowserNonces: mocks.clearBrowserNonces,
-    findChildBundleId: mocks.findChildBundleId,
-    lockIssuersForKeyShare: mocks.lockIssuersForKeyShare,
-    summarizeAccounts: mocks.summarizeAccounts,
-    findTokenEncrypted: mocks.findTokenEncrypted,
-    lockById: mocks.lockById,
-    update: mocks.update,
-    revoke: mocks.revoke,
-    touchOpened: mocks.touchOpened,
-    countConnectedAccounts: mocks.countConnectedAccounts,
-    countLiveChildren: mocks.countLiveChildren,
-    findChildByAttemptHash: mocks.findChildByAttemptHash,
-    revokeUnfinishedChildren: mocks.revokeUnfinishedChildren,
-    list: mocks.list,
-    databaseNow: mocks.databaseNow,
-    listAccounts: mocks.listAccounts,
-    upsertAccount: mocks.upsertAccount,
-    clearExpiredTokens: mocks.clearExpiredTokens,
-    purgeFinishedStep: mocks.purgeFinishedStep,
-    findAttemptByBrowserCookie: mocks.findAttemptByBrowserCookie,
-    finishFailedChild: mocks.finishFailedChild,
-  },
+  connectLinkBundleRepository: repository,
 }))
 vi.mock("@chatbotx.io/encryption", () => ({
   encryptUtils: {
@@ -88,17 +62,10 @@ vi.mock("@chatbotx.io/encryption", () => ({
   },
 }))
 vi.mock("../src/connect-link", () => ({
-  connectLinkService: {
-    createBundleChild: mocks.createBundleChild,
-    consumeOrThrow: mocks.consumeOrThrow,
-    parseBrowserCookie: mocks.parseBrowserCookie,
-  },
-}))
-vi.mock("../src/connect-session", () => ({
-  connectSessionService: { cancelActiveByIds: mocks.cancelActiveByIds },
+  connectLinkService: connectLink,
 }))
 vi.mock("../src/audit/dispatcher", () => ({
-  dispatchAuditRecord: mocks.audit,
+  dispatchAuditRecord: audit,
 }))
 vi.mock("../src/logger", () => ({
   logger: { warn: vi.fn(), info: vi.fn(), error: vi.fn() },
@@ -137,18 +104,13 @@ const TOKEN = `${CONNECT_LINK_BUNDLE_TOKEN_PREFIX}abc`
 
 beforeEach(() => {
   vi.clearAllMocks()
-  mocks.databaseNow.mockResolvedValue(new Date(NOW))
-  mocks.countConnectedAccounts.mockResolvedValue(new Map())
-  mocks.countActive.mockResolvedValue(0)
-  mocks.revokeUnfinishedChildren.mockResolvedValue({
-    linkIds: [],
-    sessionIds: [],
-  })
-  mocks.cancelActiveByIds.mockResolvedValue(0)
-  mocks.insert.mockImplementation(async (values: Record<string, unknown>) =>
-    bundleRow(values),
+  repository.databaseNow.mockResolvedValue(new Date(NOW))
+  repository.countConnectedAccounts.mockResolvedValue(new Map())
+  repository.countActive.mockResolvedValue(0)
+  repository.insert.mockImplementation(
+    async (values: Record<string, unknown>) => bundleRow(values),
   )
-  mocks.update.mockImplementation(
+  repository.update.mockImplementation(
     async (input: { values: Record<string, unknown> }) =>
       bundleRow({ ...input.values, revision: 4 }),
   )
@@ -188,7 +150,7 @@ describe("create", () => {
       providers: ["messenger", "messenger", "instagram"],
     })
 
-    const inserted = mocks.insert.mock.calls[0][0]
+    const inserted = repository.insert.mock.calls[0][0]
     expect(inserted).toMatchObject({
       workspaceId: "ws1",
       name: "Agency link",
@@ -206,53 +168,42 @@ describe("create", () => {
   })
 
   test("the 100th active link is allowed, the 101st is a 409, and the count runs under the workspace lock", async () => {
-    mocks.countActive.mockResolvedValue(99)
+    repository.countActive.mockResolvedValue(99)
     await connectLinkBundleService.create(base)
-    expect(mocks.insert).toHaveBeenCalledTimes(1)
-    expect(mocks.countActive).toHaveBeenCalledWith(
+    expect(repository.insert).toHaveBeenCalledTimes(1)
+    expect(repository.countActive).toHaveBeenCalledWith(
       { workspaceId: "ws1" },
-      mocks.tx,
+      tx,
     )
-    expect(mocks.tx.execute.mock.invocationCallOrder[0]).toBeLessThan(
-      mocks.countActive.mock.invocationCallOrder[0],
+    expect(tx.execute.mock.invocationCallOrder[0]).toBeLessThan(
+      repository.countActive.mock.invocationCallOrder[0],
     )
 
-    mocks.insert.mockClear()
-    mocks.countActive.mockResolvedValue(100)
+    repository.insert.mockClear()
+    repository.countActive.mockResolvedValue(100)
     await expect(connectLinkBundleService.create(base)).rejects.toMatchObject({
       code: "connectLinkBundleLimitReached",
       httpStatusCode: 409,
     })
-    expect(mocks.insert).not.toHaveBeenCalled()
+    expect(repository.insert).not.toHaveBeenCalled()
   })
 
   test("a blank name falls back to 'Link <date>'", async () => {
     await connectLinkBundleService.create({ ...base, name: "   " })
-    expect(mocks.insert.mock.calls[0][0].name).toMatch(DEFAULT_NAME_PATTERN)
-  })
-
-  test("rejects a name over 80 characters", async () => {
-    await expect(
-      connectLinkBundleService.create({ ...base, name: "x".repeat(81) }),
-    ).rejects.toMatchObject({ field: "name" })
-    expect(mocks.insert).not.toHaveBeenCalled()
+    expect(repository.insert.mock.calls[0][0].name).toMatch(
+      DEFAULT_NAME_PATTERN,
+    )
   })
 
   test("defaults to seven days; null means until turned off", async () => {
     await connectLinkBundleService.create(base)
     const days =
-      (mocks.insert.mock.calls[0][0].expiresAt.getTime() - Date.now()) /
+      (repository.insert.mock.calls[0][0].expiresAt.getTime() - Date.now()) /
       (24 * HOUR)
     expect(Math.round(days)).toBe(7)
 
     await connectLinkBundleService.create({ ...base, expiresInDays: null })
-    expect(mocks.insert.mock.calls[1][0].expiresAt).toBeNull()
-  })
-
-  test.each([0, 31, 1.5])("rejects a lifetime of %s days", async (days) => {
-    await expect(
-      connectLinkBundleService.create({ ...base, expiresInDays: days }),
-    ).rejects.toMatchObject({ field: "expiresInDays" })
+    expect(repository.insert.mock.calls[1][0].expiresAt).toBeNull()
   })
 
   test("rejects an empty channel list and a channel that cannot be offered", async () => {
@@ -266,7 +217,7 @@ describe("create", () => {
       code: "connectLinkProviderNotConnectable",
       httpStatusCode: 422,
     })
-    expect(mocks.insert).not.toHaveBeenCalled()
+    expect(repository.insert).not.toHaveBeenCalled()
   })
 
   test("names every rejected channel so the caller knows which to drop", async () => {
@@ -286,7 +237,7 @@ describe("update", () => {
   const input = { id: "b1", workspaceId: "ws1", expectedRevision: 3 }
 
   test("a stale revision is a 409 and writes nothing", async () => {
-    mocks.lockById.mockResolvedValue(bundleRow({ revision: 4 }))
+    repository.lockById.mockResolvedValue(bundleRow({ revision: 4 }))
 
     await expect(
       connectLinkBundleService.update({ ...input, name: "x" }),
@@ -294,13 +245,13 @@ describe("update", () => {
       code: "connectLinkBundleStale",
       httpStatusCode: 409,
     })
-    expect(mocks.update).not.toHaveBeenCalled()
-    expect(mocks.revokeUnfinishedChildren).not.toHaveBeenCalled()
+    expect(repository.update).not.toHaveBeenCalled()
+    expect(repository.revokeUnfinishedChildren).not.toHaveBeenCalled()
   })
 
   test("an update the compare-and-set loses is also a 409", async () => {
-    mocks.lockById.mockResolvedValue(bundleRow())
-    mocks.update.mockResolvedValue(undefined)
+    repository.lockById.mockResolvedValue(bundleRow())
+    repository.update.mockResolvedValue(undefined)
 
     await expect(
       connectLinkBundleService.update({ ...input, name: "x" }),
@@ -311,7 +262,7 @@ describe("update", () => {
     ["turned off", { revokedAt: past }],
     ["expired", { expiresAt: past }],
   ])("a %s link is a 410", async (_name, overrides) => {
-    mocks.lockById.mockResolvedValue(bundleRow(overrides))
+    repository.lockById.mockResolvedValue(bundleRow(overrides))
     await expect(
       connectLinkBundleService.update({ ...input, name: "x" }),
     ).rejects.toMatchObject({
@@ -321,18 +272,14 @@ describe("update", () => {
   })
 
   test("an unknown link is a 404", async () => {
-    mocks.lockById.mockResolvedValue(undefined)
+    repository.lockById.mockResolvedValue(undefined)
     await expect(
       connectLinkBundleService.update({ ...input, name: "x" }),
     ).rejects.toMatchObject({ httpStatusCode: 404 })
   })
 
-  test("unticking a channel revokes only that channel's attempts and cancels their sessions in one batch, under the lock", async () => {
-    mocks.lockById.mockResolvedValue(bundleRow())
-    mocks.revokeUnfinishedChildren.mockResolvedValue({
-      linkIds: ["c1"],
-      sessionIds: ["s1", "s2"],
-    })
+  test("unticking a channel revokes only that channel's attempts, under the lock", async () => {
+    repository.lockById.mockResolvedValue(bundleRow())
 
     await connectLinkBundleService.update({
       ...input,
@@ -340,7 +287,7 @@ describe("update", () => {
       eligibleProviders: ["messenger"],
     })
 
-    expect(mocks.revokeUnfinishedChildren).toHaveBeenCalledWith(
+    expect(repository.revokeUnfinishedChildren).toHaveBeenCalledWith(
       {
         workspaceId: "ws1",
         bundleId: "b1",
@@ -348,20 +295,16 @@ describe("update", () => {
         // The address is unchanged, so the browser mid-attempt keeps its cookie to be told why.
         keepBrowserNonce: true,
       },
-      mocks.tx,
+      tx,
     )
-    expect(mocks.cancelActiveByIds).toHaveBeenCalledWith(
-      { workspaceId: "ws1", ids: ["s1", "s2"] },
-      mocks.tx,
-    )
-    expect(mocks.update.mock.calls[0][0].values.providers).toEqual([
+    expect(repository.update.mock.calls[0][0].values.providers).toEqual([
       "messenger",
     ])
   })
 
   test("records what the edit changed in the audit log, never the token", async () => {
-    mocks.lockById.mockResolvedValue(bundleRow())
-    mocks.update.mockResolvedValue(
+    repository.lockById.mockResolvedValue(bundleRow())
+    repository.update.mockResolvedValue(
       bundleRow({ name: "Renamed", providers: ["messenger", "tiktok"] }),
     )
 
@@ -372,22 +315,29 @@ describe("update", () => {
       eligibleProviders: ["messenger", "tiktok"],
     })
 
-    expect(mocks.audit).toHaveBeenCalledTimes(1)
-    expect(mocks.audit).toHaveBeenCalledWith({
+    expect(audit).toHaveBeenCalledTimes(1)
+    expect(audit).toHaveBeenCalledWith({
       action: "update",
       detail:
         'updated connect link bundle "b1": renamed to "Renamed"; added tiktok; removed instagram',
     })
   })
 
+  test("an update that changes neither the name nor the channels is a validation error", async () => {
+    await expect(connectLinkBundleService.update(input)).rejects.toMatchObject({
+      field: "name",
+    })
+    expect(transaction).not.toHaveBeenCalled()
+  })
+
   test("renaming alone cancels nothing", async () => {
-    mocks.lockById.mockResolvedValue(bundleRow())
+    repository.lockById.mockResolvedValue(bundleRow())
     await connectLinkBundleService.update({ ...input, name: "New" })
-    expect(mocks.revokeUnfinishedChildren).not.toHaveBeenCalled()
+    expect(repository.revokeUnfinishedChildren).not.toHaveBeenCalled()
   })
 
   test("the last channel cannot be unticked", async () => {
-    mocks.lockById.mockResolvedValue(bundleRow())
+    repository.lockById.mockResolvedValue(bundleRow())
     await expect(
       connectLinkBundleService.update({
         ...input,
@@ -395,18 +345,18 @@ describe("update", () => {
         eligibleProviders: [],
       }),
     ).rejects.toMatchObject({ field: "providers" })
-    expect(mocks.revokeUnfinishedChildren).not.toHaveBeenCalled()
+    expect(repository.revokeUnfinishedChildren).not.toHaveBeenCalled()
   })
 
   test("a channel no longer offered may stay ticked, but cannot be added", async () => {
-    mocks.lockById.mockResolvedValue(bundleRow())
+    repository.lockById.mockResolvedValue(bundleRow())
     // `instagram` stays although it is no longer eligible.
     await connectLinkBundleService.update({
       ...input,
       providers: ["messenger", "instagram"],
       eligibleProviders: ["messenger"],
     })
-    expect(mocks.update).toHaveBeenCalledTimes(1)
+    expect(repository.update).toHaveBeenCalledTimes(1)
 
     await expect(
       connectLinkBundleService.update({
@@ -421,44 +371,36 @@ describe("update", () => {
 describe("rotate", () => {
   const input = { id: "b1", workspaceId: "ws1", expectedRevision: 3 }
 
-  test("replaces the token on the same row and cancels every unfinished attempt of the old one", async () => {
-    mocks.lockById.mockResolvedValue(bundleRow())
-    mocks.revokeUnfinishedChildren.mockResolvedValue({
-      linkIds: ["c1"],
-      sessionIds: ["s1"],
-    })
+  test("replaces the token on the same row and revokes every unfinished attempt of the old one", async () => {
+    repository.lockById.mockResolvedValue(bundleRow())
 
     const { token } = await connectLinkBundleService.rotate(input)
 
-    expect(mocks.revokeUnfinishedChildren).toHaveBeenCalledWith(
+    expect(repository.revokeUnfinishedChildren).toHaveBeenCalledWith(
       { workspaceId: "ws1", bundleId: "b1" },
-      mocks.tx,
-    )
-    expect(mocks.cancelActiveByIds).toHaveBeenCalledWith(
-      { workspaceId: "ws1", ids: ["s1"] },
-      mocks.tx,
+      tx,
     )
     // Finished attempts lose their cookie too, so the old browser is not handed the new address.
-    expect(mocks.clearBrowserNonces).toHaveBeenCalledWith(
+    expect(repository.clearBrowserNonces).toHaveBeenCalledWith(
       { workspaceId: "ws1", bundleId: "b1" },
-      mocks.tx,
+      tx,
     )
-    const { values } = mocks.update.mock.calls[0][0]
+    const { values } = repository.update.mock.calls[0][0]
     expect(values.tokenEncrypted).toEqual({ sealed: { token } })
     expect(values).not.toHaveProperty("providers")
   })
 
   test("a stale revision is a 409 and keeps the old token and attempts", async () => {
-    mocks.lockById.mockResolvedValue(bundleRow({ revision: 9 }))
+    repository.lockById.mockResolvedValue(bundleRow({ revision: 9 }))
     await expect(connectLinkBundleService.rotate(input)).rejects.toMatchObject({
       httpStatusCode: 409,
     })
-    expect(mocks.revokeUnfinishedChildren).not.toHaveBeenCalled()
-    expect(mocks.update).not.toHaveBeenCalled()
+    expect(repository.revokeUnfinishedChildren).not.toHaveBeenCalled()
+    expect(repository.update).not.toHaveBeenCalled()
   })
 
   test("an expired or turned-off link cannot be re-keyed (410)", async () => {
-    mocks.lockById.mockResolvedValue(bundleRow({ revokedAt: past }))
+    repository.lockById.mockResolvedValue(bundleRow({ revokedAt: past }))
     await expect(connectLinkBundleService.rotate(input)).rejects.toMatchObject({
       httpStatusCode: 410,
     })
@@ -468,40 +410,35 @@ describe("rotate", () => {
 describe("revoke (turn off)", () => {
   const input = { id: "b1", workspaceId: "ws1" }
 
-  test("revokes every unfinished attempt, cancels their sessions and turns the link off, in one transaction", async () => {
-    mocks.lockById.mockResolvedValue(bundleRow())
-    mocks.revokeUnfinishedChildren.mockResolvedValue({
-      linkIds: ["c1"],
-      sessionIds: ["s1"],
-    })
-    mocks.revoke.mockResolvedValue(bundleRow({ revokedAt: new Date() }))
+  test("revokes every unfinished attempt and turns the link off, in one transaction", async () => {
+    repository.lockById.mockResolvedValue(bundleRow())
+    repository.revoke.mockResolvedValue(bundleRow({ revokedAt: new Date() }))
 
     const view = await connectLinkBundleService.revoke(input)
 
-    expect(mocks.transaction).toHaveBeenCalledTimes(1)
-    expect(mocks.revokeUnfinishedChildren).toHaveBeenCalledWith(
+    expect(transaction).toHaveBeenCalledTimes(1)
+    expect(repository.revokeUnfinishedChildren).toHaveBeenCalledWith(
       { workspaceId: "ws1", bundleId: "b1", keepBrowserNonce: true },
-      mocks.tx,
+      tx,
     )
-    expect(mocks.cancelActiveByIds).toHaveBeenCalled()
     // The cookies stay so a browser coming back from a provider is told the link is off.
-    expect(mocks.clearBrowserNonces).not.toHaveBeenCalled()
+    expect(repository.clearBrowserNonces).not.toHaveBeenCalled()
     expect(view.status).toBe("turned_off")
-    expect(mocks.audit).toHaveBeenCalledTimes(1)
+    expect(audit).toHaveBeenCalledTimes(1)
   })
 
   test("is idempotent for a link that is already off", async () => {
-    mocks.lockById.mockResolvedValue(bundleRow({ revokedAt: past }))
+    repository.lockById.mockResolvedValue(bundleRow({ revokedAt: past }))
 
     const view = await connectLinkBundleService.revoke(input)
 
     expect(view.status).toBe("turned_off")
-    expect(mocks.revoke).not.toHaveBeenCalled()
-    expect(mocks.audit).not.toHaveBeenCalled()
+    expect(repository.revoke).not.toHaveBeenCalled()
+    expect(audit).not.toHaveBeenCalled()
   })
 
   test("an expired link is read-only (410)", async () => {
-    mocks.lockById.mockResolvedValue(bundleRow({ expiresAt: past }))
+    repository.lockById.mockResolvedValue(bundleRow({ expiresAt: past }))
     await expect(connectLinkBundleService.revoke(input)).rejects.toMatchObject({
       httpStatusCode: 410,
     })
@@ -513,12 +450,12 @@ describe("createAttempt", () => {
   const issuerless = bundleRow({ issuerUserId: null })
 
   beforeEach(() => {
-    mocks.findByTokenHash.mockResolvedValue(found)
-    mocks.lockIssuersForKeyShare.mockResolvedValue(true)
-    mocks.lockByTokenHash.mockResolvedValue(found)
-    mocks.countLiveChildren.mockResolvedValue(0)
-    mocks.findChildByAttemptHash.mockResolvedValue(undefined)
-    mocks.createBundleChild.mockImplementation(async (values) => ({
+    repository.findByTokenHash.mockResolvedValue(found)
+    repository.lockIssuersForKeyShare.mockResolvedValue(true)
+    repository.lockByTokenHash.mockResolvedValue(found)
+    repository.countLiveChildren.mockResolvedValue(0)
+    repository.findChildByAttemptHash.mockResolvedValue(undefined)
+    connectLink.createBundleChild.mockImplementation(async (values) => ({
       link: { id: "c1", ...values },
       token: "cbx_cl_child",
     }))
@@ -532,21 +469,21 @@ describe("createAttempt", () => {
 
     expect(attempt).toMatchObject({ kind: "created", token: "cbx_cl_child" })
     // Locked by the token's hash, not by an id resolved earlier.
-    expect(mocks.lockByTokenHash).toHaveBeenCalledWith(
+    expect(repository.lockByTokenHash).toHaveBeenCalledWith(
       { tokenHash: expect.stringMatching(HEX_64_PATTERN) },
-      mocks.tx,
+      tx,
     )
     // The issuer is locked first, then the bundle, by the token itself.
-    expect(mocks.lockIssuersForKeyShare).toHaveBeenCalledWith(
+    expect(repository.lockIssuersForKeyShare).toHaveBeenCalledWith(
       { issuerUserId: "u1", issuerTokenId: null },
-      mocks.tx,
+      tx,
     )
     expect(
-      mocks.lockIssuersForKeyShare.mock.invocationCallOrder[0],
-    ).toBeLessThan(mocks.lockByTokenHash.mock.invocationCallOrder[0])
-    expect(mocks.countConnectedAccounts).not.toHaveBeenCalled()
-    const [child, tx] = mocks.createBundleChild.mock.calls[0]
-    expect(tx).toBe(mocks.tx)
+      repository.lockIssuersForKeyShare.mock.invocationCallOrder[0],
+    ).toBeLessThan(repository.lockByTokenHash.mock.invocationCallOrder[0])
+    expect(repository.countConnectedAccounts).not.toHaveBeenCalled()
+    const [child, childTx] = connectLink.createBundleChild.mock.calls[0]
+    expect(childTx).toBe(tx)
     expect(child).toMatchObject({
       workspaceId: "ws1",
       bundleId: "b1",
@@ -561,22 +498,22 @@ describe("createAttempt", () => {
   test.each([
     [
       "the issuer row is gone",
-      () => mocks.lockIssuersForKeyShare.mockResolvedValue(false),
+      () => repository.lockIssuersForKeyShare.mockResolvedValue(false),
     ],
     [
       "the link's issuer changed between the read and the lock",
       () =>
-        mocks.lockByTokenHash.mockResolvedValue(
+        repository.lockByTokenHash.mockResolvedValue(
           bundleRow({ issuerUserId: null }),
         ),
     ],
     [
       "a New link replaced the address before the lock",
-      () => mocks.lockByTokenHash.mockResolvedValue(undefined),
+      () => repository.lockByTokenHash.mockResolvedValue(undefined),
     ],
     [
       "the link is not known",
-      () => mocks.findByTokenHash.mockResolvedValue(undefined),
+      () => repository.findByTokenHash.mockResolvedValue(undefined),
     ],
   ])("starts no attempt when %s", async (_name, arrange) => {
     arrange()
@@ -586,23 +523,25 @@ describe("createAttempt", () => {
         provider: "messenger",
       }),
     ).rejects.toMatchObject({ httpStatusCode: 410 })
-    expect(mocks.createBundleChild).not.toHaveBeenCalled()
+    expect(connectLink.createBundleChild).not.toHaveBeenCalled()
   })
 
   test("a child never outlives a link that expires sooner", async () => {
     const soon = new Date(NOW + 5 * 60 * 1000)
-    mocks.lockByTokenHash.mockResolvedValue(bundleRow({ expiresAt: soon }))
+    repository.lockByTokenHash.mockResolvedValue(bundleRow({ expiresAt: soon }))
 
     await connectLinkBundleService.createAttempt({
       token: TOKEN,
       provider: "messenger",
     })
 
-    expect(mocks.createBundleChild.mock.calls[0][0].expiresAt).toEqual(soon)
+    expect(connectLink.createBundleChild.mock.calls[0][0].expiresAt).toEqual(
+      soon,
+    )
   })
 
   test("the tenth live attempt is allowed, the eleventh is a 429", async () => {
-    mocks.countLiveChildren.mockResolvedValue(9)
+    repository.countLiveChildren.mockResolvedValue(9)
     await expect(
       connectLinkBundleService.createAttempt({
         token: TOKEN,
@@ -610,7 +549,7 @@ describe("createAttempt", () => {
       }),
     ).resolves.toMatchObject({ kind: "created" })
 
-    mocks.countLiveChildren.mockResolvedValue(10)
+    repository.countLiveChildren.mockResolvedValue(10)
     await expect(
       connectLinkBundleService.createAttempt({
         token: TOKEN,
@@ -629,38 +568,26 @@ describe("createAttempt", () => {
         provider: "threads",
       }),
     ).rejects.toMatchObject({ code: "connectLinkBundleProviderUnavailable" })
-    expect(mocks.createBundleChild).not.toHaveBeenCalled()
+    expect(connectLink.createBundleChild).not.toHaveBeenCalled()
   })
 
   test.each([
-    ["an unknown token", undefined],
+    ["an unknown or re-keyed token", undefined],
     ["a turned-off link", bundleRow({ revokedAt: past })],
     ["an expired link", bundleRow({ expiresAt: past })],
   ])("%s is a 410", async (_name, row) => {
-    mocks.lockByTokenHash.mockResolvedValue(row)
+    repository.lockByTokenHash.mockResolvedValue(row)
     await expect(
       connectLinkBundleService.createAttempt({
         token: TOKEN,
         provider: "messenger",
       }),
     ).rejects.toMatchObject({ httpStatusCode: 410 })
-    expect(mocks.createBundleChild).not.toHaveBeenCalled()
-  })
-
-  test("an old token whose bundle was re-keyed while waiting for the lock finds no row (410, no child)", async () => {
-    // What Postgres returns to a waiter once "New link" committed.
-    mocks.lockByTokenHash.mockResolvedValue(undefined)
-    await expect(
-      connectLinkBundleService.createAttempt({
-        token: TOKEN,
-        provider: "messenger",
-      }),
-    ).rejects.toMatchObject({ httpStatusCode: 410 })
-    expect(mocks.createBundleChild).not.toHaveBeenCalled()
+    expect(connectLink.createBundleChild).not.toHaveBeenCalled()
   })
 
   test("a link whose issuer was deleted is not usable", async () => {
-    mocks.lockByTokenHash.mockResolvedValue(issuerless)
+    repository.lockByTokenHash.mockResolvedValue(issuerless)
     await expect(
       connectLinkBundleService.createAttempt({
         token: TOKEN,
@@ -676,12 +603,12 @@ describe("createAttempt", () => {
         provider: "messenger",
       }),
     ).rejects.toMatchObject({ httpStatusCode: 410 })
-    expect(mocks.lockByTokenHash).not.toHaveBeenCalled()
+    expect(repository.lockByTokenHash).not.toHaveBeenCalled()
   })
 
   test("replaying an attempt token returns the same child without minting or counting", async () => {
     const existing = { id: "c1", provider: "messenger" }
-    mocks.findChildByAttemptHash.mockResolvedValue(existing)
+    repository.findChildByAttemptHash.mockResolvedValue(existing)
 
     const attempt = await connectLinkBundleService.createAttempt({
       token: TOKEN,
@@ -690,12 +617,12 @@ describe("createAttempt", () => {
     })
 
     expect(attempt).toEqual({ kind: "replayed", link: existing })
-    expect(mocks.createBundleChild).not.toHaveBeenCalled()
-    expect(mocks.countLiveChildren).not.toHaveBeenCalled()
+    expect(connectLink.createBundleChild).not.toHaveBeenCalled()
+    expect(repository.countLiveChildren).not.toHaveBeenCalled()
   })
 
   test("an attempt token replayed for another channel is rejected, never handed the first child", async () => {
-    mocks.findChildByAttemptHash.mockResolvedValue({
+    repository.findChildByAttemptHash.mockResolvedValue({
       id: "c1",
       provider: "instagram",
     })
@@ -715,7 +642,7 @@ describe("createAttempt", () => {
       provider: "messenger",
       attemptToken: "card-1",
     })
-    const hash = mocks.createBundleChild.mock.calls[0][0].attemptTokenHash
+    const hash = connectLink.createBundleChild.mock.calls[0][0].attemptTokenHash
     expect(hash).toMatch(HEX_64_PATTERN)
     expect(hash).not.toContain("card-1")
   })
@@ -725,7 +652,7 @@ describe("releaseAttempt", () => {
   const CHILD_TOKEN = "cbx_cl_child-token"
 
   test("revokes an attempt that has no session yet", async () => {
-    mocks.lockChild.mockResolvedValue({
+    repository.lockChild.mockResolvedValue({
       id: "c1",
       tokenHash: await hashToken(CHILD_TOKEN),
       activeSessionId: null,
@@ -738,15 +665,15 @@ describe("releaseAttempt", () => {
     })
 
     expect(heldByAnother).toBe(false)
-    expect(mocks.lockChild).toHaveBeenCalledWith(
+    expect(repository.lockChild).toHaveBeenCalledWith(
       { id: "c1", workspaceId: "ws1" },
-      mocks.tx,
+      tx,
     )
-    expect(mocks.revokeLockedChild).toHaveBeenCalledWith({ id: "c1" }, mocks.tx)
+    expect(repository.revokeLockedChild).toHaveBeenCalledWith({ id: "c1" }, tx)
   })
 
-  test("never revokes or cancels an attempt whose session another request already bound", async () => {
-    mocks.lockChild.mockResolvedValue({
+  test("never revokes an attempt whose session another request already bound", async () => {
+    repository.lockChild.mockResolvedValue({
       id: "c1",
       tokenHash: await hashToken(CHILD_TOKEN),
       activeSessionId: "s1",
@@ -760,22 +687,21 @@ describe("releaseAttempt", () => {
 
     // Reported, so the caller can tell "another request owns it" from "gone".
     expect(heldByAnother).toBe(true)
-    expect(mocks.revokeLockedChild).not.toHaveBeenCalled()
-    expect(mocks.cancelActiveByIds).not.toHaveBeenCalled()
+    expect(repository.revokeLockedChild).not.toHaveBeenCalled()
   })
 
   test("a legacy link, a finished attempt or another workspace's child is left alone", async () => {
-    mocks.lockChild.mockResolvedValue(undefined)
+    repository.lockChild.mockResolvedValue(undefined)
     await connectLinkBundleService.releaseAttempt({
       linkId: "c1",
       workspaceId: "ws1",
       childToken: CHILD_TOKEN,
     })
-    expect(mocks.revokeLockedChild).not.toHaveBeenCalled()
+    expect(repository.revokeLockedChild).not.toHaveBeenCalled()
   })
 
   test("a caller without the attempt's own token cannot release someone else's attempt", async () => {
-    mocks.lockChild.mockResolvedValue({
+    repository.lockChild.mockResolvedValue({
       id: "c1",
       tokenHash: await hashToken(CHILD_TOKEN),
       activeSessionId: null,
@@ -789,31 +715,31 @@ describe("releaseAttempt", () => {
 
     // A stranger learns nothing about whether a session is bound.
     expect(heldByAnother).toBe(false)
-    expect(mocks.revokeLockedChild).not.toHaveBeenCalled()
+    expect(repository.revokeLockedChild).not.toHaveBeenCalled()
   })
 })
 
 describe("findByToken", () => {
   test("returns the row and its status without counting connected accounts", async () => {
-    mocks.findByTokenHash.mockResolvedValue(bundleRow({ revokedAt: past }))
+    repository.findByTokenHash.mockResolvedValue(bundleRow({ revokedAt: past }))
 
     const found = await connectLinkBundleService.findByToken(TOKEN)
 
     expect(found?.status).toBe("turned_off")
-    expect(mocks.countConnectedAccounts).not.toHaveBeenCalled()
+    expect(repository.countConnectedAccounts).not.toHaveBeenCalled()
   })
 
   test("a foreign token is not looked up", async () => {
     expect(
       await connectLinkBundleService.findByToken("cbx_cl_x"),
     ).toBeUndefined()
-    expect(mocks.findByTokenHash).not.toHaveBeenCalled()
+    expect(repository.findByTokenHash).not.toHaveBeenCalled()
   })
 })
 
 describe("isAttemptOfBundle", () => {
   test("compares the attempt's bundle and reveals nothing else", async () => {
-    mocks.findChildBundleId.mockResolvedValue("b1")
+    repository.findChildBundleId.mockResolvedValue("b1")
     expect(
       await connectLinkBundleService.isAttemptOfBundle({
         linkId: "42",
@@ -839,7 +765,7 @@ describe("isAttemptOfBundle", () => {
         bundleId: "b1",
       }),
     ).toBe(false)
-    expect(mocks.findChildBundleId).not.toHaveBeenCalled()
+    expect(repository.findChildBundleId).not.toHaveBeenCalled()
   })
 })
 
@@ -852,26 +778,26 @@ describe("findAttemptByBrowserCookie", () => {
   })
 
   beforeEach(() => {
-    mocks.parseBrowserCookie.mockResolvedValue({
+    connectLink.parseBrowserCookie.mockResolvedValue({
       linkId: "42",
       nonceHash: "h",
     })
   })
 
   test("reads the attempt, its link and the address in one repository call, with the AAD bound to the link", async () => {
-    mocks.findAttemptByBrowserCookie.mockResolvedValue(found())
+    repository.findAttemptByBrowserCookie.mockResolvedValue(found())
 
     const result =
       await connectLinkBundleService.findAttemptByBrowserCookie("42.n")
 
     expect(result).toMatchObject({ status: "active", linkToken: "t-now" })
-    expect(mocks.findAttemptByBrowserCookie).toHaveBeenCalledTimes(1)
-    expect(mocks.findAttemptByBrowserCookie).toHaveBeenCalledWith({
+    expect(repository.findAttemptByBrowserCookie).toHaveBeenCalledTimes(1)
+    expect(repository.findAttemptByBrowserCookie).toHaveBeenCalledWith({
       linkId: "42",
       nonceHash: "h",
     })
-    expect(mocks.findTokenEncrypted).not.toHaveBeenCalled()
-    expect(mocks.findById).not.toHaveBeenCalled()
+    expect(repository.findTokenEncrypted).not.toHaveBeenCalled()
+    expect(repository.findById).not.toHaveBeenCalled()
     const { encryptUtils } = await import("@chatbotx.io/encryption")
     expect(encryptUtils.decryptObject).toHaveBeenCalledWith(
       { sealed: { token: "t-now" } },
@@ -884,7 +810,7 @@ describe("findAttemptByBrowserCookie", () => {
     ["turned off", bundleRow({ revokedAt: past })],
     ["expired", bundleRow({ expiresAt: past })],
   ])("a %s link gives no address", async (_name, bundle) => {
-    mocks.findAttemptByBrowserCookie.mockResolvedValue(found({ bundle }))
+    repository.findAttemptByBrowserCookie.mockResolvedValue(found({ bundle }))
     const { encryptUtils } = await import("@chatbotx.io/encryption")
     vi.mocked(encryptUtils.decryptObject).mockClear()
 
@@ -896,18 +822,18 @@ describe("findAttemptByBrowserCookie", () => {
   })
 
   test("a cookie that matches nothing (the nonce was cleared, or it is past the window) has no address", async () => {
-    mocks.findAttemptByBrowserCookie.mockResolvedValue(undefined)
+    repository.findAttemptByBrowserCookie.mockResolvedValue(undefined)
     await expect(
       connectLinkBundleService.findAttemptByBrowserCookie("42.n"),
     ).resolves.toBeUndefined()
   })
 
   test("a malformed cookie reaches no query", async () => {
-    mocks.parseBrowserCookie.mockResolvedValue(undefined)
+    connectLink.parseBrowserCookie.mockResolvedValue(undefined)
     await expect(
       connectLinkBundleService.findAttemptByBrowserCookie("junk"),
     ).resolves.toBeUndefined()
-    expect(mocks.findAttemptByBrowserCookie).not.toHaveBeenCalled()
+    expect(repository.findAttemptByBrowserCookie).not.toHaveBeenCalled()
   })
 })
 
@@ -917,7 +843,7 @@ describe("finishFailedAttempt", () => {
       linkId: "42",
       sessionId: "s1",
     })
-    expect(mocks.finishFailedChild).toHaveBeenCalledWith({
+    expect(repository.finishFailedChild).toHaveBeenCalledWith({
       id: "42",
       sessionId: "s1",
     })
@@ -926,19 +852,20 @@ describe("finishFailedAttempt", () => {
 
 describe("recordOpened (beacon)", () => {
   test("records when the throttle window allows", async () => {
-    mocks.touchOpened.mockResolvedValue(true)
-    await expect(connectLinkBundleService.recordOpened(TOKEN)).resolves.toBe(
-      "recorded",
-    )
-    expect(mocks.findByTokenHash).not.toHaveBeenCalled()
+    repository.touchOpened.mockResolvedValue(true)
+    await expect(
+      connectLinkBundleService.recordOpened(TOKEN),
+    ).resolves.toBeUndefined()
+    expect(repository.findByTokenHash).not.toHaveBeenCalled()
   })
 
   test("is throttled, not rejected, for an active link opened within the window", async () => {
-    mocks.touchOpened.mockResolvedValue(false)
-    mocks.findByTokenHash.mockResolvedValue(bundleRow())
-    await expect(connectLinkBundleService.recordOpened(TOKEN)).resolves.toBe(
-      "throttled",
-    )
+    repository.touchOpened.mockResolvedValue(false)
+    repository.findByTokenHash.mockResolvedValue(bundleRow())
+    await expect(
+      connectLinkBundleService.recordOpened(TOKEN),
+    ).resolves.toBeUndefined()
+    expect(repository.findByTokenHash).toHaveBeenCalledTimes(1)
   })
 
   test.each([
@@ -946,8 +873,8 @@ describe("recordOpened (beacon)", () => {
     ["turned off", bundleRow({ revokedAt: past })],
     ["expired", bundleRow({ expiresAt: past })],
   ])("rejects a %s link with 410", async (_name, row) => {
-    mocks.touchOpened.mockResolvedValue(false)
-    mocks.findByTokenHash.mockResolvedValue(row)
+    repository.touchOpened.mockResolvedValue(false)
+    repository.findByTokenHash.mockResolvedValue(row)
     await expect(
       connectLinkBundleService.recordOpened(TOKEN),
     ).rejects.toMatchObject({ httpStatusCode: 410 })
@@ -957,17 +884,17 @@ describe("recordOpened (beacon)", () => {
     await expect(
       connectLinkBundleService.recordOpened("cbx_cl_x"),
     ).rejects.toMatchObject({ httpStatusCode: 410 })
-    expect(mocks.touchOpened).not.toHaveBeenCalled()
+    expect(repository.touchOpened).not.toHaveBeenCalled()
   })
 })
 
 describe("revealToken", () => {
   test("decrypts with the AAD bound to workspace and id, without re-reading the link", async () => {
-    mocks.findTokenEncrypted.mockResolvedValue({ sealed: { token: "t" } })
+    repository.findTokenEncrypted.mockResolvedValue({ sealed: { token: "t" } })
     await expect(
       connectLinkBundleService.revealToken(bundleRow()),
     ).resolves.toBe("t")
-    expect(mocks.findById).not.toHaveBeenCalled()
+    expect(repository.findById).not.toHaveBeenCalled()
     const { encryptUtils } = await import("@chatbotx.io/encryption")
     expect(encryptUtils.decryptObject).toHaveBeenCalledWith(
       { sealed: { token: "t" } },
@@ -981,11 +908,11 @@ describe("revealToken", () => {
     ["expired", bundleRow({ expiresAt: past })],
   ])("never reveals the token of a %s link", async (_name, row) => {
     await expect(connectLinkBundleService.revealToken(row)).resolves.toBeNull()
-    expect(mocks.findTokenEncrypted).not.toHaveBeenCalled()
+    expect(repository.findTokenEncrypted).not.toHaveBeenCalled()
   })
 
   test("returns null once the ciphertext was cleared", async () => {
-    mocks.findTokenEncrypted.mockResolvedValue(null)
+    repository.findTokenEncrypted.mockResolvedValue(null)
     await expect(
       connectLinkBundleService.revealToken(bundleRow()),
     ).resolves.toBeNull()
@@ -994,12 +921,12 @@ describe("revealToken", () => {
 
 describe("list", () => {
   test("passes the provider allow-list and cursor to SQL and returns a next cursor from the last row of the page", async () => {
-    mocks.list.mockResolvedValue([
+    repository.list.mockResolvedValue([
       { ...bundleRow({ id: "b3" }), rank: 0 },
       { ...bundleRow({ id: "b2", expiresAt: past }), rank: 1 },
       { ...bundleRow({ id: "b1", expiresAt: past }), rank: 1 },
     ])
-    mocks.countConnectedAccounts.mockResolvedValue(new Map([["b3", 2]]))
+    repository.countConnectedAccounts.mockResolvedValue(new Map([["b3", 2]]))
 
     const asOf = new Date(NOW - 5000)
     const page = await connectLinkBundleService.list({
@@ -1009,7 +936,7 @@ describe("list", () => {
       allowedProviders: ["messenger", "instagram"],
     })
 
-    expect(mocks.list).toHaveBeenCalledWith({
+    expect(repository.list).toHaveBeenCalledWith({
       workspaceId: "ws1",
       asOf,
       after: { rank: 0, id: "99" },
@@ -1035,7 +962,7 @@ describe("list", () => {
   test("the status is judged now, not at the cursor's instant", async () => {
     const asOf = new Date(NOW - 3 * HOUR)
     // Active when the walk started, expired since.
-    mocks.list.mockResolvedValue([
+    repository.list.mockResolvedValue([
       { ...bundleRow({ expiresAt: past }), rank: 0 },
     ])
 
@@ -1057,42 +984,35 @@ describe("list", () => {
     await expect(
       connectLinkBundleService.list({ workspaceId: "ws1", cursor }),
     ).rejects.toMatchObject({ field: "cursor" })
-    expect(mocks.list).not.toHaveBeenCalled()
+    expect(repository.list).not.toHaveBeenCalled()
   })
 
   test("a first page takes asOf from the database clock", async () => {
-    mocks.list.mockResolvedValue([])
+    repository.list.mockResolvedValue([])
     await connectLinkBundleService.list({ workspaceId: "ws1" })
-    expect(mocks.list).toHaveBeenCalledWith(
+    expect(repository.list).toHaveBeenCalledWith(
       expect.objectContaining({ asOf: new Date(NOW) }),
     )
   })
 
   test("the last page has no cursor", async () => {
-    mocks.list.mockResolvedValue([{ ...bundleRow(), rank: 0 }])
+    repository.list.mockResolvedValue([{ ...bundleRow(), rank: 0 }])
     const page = await connectLinkBundleService.list({ workspaceId: "ws1" })
     expect(page.nextCursor).toBeNull()
-  })
-
-  test("a malformed cursor is a validation error before any query", async () => {
-    await expect(
-      connectLinkBundleService.list({ workspaceId: "ws1", cursor: "garbage" }),
-    ).rejects.toMatchObject({ field: "cursor" })
-    expect(mocks.list).not.toHaveBeenCalled()
   })
 })
 
 describe("getBundle", () => {
   test("reads the row alone: no connected-account count", async () => {
-    mocks.findById.mockResolvedValue(bundleRow())
+    repository.findById.mockResolvedValue(bundleRow())
     await expect(
       connectLinkBundleService.getBundle({ id: "b1", workspaceId: "ws1" }),
     ).resolves.toMatchObject({ id: "b1" })
-    expect(mocks.countConnectedAccounts).not.toHaveBeenCalled()
+    expect(repository.countConnectedAccounts).not.toHaveBeenCalled()
   })
 
   test("a link of another workspace is a 404", async () => {
-    mocks.findById.mockResolvedValue(undefined)
+    repository.findById.mockResolvedValue(undefined)
     await expect(
       connectLinkBundleService.getBundle({ id: "b1", workspaceId: "ws2" }),
     ).rejects.toMatchObject({ httpStatusCode: 404 })
@@ -1101,7 +1021,7 @@ describe("getBundle", () => {
 
 describe("listAccounts", () => {
   test("pages the live accounts of a link the caller already read, with no second read of it", async () => {
-    mocks.listAccounts.mockResolvedValue([
+    repository.listAccounts.mockResolvedValue([
       { id: "a3" },
       { id: "a2" },
       { id: "a1" },
@@ -1114,8 +1034,8 @@ describe("listAccounts", () => {
 
     expect(page.data).toHaveLength(2)
     expect(page.nextCursor).toBe("a2")
-    expect(mocks.findById).not.toHaveBeenCalled()
-    expect(mocks.listAccounts).toHaveBeenCalledWith(
+    expect(repository.findById).not.toHaveBeenCalled()
+    expect(repository.listAccounts).toHaveBeenCalledWith(
       expect.objectContaining({ workspaceId: "ws1", bundleId: "b1" }),
     )
   })
@@ -1131,7 +1051,7 @@ describe("completeConnect", () => {
   }
 
   test("consumes an attempt and writes its account through the caller's transaction", async () => {
-    mocks.consumeOrThrow.mockResolvedValue({
+    connectLink.consumeOrThrow.mockResolvedValue({
       workspaceId: "ws1",
       provider: "messenger",
       bundleId: "b1",
@@ -1139,56 +1059,56 @@ describe("completeConnect", () => {
 
     await connectLinkBundleService.completeConnect({
       ...input,
-      tx: mocks.tx as never,
+      tx: tx as never,
     })
 
-    expect(mocks.consumeOrThrow).toHaveBeenCalledWith({
+    expect(connectLink.consumeOrThrow).toHaveBeenCalledWith({
       id: "l1",
       sessionId: "s1",
       resultConnectionId: "conn1",
       resultInboxId: "inbox1",
       resultExternalAccountId: "page1",
-      tx: mocks.tx,
+      tx,
     })
-    expect(mocks.upsertAccount).toHaveBeenCalledWith(
+    expect(repository.upsertAccount).toHaveBeenCalledWith(
       {
         workspaceId: "ws1",
         bundleId: "b1",
         provider: "messenger",
         connectionId: "conn1",
       },
-      mocks.tx,
+      tx,
     )
   })
 
   test("a legacy single-channel link writes no account", async () => {
-    mocks.consumeOrThrow.mockResolvedValue({ bundleId: null })
+    connectLink.consumeOrThrow.mockResolvedValue({ bundleId: null })
 
     await connectLinkBundleService.completeConnect({
       ...input,
-      tx: mocks.tx as never,
+      tx: tx as never,
     })
 
-    expect(mocks.upsertAccount).not.toHaveBeenCalled()
+    expect(repository.upsertAccount).not.toHaveBeenCalled()
   })
 
   test("a link that cannot be consumed writes no account and rolls the connect back", async () => {
-    mocks.consumeOrThrow.mockRejectedValue(new Error("link revoked"))
+    connectLink.consumeOrThrow.mockRejectedValue(new Error("link revoked"))
 
     await expect(
       connectLinkBundleService.completeConnect({
         ...input,
-        tx: mocks.tx as never,
+        tx: tx as never,
       }),
     ).rejects.toThrow("link revoked")
-    expect(mocks.upsertAccount).not.toHaveBeenCalled()
+    expect(repository.upsertAccount).not.toHaveBeenCalled()
   })
 })
 
 describe("sweep", () => {
   test("clears expired tokens, then purges in bounded steps until nothing is left", async () => {
-    mocks.clearExpiredTokens.mockResolvedValue(2)
-    mocks.purgeFinishedStep
+    repository.clearExpiredTokens.mockResolvedValue(2)
+    repository.purgeFinishedStep
       .mockResolvedValueOnce({ accounts: 5, links: 5, bundles: 0 })
       .mockResolvedValueOnce({ accounts: 0, links: 0, bundles: 3 })
       .mockResolvedValueOnce({ accounts: 0, links: 0, bundles: 0 })
@@ -1197,17 +1117,17 @@ describe("sweep", () => {
       tokensCleared: 2,
       purged: 3,
     })
-    expect(mocks.purgeFinishedStep).toHaveBeenCalledTimes(3)
+    expect(repository.purgeFinishedStep).toHaveBeenCalledTimes(3)
   })
 
   test("never loops more than the step cap", async () => {
-    mocks.clearExpiredTokens.mockResolvedValue(0)
-    mocks.purgeFinishedStep.mockResolvedValue({
+    repository.clearExpiredTokens.mockResolvedValue(0)
+    repository.purgeFinishedStep.mockResolvedValue({
       accounts: 1,
       links: 0,
       bundles: 0,
     })
     await connectLinkBundleService.sweep()
-    expect(mocks.purgeFinishedStep).toHaveBeenCalledTimes(5)
+    expect(repository.purgeFinishedStep).toHaveBeenCalledTimes(5)
   })
 })

@@ -6,7 +6,6 @@ import type {
 } from "@chatbotx.io/database/partials"
 import {
   connectLinkBundleRepository,
-  connectLinkRepository,
   workspaceApiTokenRepository,
 } from "@chatbotx.io/database/repositories"
 import type {
@@ -210,14 +209,10 @@ class WorkspaceApiTokenService extends BaseService {
       ) {
         return false
       }
-      // Standing links first (bundle, then attempts, then sessions): the
-      // legacy revoke would otherwise lock the attempts ahead of the bundle.
+      // Standing links first, then the single-account ones (the repository
+      // keeps that lock order).
       await connectLinkBundleRepository.revokeByIssuerToken(
         { issuerTokenId: id, workspaceId },
-        client,
-      )
-      await connectLinkRepository.revokeByIssuerToken(
-        { issuerTokenId: id },
         client,
       )
       return await workspaceApiTokenRepository.deleteByIdForWorkspace(

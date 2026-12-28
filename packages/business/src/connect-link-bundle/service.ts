@@ -14,14 +14,13 @@ import { encryptUtils } from "@chatbotx.io/encryption"
 import { createId } from "@chatbotx.io/utils"
 import { sql } from "drizzle-orm"
 import { randomToken, TOKEN_BYTES } from "../connect-link/token"
-import { connectSessionService } from "../connect-session"
 import {
   connectLinkBundleLimitReachedException,
   connectLinkBundleStaleException,
   connectLinkUnavailableException,
   notFoundException,
+  validationException,
 } from "../errors"
-import { logger } from "../logger"
 import { hashToken } from "../workspace-api-token/credentials"
 import {
   assertAddedProvidersEligible,
@@ -31,9 +30,9 @@ import {
   deriveConnectLinkBundleStatus,
   describeBundleUpdate,
   encodeCursor,
-  encryptedTokenSchema,
   normalizeName,
   normalizeProviders,
+  openBundleToken,
   resolveExpiry,
 } from "./helpers"
 import { ConnectLinkBundleHostedService } from "./hosted-service"
@@ -54,18 +53,6 @@ type ConnectLinkBundleIssuer = {
 }
 
 class ConnectLinkBundleService extends ConnectLinkBundleHostedService {
-  /** Best-effort: an audit failure must not undo an already-committed write. */
-  private async safeAudit(action: string, detail: string): Promise<void> {
-    try {
-      await this.audit(action, detail)
-    } catch (err) {
-      logger.warn(
-        { err, action },
-        "Failed to record connect link bundle audit log",
-      )
-    }
-  }
-
   /**
    * A writer passes its transaction: the count is read there, so a read that
    * fails rolls the write back instead of answering an error for a change that
@@ -102,29 +89,6 @@ class ConnectLinkBundleService extends ConnectLinkBundleHostedService {
       throw connectLinkUnavailableException()
     }
     return bundle
-  }
-
-  /**
-   * Revokes the unfinished children of a locked bundle (only `providers` when
-   * given), even mid-OAuth, and cancels their sessions in one batch that
-   * erases both the authorization and the pending next step.
-   */
-  private async revokeChildren(
-    input: {
-      workspaceId: string
-      bundleId: string
-      providers?: IntegrationType[]
-      /** An untick or a turn-off keeps the browsers' cookie, so they are told why. */
-      keepBrowserNonce?: boolean
-    },
-    tx: DatabaseClient,
-  ): Promise<void> {
-    const { sessionIds } =
-      await connectLinkBundleRepository.revokeUnfinishedChildren(input, tx)
-    await connectSessionService.cancelActiveByIds(
-      { workspaceId: input.workspaceId, ids: sessionIds },
-      tx,
-    )
   }
 
   private async sealToken(input: {
@@ -248,12 +212,7 @@ class ConnectLinkBundleService extends ConnectLinkBundleHostedService {
     if (!sealed) {
       return null
     }
-    const { token } = await encryptUtils.decryptObject(
-      sealed,
-      encryptedTokenSchema,
-      connectLinkBundleTokenAad(input.workspaceId, input.id),
-    )
-    return token
+    return await openBundleToken(sealed, input)
   }
 
   /**
@@ -285,6 +244,7 @@ class ConnectLinkBundleService extends ConnectLinkBundleHostedService {
       workspaceId: input.workspaceId,
       bundleIds: page.map((row) => row.id),
     })
+    const last = page.at(-1)
     return {
       data: page.map(({ rank: _rank, ...bundle }) => ({
         bundle,
@@ -292,9 +252,7 @@ class ConnectLinkBundleService extends ConnectLinkBundleHostedService {
         connectedAccountCount: counts.get(bundle.id) ?? 0,
       })),
       nextCursor:
-        rows.length > limit && page.length > 0
-          ? encodeCursor({ ...(page.at(-1) as (typeof page)[number]), asOf })
-          : null,
+        rows.length > limit && last ? encodeCursor({ ...last, asOf }) : null,
     }
   }
 
@@ -334,6 +292,9 @@ class ConnectLinkBundleService extends ConnectLinkBundleHostedService {
     providers?: readonly IntegrationType[]
     eligibleProviders?: readonly IntegrationType[]
   }): Promise<ConnectLinkBundleView> {
+    if (input.name === undefined && input.providers === undefined) {
+      throw validationException("name", "Provide `name` or `providers`.")
+    }
     const { before, view } = await db.transaction(async (tx) => {
       const bundle = await this.lockActive(input, tx)
       if (bundle.revision !== input.expectedRevision) {
@@ -352,7 +313,7 @@ class ConnectLinkBundleService extends ConnectLinkBundleHostedService {
           (provider) => !providers.includes(provider),
         )
         if (removed.length > 0) {
-          await this.revokeChildren(
+          await connectLinkBundleRepository.revokeUnfinishedChildren(
             {
               workspaceId: bundle.workspaceId,
               bundleId: bundle.id,
@@ -401,7 +362,7 @@ class ConnectLinkBundleService extends ConnectLinkBundleHostedService {
       if (bundle.revision !== input.expectedRevision) {
         throw connectLinkBundleStaleException()
       }
-      await this.revokeChildren(
+      await connectLinkBundleRepository.revokeUnfinishedChildren(
         { workspaceId: bundle.workspaceId, bundleId: bundle.id },
         tx,
       )
@@ -454,7 +415,7 @@ class ConnectLinkBundleService extends ConnectLinkBundleHostedService {
       }
       // The cookies stay: a browser returning from a provider is told the link
       // is turned off. The address itself is unreadable once it is off.
-      await this.revokeChildren(
+      await connectLinkBundleRepository.revokeUnfinishedChildren(
         {
           workspaceId: bundle.workspaceId,
           bundleId: bundle.id,

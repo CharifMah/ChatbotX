@@ -10,9 +10,8 @@ import {
   resolveConnectableLinkProviders,
   resolveLinkProviderCandidates,
 } from "../lib/connectable-link-providers"
-import { NO_STORE_CACHE_CONTROL } from "../lib/no-store"
 import {
-  toConnectLinkBundleDetail,
+  toConnectLinkBundlePrivateDetail,
   toConnectLinkBundleResource,
 } from "../lib/to-bundle-resource"
 import {
@@ -81,8 +80,8 @@ export const connectLinkBundlesAuthenticatedAPI = {
     )
     .output(connectLinkBundlePrivateDetailResource)
     .handler(async ({ context, input }) => {
-      context.resHeaders?.set("Cache-Control", NO_STORE_CACHE_CONTROL)
-      const [view, { connectable, notSetUp }, shareUrl] = await Promise.all([
+      context.resHeaders?.set("Cache-Control", "no-store")
+      const [view, candidates, shareUrl] = await Promise.all([
         connectLinkBundleService.get({
           id: input.id,
           workspaceId: input.workspaceId,
@@ -91,16 +90,12 @@ export const connectLinkBundlesAuthenticatedAPI = {
         resolveBundleShareUrl(context.workspace),
       ])
       const token = await connectLinkBundleService.revealToken(view.bundle)
-      return {
-        ...toConnectLinkBundleDetail({
-          view,
-          eligibleProviders: connectable,
-          shareUrl,
-          token,
-        }),
-        connectableProviders: connectable,
-        notSetUpProviders: notSetUp,
-      }
+      return toConnectLinkBundlePrivateDetail({
+        view,
+        candidates,
+        shareUrl,
+        token,
+      })
     }),
 
   create: authorizedAPI
@@ -118,10 +113,9 @@ export const connectLinkBundlesAuthenticatedAPI = {
     )
     .output(connectLinkBundlePrivateDetailResource)
     .handler(async ({ context, input }) => {
-      context.resHeaders?.set("Cache-Control", NO_STORE_CACHE_CONTROL)
-      const { connectable, notSetUp } = await resolveLinkProviderCandidates(
-        input.workspaceId,
-      )
+      context.resHeaders?.set("Cache-Control", "no-store")
+      const candidates = await resolveLinkProviderCandidates(input.workspaceId)
+      const { connectable } = candidates
       if (connectable.length === 0) {
         throw connectLinkNoChannelAvailableException()
       }
@@ -135,16 +129,12 @@ export const connectLinkBundlesAuthenticatedAPI = {
         expiresInDays: null,
         issuerUserId: context.user.id,
       })
-      return {
-        ...toConnectLinkBundleDetail({
-          view,
-          eligibleProviders: connectable,
-          shareUrl,
-          token,
-        }),
-        connectableProviders: connectable,
-        notSetUpProviders: notSetUp,
-      }
+      return toConnectLinkBundlePrivateDetail({
+        view,
+        candidates,
+        shareUrl,
+        token,
+      })
     }),
 
   update: authorizedAPI
@@ -191,10 +181,10 @@ export const connectLinkBundlesAuthenticatedAPI = {
     )
     .output(connectLinkBundlePrivateDetailResource)
     .handler(async ({ context, input }) => {
-      context.resHeaders?.set("Cache-Control", NO_STORE_CACHE_CONTROL)
+      context.resHeaders?.set("Cache-Control", "no-store")
       // Everything the response needs is read BEFORE the mutation: a lookup that
       // failed afterwards would answer an error for a rotate that committed.
-      const [{ connectable, notSetUp }, shareUrl] = await Promise.all([
+      const [candidates, shareUrl] = await Promise.all([
         resolveLinkProviderCandidates(input.workspaceId),
         resolveBundleShareUrl(context.workspace),
       ])
@@ -203,16 +193,12 @@ export const connectLinkBundlesAuthenticatedAPI = {
         workspaceId: input.workspaceId,
         expectedRevision: input.expectedRevision,
       })
-      return {
-        ...toConnectLinkBundleDetail({
-          view,
-          eligibleProviders: connectable,
-          shareUrl,
-          token,
-        }),
-        connectableProviders: connectable,
-        notSetUpProviders: notSetUp,
-      }
+      return toConnectLinkBundlePrivateDetail({
+        view,
+        candidates,
+        shareUrl,
+        token,
+      })
     }),
 
   revoke: authorizedAPI

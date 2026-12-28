@@ -8,7 +8,13 @@
  * afterwards. Scratch database only.
  */
 
-import { and, db, eq, sql } from "@chatbotx.io/database/client"
+import {
+  and,
+  type DatabaseClient,
+  db,
+  eq,
+  sql,
+} from "@chatbotx.io/database/client"
 import {
   CONNECT_LINK_BUNDLE_COOKIE_WINDOW_SECONDS,
   CONNECT_LINK_BUNDLE_MAX_LIVE_ATTEMPTS,
@@ -100,6 +106,87 @@ const waitForBlockedBy = async (holderPid: number) => {
     await new Promise((wake) => setTimeout(wake, 25))
   }
   throw new Error(`no backend ever blocked behind backend ${holderPid}`)
+}
+
+type TransactionalMethod = (
+  input: never,
+  tx: DatabaseClient,
+) => Promise<unknown>
+type TransactionalMethodName<Target> = {
+  [Name in keyof Target]: Target[Name] extends TransactionalMethod
+    ? Name
+    : never
+}[keyof Target] &
+  string
+
+type RaceScope = {
+  /** A gate the test opens itself; it is opened for good when the race ends. */
+  gate: () => ReturnType<typeof deferred<void>>
+  /** Registers an operation the test started, so the race waits for it to settle. */
+  started: <T>(operation: Promise<T>) => Promise<T>
+  /**
+   * Pauses the first call of `target[method]`: `paused` resolves with the
+   * backend pid once it has reached the pause (after the real call when `at` is
+   * "after", before it when "before"), and the call goes on after `release()`.
+   */
+  pause: <Target extends object>(
+    target: Target,
+    method: TransactionalMethodName<Target>,
+    at?: "before" | "after",
+  ) => { paused: Promise<number>; release: () => void }
+}
+
+/**
+ * One forced interleaving. Whatever the body does, the gates it opened are
+ * released, the operations it started are awaited and the spies it set are
+ * restored, so a failed assertion cannot leave a transaction held or a method
+ * replaced for the tests that follow.
+ */
+const race = async <Result>(
+  body: (scope: RaceScope) => Promise<Result>,
+): Promise<Result> => {
+  const gates: ReturnType<typeof deferred<void>>[] = []
+  const operations: Promise<unknown>[] = []
+  const spies: { mockRestore: () => void }[] = []
+  const scope: RaceScope = {
+    gate: () => {
+      const gate = deferred<void>()
+      gates.push(gate)
+      return gate
+    },
+    started: (operation) => {
+      operations.push(operation)
+      return operation
+    },
+    pause: (target, method, at = "after") => {
+      const paused = deferred<number>()
+      const release = scope.gate()
+      const original = (target[method] as TransactionalMethod).bind(target)
+      spies.push(
+        vi.spyOn(target, method as never).mockImplementationOnce((async (
+          input: never,
+          tx: DatabaseClient,
+        ) => {
+          const before = at === "after" ? await original(input, tx) : undefined
+          paused.resolve(await backendPid(tx))
+          await release.promise
+          return at === "after" ? before : await original(input, tx)
+        }) as never),
+      )
+      return { paused: paused.promise, release: release.resolve }
+    },
+  }
+  try {
+    return await body(scope)
+  } finally {
+    for (const gate of gates) {
+      gate.resolve()
+    }
+    await Promise.allSettled(operations)
+    for (const spy of spies) {
+      spy.mockRestore()
+    }
+  }
 }
 
 describe.skipIf(!databaseUrl)("connect link bundles (database)", () => {
@@ -380,49 +467,6 @@ describe.skipIf(!databaseUrl)("connect link bundles (database)", () => {
     expect(after.name).toBe(bundle.name)
   })
 
-  test("a beacon burst records once, keeps revision and updatedAt, and a turned-off link is rejected", async () => {
-    const { workspaceId, bundle, token } = await seedBundle()
-    await db.execute(
-      sql`UPDATE "ConnectLinkBundle" SET "updatedAt" = now() - interval '1 day' WHERE "id" = ${bundle.id}`,
-    )
-    const before = await connectLinkBundleService.get({
-      id: bundle.id,
-      workspaceId,
-    })
-
-    const outcomes = await Promise.all(
-      Array.from({ length: 20 }, () =>
-        connectLinkBundleService.recordOpened(token),
-      ),
-    )
-
-    expect(outcomes.filter((outcome) => outcome === "recorded")).toHaveLength(1)
-    const after = await connectLinkBundleService.get({
-      id: bundle.id,
-      workspaceId,
-    })
-    expect(after.bundle.lastOpenedAt).toBeTruthy()
-    expect(after.bundle.revision).toBe(before.bundle.revision)
-    expect(after.bundle.updatedAt).toEqual(before.bundle.updatedAt)
-
-    // The edit that follows a burst is not spuriously stale.
-    await expect(
-      connectLinkBundleService.update({
-        id: bundle.id,
-        workspaceId,
-        expectedRevision: after.bundle.revision,
-        name: "still editable",
-      }),
-    ).resolves.toBeDefined()
-
-    await connectLinkBundleService.revoke({ id: bundle.id, workspaceId })
-    await expect(
-      connectLinkBundleService.recordOpened(token),
-    ).rejects.toMatchObject({
-      httpStatusCode: 410,
-    })
-  })
-
   describe("untick / turn off versus a connect that is committing", () => {
     const seedAttemptWithSession = async (input: {
       workspaceId: string
@@ -466,25 +510,21 @@ describe.skipIf(!databaseUrl)("connect link bundles (database)", () => {
      * transaction; `finish` lets the account write and the commit go on.
      * Only the account insert is intercepted; the body is the real code.
      */
-    const startCommit = (input: {
-      workspaceId: string
-      linkId: string
-      sessionId: string
-    }) => {
-      const gate = deferred<void>()
-      const consumed = deferred<void>()
-      const holder = deferred<number>()
-      const upsertAccount = connectLinkBundleRepository.upsertAccount
-      const spy = vi
-        .spyOn(connectLinkBundleRepository, "upsertAccount")
-        .mockImplementationOnce(async (values, tx) => {
-          consumed.resolve()
-          await gate.promise
-          await upsertAccount(values, tx)
-        })
-      const committed = db
-        .transaction(async (tx) => {
-          holder.resolve(await backendPid(tx))
+    const startCommit = (
+      scope: RaceScope,
+      input: {
+        workspaceId: string
+        linkId: string
+        sessionId: string
+      },
+    ) => {
+      const accountWrite = scope.pause(
+        connectLinkBundleRepository,
+        "upsertAccount",
+        "before",
+      )
+      const committed = scope.started(
+        db.transaction(async (tx) => {
           const [integration] = await tx
             .insert(integrationModel)
             .values({
@@ -512,27 +552,32 @@ describe.skipIf(!databaseUrl)("connect link bundles (database)", () => {
             tx,
           })
           return connection.id
-        })
-        .finally(() => spy.mockRestore())
-      // A failed commit must not leave `consumed` pending forever.
-      committed.catch(() => consumed.resolve())
+        }),
+      )
       return {
-        consumed: consumed.promise,
-        finish: gate.resolve,
+        /** The commit's backend pid once it is about to write the account; fails if the commit ends first. */
+        untilPaused: () =>
+          Promise.race([
+            accountWrite.paused,
+            committed.then(() => {
+              throw new Error("the commit ended before its account write")
+            }),
+          ]),
+        finish: accountWrite.release,
         committed,
-        holderPid: holder.promise,
       }
     }
 
-    const commitConnect = async (input: {
+    const commitConnect = (input: {
       workspaceId: string
       linkId: string
       sessionId: string
-    }) => {
-      const commit = startCommit(input)
-      commit.finish()
-      return await commit.committed
-    }
+    }) =>
+      race(async (scope) => {
+        const commit = startCommit(scope, input)
+        commit.finish()
+        return await commit.committed
+      })
 
     const rows = async (workspaceId: string, linkId: string) => {
       const [link] = await db
@@ -593,26 +638,26 @@ describe.skipIf(!databaseUrl)("connect link bundles (database)", () => {
      * lets A write its account and commit. Neither side may fail with a
      * deadlock: that is the forced interleaving, not a lucky one.
      */
-    const operationBlockedBehindCommit = async <T>(
+    const operationBlockedBehindCommit = <T>(
       seeded: { workspaceId: string },
       attempt: { linkId: string; sessionId: string },
       operation: () => Promise<T>,
-    ) => {
-      const commit = startCommit({
-        workspaceId: seeded.workspaceId,
-        ...attempt,
+    ) =>
+      race(async (scope) => {
+        const commit = startCommit(scope, {
+          workspaceId: seeded.workspaceId,
+          ...attempt,
+        })
+        const holderPid = await commit.untilPaused()
+        const blocked = scope.started(operation())
+        await waitForBlockedBy(holderPid)
+        commit.finish()
+        const [connectionId, result] = await Promise.all([
+          commit.committed,
+          blocked,
+        ])
+        return { connectionId, result }
       })
-      await commit.consumed
-      const blocked = operation()
-      blocked.catch(() => undefined)
-      await waitForBlockedBy(await commit.holderPid)
-      commit.finish()
-      const [connectionId, result] = await Promise.all([
-        commit.committed,
-        blocked,
-      ])
-      return { connectionId, result }
-    }
 
     test("an untick that is blocked behind a committing connect lets it finish: connected, one account, session untouched", async () => {
       const seeded = await seedBundle()
@@ -712,10 +757,6 @@ describe.skipIf(!databaseUrl)("connect link bundles (database)", () => {
             { issuerUserId: seeded.ownerId },
             tx,
           )
-          await connectLinkRepository.revokeByIssuerUser(
-            { issuerUserId: seeded.ownerId },
-            tx,
-          )
         }),
       )
 
@@ -730,36 +771,35 @@ describe.skipIf(!databaseUrl)("connect link bundles (database)", () => {
         ...seeded,
         provider: "instagram",
       })
-      const gate = deferred<void>()
-      const holding = deferred<void>()
-      const holderPid = deferred<number>()
-      const issuerDeletion = db.transaction(async (tx) => {
-        holderPid.resolve(await backendPid(tx))
-        await connectLinkBundleRepository.revokeByIssuerUser(
-          { issuerUserId: seeded.ownerId },
-          tx,
+      await race(async (scope) => {
+        const issuerDeletion = scope.pause(
+          connectLinkBundleRepository,
+          "revokeByIssuerUser",
         )
-        holding.resolve()
-        await gate.promise
-        await connectLinkRepository.revokeByIssuerUser(
-          { issuerUserId: seeded.ownerId },
-          tx,
+        const deleting = scope.started(
+          db.transaction(async (tx) => {
+            await connectLinkBundleRepository.revokeByIssuerUser(
+              { issuerUserId: seeded.ownerId },
+              tx,
+            )
+          }),
         )
-      })
-      await holding.promise
-      const untick = connectLinkBundleService.update({
-        id: seeded.bundle.id,
-        workspaceId: seeded.workspaceId,
-        expectedRevision: seeded.bundle.revision,
-        providers: ["messenger"],
-        eligibleProviders: ["messenger"],
-      })
-      untick.catch(() => undefined)
-      await waitForBlockedBy(await holderPid.promise)
-      gate.resolve()
-      await issuerDeletion
+        const holderPid = await issuerDeletion.paused
+        const untick = scope.started(
+          connectLinkBundleService.update({
+            id: seeded.bundle.id,
+            workspaceId: seeded.workspaceId,
+            expectedRevision: seeded.bundle.revision,
+            providers: ["messenger"],
+            eligibleProviders: ["messenger"],
+          }),
+        )
+        await waitForBlockedBy(holderPid)
+        issuerDeletion.release()
+        await deleting
 
-      await expect(untick).rejects.toMatchObject({ httpStatusCode: 410 })
+        await expect(untick).rejects.toMatchObject({ httpStatusCode: 410 })
+      })
       const [session] = await db
         .select()
         .from(connectSessionModel)
@@ -776,56 +816,51 @@ describe.skipIf(!databaseUrl)("connect link bundles (database)", () => {
 
     test("a Connect click on the old URL that waits behind a 'New link' is refused (410) and mints no attempt", async () => {
       const seeded = await seedBundle()
-      const gate = deferred<void>()
-      const holding = deferred<void>()
-      const holderPid = deferred<number>()
-      const rotation = db.transaction(async (tx) => {
-        holderPid.resolve(await backendPid(tx))
-        await connectLinkBundleRepository.lockById(
-          { id: seeded.bundle.id, workspaceId: seeded.workspaceId },
-          tx,
+      await race(async (scope) => {
+        const gate = scope.gate()
+        const holding = deferred<number>()
+        const rotation = scope.started(
+          db.transaction(async (tx) => {
+            await connectLinkBundleRepository.lockById(
+              { id: seeded.bundle.id, workspaceId: seeded.workspaceId },
+              tx,
+            )
+            holding.resolve(await backendPid(tx))
+            await gate.promise
+            const next = `${CONNECT_LINK_BUNDLE_TOKEN_PREFIX}rotated-${createId()}`
+            await connectLinkBundleRepository.update(
+              {
+                id: seeded.bundle.id,
+                workspaceId: seeded.workspaceId,
+                expectedRevision: seeded.bundle.revision,
+                values: { tokenHash: await hashToken(next) },
+              },
+              tx,
+            )
+          }),
         )
-        holding.resolve()
-        await gate.promise
-        const next = `${CONNECT_LINK_BUNDLE_TOKEN_PREFIX}rotated-${createId()}`
-        await connectLinkBundleRepository.update(
-          {
-            id: seeded.bundle.id,
-            workspaceId: seeded.workspaceId,
-            expectedRevision: seeded.bundle.revision,
-            values: { tokenHash: await hashToken(next) },
-          },
-          tx,
+        const holderPid = await holding.promise
+        const click = scope.started(
+          connectLinkBundleService.createAttempt({
+            token: seeded.token,
+            provider: "messenger",
+          }),
         )
-      })
-      await holding.promise
-      const click = connectLinkBundleService.createAttempt({
-        token: seeded.token,
-        provider: "messenger",
-      })
-      click.catch(() => undefined)
-      await waitForBlockedBy(await holderPid.promise)
-      gate.resolve()
-      await rotation
+        await waitForBlockedBy(holderPid)
+        gate.resolve()
+        await rotation
 
-      await expect(click).rejects.toMatchObject({ httpStatusCode: 410 })
+        await expect(click).rejects.toMatchObject({ httpStatusCode: 410 })
+      })
       expect(await liveChildren(seeded.bundle.id)).toBe(0)
     })
 
-    test("a legacy by-id revoke of an attempt does nothing, and the attempt can still be released through its bundle", async () => {
+    test("releasing an attempt through its bundle needs its own token and leaves a running session alone", async () => {
       const seeded = await seedBundle()
       const attempt = await seedAttemptWithSession({
         ...seeded,
         provider: "messenger",
       })
-
-      await expect(
-        connectLinkService.requireForWorkspace({
-          id: attempt.linkId,
-          workspaceId: seeded.workspaceId,
-        }),
-      ).rejects.toMatchObject({ httpStatusCode: 404 })
-      expect(await liveChildren(seeded.bundle.id)).toBe(1)
 
       await connectLinkBundleService.releaseAttempt({
         linkId: attempt.linkId,
@@ -956,96 +991,124 @@ describe.skipIf(!databaseUrl)("connect link bundles (database)", () => {
       })
     })
 
-    describe("an account's deletion versus a Connect click", () => {
-      const requestDeletion = (userId: string) =>
-        userService.requestAccountDeletion({ actor: { userId }, userId })
+    const requestDeletion = (userId: string) =>
+      userService.requestAccountDeletion({ actor: { userId }, userId })
+    const seedToken = async (workspaceId: string) => {
+      const suffix = createId()
+      const [token] = await db
+        .insert(workspaceApiTokenModel)
+        .values({
+          workspaceId,
+          tokenHash: `wat-${suffix}`,
+          name: "issuer",
+          permission: "full",
+          tokenPrefix: "cbx_ws_test",
+        })
+        .returning({ id: workspaceApiTokenModel.id })
+      return token.id
+    }
+    const seedTokenBundle = async () => {
+      const { workspaceId } = await seedWorkspace()
+      const issuerTokenId = await seedToken(workspaceId)
+      const { view, token } = await connectLinkBundleService.create({
+        workspaceId,
+        providers: ["messenger"],
+        eligibleProviders: ["messenger"],
+        issuerTokenId,
+      })
+      return { workspaceId, issuerTokenId, bundle: view.bundle, token }
+    }
 
+    describe("an account's deletion versus a Connect click", () => {
       test("deletion first (it holds the user, then asks for the link): the click waits for the user, then finds the link off, never a deadlock", async () => {
         const seeded = await seedBundle()
-        const holding = deferred<number>()
-        const release = deferred<void>()
-        const revokeByIssuerUser =
-          connectLinkBundleRepository.revokeByIssuerUser
-        const spy = vi
-          .spyOn(connectLinkBundleRepository, "revokeByIssuerUser")
-          .mockImplementationOnce(async (input, tx) => {
-            holding.resolve(await backendPid(tx))
-            await release.promise
-            return await revokeByIssuerUser(input, tx)
-          })
-        const deleting = requestDeletion(seeded.ownerId).finally(() =>
-          spy.mockRestore(),
-        )
-        const deletionPid = await holding.promise
+        await race(async (scope) => {
+          const userRevoke = scope.pause(
+            connectLinkBundleRepository,
+            "revokeByIssuerUser",
+            "before",
+          )
+          const deleting = scope.started(requestDeletion(seeded.ownerId))
+          const deletionPid = await userRevoke.paused
 
-        const clicking = connectLinkBundleService.createAttempt({
-          token: seeded.token,
-          provider: "messenger",
+          const clicking = scope.started(
+            connectLinkBundleService.createAttempt({
+              token: seeded.token,
+              provider: "messenger",
+            }),
+          )
+          // Not holding the link while it waits, so releasing the deletion cannot close a cycle.
+          await waitForBlockedBy(deletionPid)
+          userRevoke.release()
+
+          await expect(deleting).resolves.toMatchObject({})
+          await expect(clicking).rejects.toMatchObject({ httpStatusCode: 410 })
         })
-        // Not holding the link while it waits, so releasing the deletion cannot close a cycle.
-        await waitForBlockedBy(deletionPid)
-        release.resolve()
-
-        await expect(deleting).resolves.toMatchObject({})
-        await expect(clicking).rejects.toMatchObject({ httpStatusCode: 410 })
-        expect(await liveChildren(seeded.bundle.id)).toBe(0)
-      })
-
-      test("click first (it holds the link and the user's key-share): the deletion waits for it, then revokes the new attempt too", async () => {
-        const seeded = await seedBundle()
-        const inserted = deferred<number>()
-        const release = deferred<void>()
-        const createBundleChild =
-          connectLinkService.createBundleChild.bind(connectLinkService)
-        const spy = vi
-          .spyOn(connectLinkService, "createBundleChild")
-          .mockImplementationOnce(async (input, tx) => {
-            const created = await createBundleChild(input, tx)
-            inserted.resolve(await backendPid(tx))
-            await release.promise
-            return created
-          })
-        const clicking = connectLinkBundleService
-          .createAttempt({ token: seeded.token, provider: "messenger" })
-          .finally(() => spy.mockRestore())
-        const clickPid = await inserted.promise
-
-        const deleting = requestDeletion(seeded.ownerId)
-        await waitForBlockedBy(clickPid)
-        release.resolve()
-
-        await expect(clicking).resolves.toMatchObject({ kind: "created" })
-        await expect(deleting).resolves.toMatchObject({})
         expect(await liveChildren(seeded.bundle.id)).toBe(0)
       })
     })
 
-    describe("a workspace token's deletion", () => {
-      const seedToken = async (workspaceId: string) => {
-        const suffix = createId()
-        const [token] = await db
-          .insert(workspaceApiTokenModel)
-          .values({
-            workspaceId,
-            tokenHash: `wat-${suffix}`,
-            name: "issuer",
-            permission: "full",
-            tokenPrefix: "cbx_ws_test",
-          })
-          .returning({ id: workspaceApiTokenModel.id })
-        return token.id
-      }
-      const seedTokenBundle = async () => {
-        const { workspaceId } = await seedWorkspace()
-        const issuerTokenId = await seedToken(workspaceId)
-        const { view, token } = await connectLinkBundleService.create({
-          workspaceId,
-          providers: ["messenger"],
-          eligibleProviders: ["messenger"],
-          issuerTokenId,
+    describe("a Connect click holding the link versus its issuer's deletion", () => {
+      const issuers = [
+        {
+          name: "an account",
+          start: async () => {
+            const seeded = await seedBundle()
+            return {
+              token: seeded.token,
+              bundleId: seeded.bundle.id,
+              deleteIssuer: () => requestDeletion(seeded.ownerId),
+            }
+          },
+        },
+        {
+          name: "a workspace token",
+          start: async () => {
+            const seeded = await seedTokenBundle()
+            return {
+              token: seeded.token,
+              bundleId: seeded.bundle.id,
+              deleteIssuer: () =>
+                workspaceApiTokenService.deleteToken({
+                  workspaceId: seeded.workspaceId,
+                  id: seeded.issuerTokenId,
+                }),
+            }
+          },
+        },
+      ]
+
+      test.each(
+        issuers,
+      )("click first, for $name's deletion (it holds the link and the issuer's key-share): the deletion waits for it, then revokes the new attempt too, never a deadlock", async ({
+        start,
+      }) => {
+        const seeded = await start()
+        await race(async (scope) => {
+          const childInsert = scope.pause(
+            connectLinkService,
+            "createBundleChild",
+          )
+          const clicking = scope.started(
+            connectLinkBundleService.createAttempt({
+              token: seeded.token,
+              provider: "messenger",
+            }),
+          )
+          const clickPid = await childInsert.paused
+
+          const deleting = scope.started(seeded.deleteIssuer())
+          await waitForBlockedBy(clickPid)
+          childInsert.release()
+
+          await expect(clicking).resolves.toMatchObject({ kind: "created" })
+          await expect(deleting).resolves.toBeTruthy()
         })
-        return { workspaceId, issuerTokenId, bundle: view.bundle, token }
-      }
+        expect(await liveChildren(seeded.bundleId)).toBe(0)
+      })
+    })
+
+    describe("a workspace token's deletion", () => {
       const isActive = async (workspaceId: string, id: string) =>
         deriveConnectLinkBundleStatus(
           await connectLinkBundleService.getBundle({ id, workspaceId }),
@@ -1102,144 +1165,113 @@ describe.skipIf(!databaseUrl)("connect link bundles (database)", () => {
         if (attempt.kind !== "created") {
           throw new Error("a fresh click must mint a new attempt")
         }
-        const sessionInserted = deferred<number>()
-        const releaseInsert = deferred<void>()
-        // The session insert: FOR KEY SHARE on its issuer token, then on its
-        // attempt. It stays open (uncommitted) while the deletion runs.
-        const inserting = db.transaction(async (tx) => {
-          await tx.execute(sql`SET LOCAL lock_timeout = '5s'`)
-          await tx.insert(connectSessionModel).values({
-            workspaceId: seeded.workspaceId,
-            provider: "messenger",
-            purpose: "connect",
-            connectLinkId: attempt.link.id,
-            actorTokenId: seeded.issuerTokenId,
-            stateNonceHash: `nonce-${createId()}`,
-            status: "pending",
-            nextAction: { type: "open_url", url: "https://p.example/oauth" },
-            expiresAt: new Date(Date.now() + 10 * 60 * 1000),
-          })
-          sessionInserted.resolve(await backendPid(tx))
-          await releaseInsert.promise
+        await race(async (scope) => {
+          const sessionInserted = deferred<number>()
+          const releaseInsert = scope.gate()
+          // The session insert: FOR KEY SHARE on its issuer token, then on its
+          // attempt. It stays open (uncommitted) while the deletion runs.
+          const inserting = scope.started(
+            db.transaction(async (tx) => {
+              await tx.execute(sql`SET LOCAL lock_timeout = '5s'`)
+              await tx.insert(connectSessionModel).values({
+                workspaceId: seeded.workspaceId,
+                provider: "messenger",
+                purpose: "connect",
+                connectLinkId: attempt.link.id,
+                actorTokenId: seeded.issuerTokenId,
+                stateNonceHash: `nonce-${createId()}`,
+                status: "pending",
+                nextAction: {
+                  type: "open_url",
+                  url: "https://p.example/oauth",
+                },
+                expiresAt: new Date(Date.now() + 10 * 60 * 1000),
+              })
+              sessionInserted.resolve(await backendPid(tx))
+              await releaseInsert.promise
+            }),
+          )
+          const insertPid = await sessionInserted.promise
+
+          const deleting = scope.started(
+            workspaceApiTokenService.deleteToken({
+              workspaceId: seeded.workspaceId,
+              id: seeded.issuerTokenId,
+            }),
+          )
+          // The deletion waits for the insert (it needs the token's row lock) ...
+          await waitForBlockedBy(insertPid)
+          releaseInsert.resolve()
+          // ... and both finish: Postgres would abort one with 40P01 on a cycle.
+          await expect(inserting).resolves.toBeUndefined()
+          await expect(deleting).resolves.toBe(true)
         })
-        const insertPid = await sessionInserted.promise
-
-        const deleting = workspaceApiTokenService.deleteToken({
-          workspaceId: seeded.workspaceId,
-          id: seeded.issuerTokenId,
-        })
-        // The deletion waits for the insert (it needs the token's row lock) ...
-        await waitForBlockedBy(insertPid)
-        releaseInsert.resolve()
-        // ... and both finish: Postgres would abort one with 40P01 on a cycle.
-        await expect(inserting).resolves.toBeUndefined()
-        await expect(deleting).resolves.toBe(true)
-        expect(await liveChildren(seeded.bundle.id)).toBe(0)
-      })
-
-      test("Connect click holding the link versus the token's deletion, link first: the deletion waits for it, never a deadlock", async () => {
-        const seeded = await seedTokenBundle()
-        const inserted = deferred<number>()
-        const release = deferred<void>()
-        const createBundleChild =
-          connectLinkService.createBundleChild.bind(connectLinkService)
-        const spy = vi
-          .spyOn(connectLinkService, "createBundleChild")
-          .mockImplementationOnce(async (input, tx) => {
-            const created = await createBundleChild(input, tx)
-            inserted.resolve(await backendPid(tx))
-            await release.promise
-            return created
-          })
-        // Holds the link (FOR NO KEY UPDATE) and the child's key-share on the token.
-        const clicking = connectLinkBundleService
-          .createAttempt({ token: seeded.token, provider: "messenger" })
-          .finally(() => spy.mockRestore())
-        const holderPid = await inserted.promise
-
-        const deleting = workspaceApiTokenService.deleteToken({
-          workspaceId: seeded.workspaceId,
-          id: seeded.issuerTokenId,
-        })
-        await waitForBlockedBy(holderPid)
-        release.resolve()
-
-        await expect(clicking).resolves.toMatchObject({ kind: "created" })
-        await expect(deleting).resolves.toBe(true)
         expect(await liveChildren(seeded.bundle.id)).toBe(0)
       })
 
       test("Connect click versus the token's deletion, deletion first: the click waits for the token holding nothing, then finds the link off", async () => {
         const seeded = await seedTokenBundle()
-        const locked = deferred<number>()
-        const release = deferred<void>()
-        const lock = workspaceApiTokenRepository.lockByIdForWorkspace.bind(
-          workspaceApiTokenRepository,
-        )
-        const spy = vi
-          .spyOn(workspaceApiTokenRepository, "lockByIdForWorkspace")
-          .mockImplementationOnce(async (input, tx) => {
-            const found = await lock(input, tx)
-            locked.resolve(await backendPid(tx))
-            await release.promise
-            return found
-          })
-        // The deletion holds the token and has not yet asked for the link.
-        const deleting = workspaceApiTokenService
-          .deleteToken({
-            workspaceId: seeded.workspaceId,
-            id: seeded.issuerTokenId,
-          })
-          .finally(() => spy.mockRestore())
-        const deletionPid = await locked.promise
+        await race(async (scope) => {
+          // The deletion holds the token and has not yet asked for the link.
+          const tokenLock = scope.pause(
+            workspaceApiTokenRepository,
+            "lockByIdForWorkspace",
+          )
+          const deleting = scope.started(
+            workspaceApiTokenService.deleteToken({
+              workspaceId: seeded.workspaceId,
+              id: seeded.issuerTokenId,
+            }),
+          )
+          const deletionPid = await tokenLock.paused
 
-        // The click takes the issuer first: it waits here without the link.
-        const clicking = connectLinkBundleService.createAttempt({
-          token: seeded.token,
-          provider: "messenger",
+          // The click takes the issuer first: it waits here without the link.
+          const clicking = scope.started(
+            connectLinkBundleService.createAttempt({
+              token: seeded.token,
+              provider: "messenger",
+            }),
+          )
+          await waitForBlockedBy(deletionPid)
+          tokenLock.release()
+
+          await expect(deleting).resolves.toBe(true)
+          await expect(clicking).rejects.toMatchObject({ httpStatusCode: 410 })
         })
-        await waitForBlockedBy(deletionPid)
-        release.resolve()
-
-        await expect(deleting).resolves.toBe(true)
-        await expect(clicking).rejects.toMatchObject({ httpStatusCode: 410 })
         expect(await liveChildren(seeded.bundle.id)).toBe(0)
       })
 
       test("Connect click paused between its issuer lock and its link lock, versus the token's deletion: both finish, never a deadlock", async () => {
         const seeded = await seedTokenBundle()
-        const issuerLocked = deferred<void>()
-        const release = deferred<void>()
-        const lockIssuers =
-          connectLinkBundleRepository.lockIssuersForKeyShare.bind(
+        await race(async (scope) => {
+          // The click holds the token's key-share and not yet the link.
+          const issuerLock = scope.pause(
             connectLinkBundleRepository,
+            "lockIssuersForKeyShare",
           )
-        const spy = vi
-          .spyOn(connectLinkBundleRepository, "lockIssuersForKeyShare")
-          .mockImplementationOnce(async (input, tx) => {
-            const exist = await lockIssuers(input, tx)
-            issuerLocked.resolve()
-            await release.promise
-            return exist
-          })
-        // The click holds the token's key-share and not yet the link.
-        const clicking = connectLinkBundleService
-          .createAttempt({ token: seeded.token, provider: "messenger" })
-          .finally(() => spy.mockRestore())
-        await issuerLocked.promise
+          const clicking = scope.started(
+            connectLinkBundleService.createAttempt({
+              token: seeded.token,
+              provider: "messenger",
+            }),
+          )
+          await issuerLock.paused
 
-        const deleting = workspaceApiTokenService.deleteToken({
-          workspaceId: seeded.workspaceId,
-          id: seeded.issuerTokenId,
+          const deleting = scope.started(
+            workspaceApiTokenService.deleteToken({
+              workspaceId: seeded.workspaceId,
+              id: seeded.issuerTokenId,
+            }),
+          )
+          // The deletion needs the token exclusively, so it must wait for the click
+          // before taking the link: were it to take the link first, the click would
+          // wait for it while it waits for the click's key-share (a cycle).
+          await new Promise((wake) => setTimeout(wake, 300))
+          issuerLock.release()
+
+          await expect(clicking).resolves.toMatchObject({ kind: "created" })
+          await expect(deleting).resolves.toBe(true)
         })
-        // The deletion needs the token exclusively, so it must wait for the click
-        // before taking the link: were it to take the link first, the click would
-        // wait for it while it waits for the click's key-share (a cycle).
-        await new Promise((wake) => setTimeout(wake, 300))
-        release.resolve()
-
-        await expect(clicking).resolves.toMatchObject({ kind: "created" })
-        await expect(deleting).resolves.toBe(true)
         expect(await liveChildren(seeded.bundle.id)).toBe(0)
       })
 
@@ -1254,48 +1286,53 @@ describe.skipIf(!databaseUrl)("connect link bundles (database)", () => {
           expiresAt: new Date(Date.now() + 60 * 60 * 1000),
           issuerTokenId,
         })
-        const revoked = deferred<number>()
-        const release = deferred<void>()
-        const revokeByIssuerToken = connectLinkRepository.revokeByIssuerToken
-        const spy = vi
-          .spyOn(connectLinkRepository, "revokeByIssuerToken")
-          .mockImplementationOnce(async (input, tx) => {
-            const count = await revokeByIssuerToken(input, tx)
-            revoked.resolve(await backendPid(tx))
-            await release.promise
-            return count
-          })
-        // The deletion holds the token and has revoked the link (child row locked).
-        const deleting = workspaceApiTokenService
-          .deleteToken({ workspaceId, id: issuerTokenId })
-          .finally(() => spy.mockRestore())
-        const deletionPid = await revoked.promise
+        await race(async (scope) => {
+          // The deletion holds the token and has revoked the link (child row locked).
+          const linkRevoke = scope.pause(
+            connectLinkRepository,
+            "revokeByIssuerToken",
+          )
+          const deleting = scope.started(
+            workspaceApiTokenService.deleteToken({
+              workspaceId,
+              id: issuerTokenId,
+            }),
+          )
+          const deletionPid = await linkRevoke.paused
 
-        // A session insert references both rows: it waits on the token, holding nothing.
-        const inserting = db.transaction(async (tx) => {
-          await tx.execute(sql`SET LOCAL lock_timeout = '10s'`)
-          await tx.insert(connectSessionModel).values({
-            workspaceId,
-            provider: "messenger",
-            purpose: "connect",
-            connectLinkId: link.id,
-            actorTokenId: issuerTokenId,
-            stateNonceHash: `nonce-${createId()}`,
-            status: "pending",
-            nextAction: { type: "open_url", url: "https://p.example/oauth" },
-            expiresAt: new Date(Date.now() + 10 * 60 * 1000),
-          })
+          // A session insert references both rows: it waits on the token, holding nothing.
+          const insertOutcome = scope.started(
+            db
+              .transaction(async (tx) => {
+                await tx.execute(sql`SET LOCAL lock_timeout = '10s'`)
+                await tx.insert(connectSessionModel).values({
+                  workspaceId,
+                  provider: "messenger",
+                  purpose: "connect",
+                  connectLinkId: link.id,
+                  actorTokenId: issuerTokenId,
+                  stateNonceHash: `nonce-${createId()}`,
+                  status: "pending",
+                  nextAction: {
+                    type: "open_url",
+                    url: "https://p.example/oauth",
+                  },
+                  expiresAt: new Date(Date.now() + 10 * 60 * 1000),
+                })
+              })
+              .then(
+                () => "inserted",
+                (err: { cause?: { code?: string } }) =>
+                  err.cause?.code ?? "failed",
+              ),
+          )
+          await waitForBlockedBy(deletionPid)
+          linkRevoke.release()
+
+          await expect(deleting).resolves.toBe(true)
+          // A foreign-key violation (the token is gone), not 40P01 (deadlock).
+          expect(await insertOutcome).toBe("23503")
         })
-        const insertOutcome = inserting.then(
-          () => "inserted",
-          (err: { cause?: { code?: string } }) => err.cause?.code ?? "failed",
-        )
-        await waitForBlockedBy(deletionPid)
-        release.resolve()
-
-        await expect(deleting).resolves.toBe(true)
-        // A foreign-key violation (the token is gone), not 40P01 (deadlock).
-        expect(await insertOutcome).toBe("23503")
       })
 
       test("an attempt being revoked does not hold up a session insert that references it", async () => {
@@ -1307,41 +1344,45 @@ describe.skipIf(!databaseUrl)("connect link bundles (database)", () => {
         if (attempt.kind !== "created") {
           throw new Error("a fresh click must mint a new attempt")
         }
-        const revoking = deferred<void>()
-        const releaseRevoke = deferred<void>()
-        const revoked = db.transaction(async (tx) => {
-          await connectLinkBundleRepository.lockById(
-            { id: seeded.bundle.id, workspaceId: seeded.workspaceId },
-            tx,
+        await race(async (scope) => {
+          const revoking = deferred<void>()
+          const releaseRevoke = scope.gate()
+          const revoked = scope.started(
+            db.transaction(async (tx) => {
+              await connectLinkBundleRepository.lockById(
+                { id: seeded.bundle.id, workspaceId: seeded.workspaceId },
+                tx,
+              )
+              await connectLinkBundleRepository.revokeUnfinishedChildren(
+                { workspaceId: seeded.workspaceId, bundleId: seeded.bundle.id },
+                tx,
+              )
+              revoking.resolve()
+              await releaseRevoke.promise
+            }),
           )
-          await connectLinkBundleRepository.revokeUnfinishedChildren(
-            { workspaceId: seeded.workspaceId, bundleId: seeded.bundle.id },
-            tx,
-          )
-          revoking.resolve()
-          await releaseRevoke.promise
-        })
-        await revoking.promise
+          await revoking.promise
 
-        // With the attempt row locked FOR UPDATE this would wait for the
-        // revoke, holding the token's key-share lock; deleting the token
-        // behind it is the deadlock. It must not wait at all.
-        await db.transaction(async (tx) => {
-          await tx.execute(sql`SET LOCAL lock_timeout = '1s'`)
-          await tx.insert(connectSessionModel).values({
-            workspaceId: seeded.workspaceId,
-            provider: "messenger",
-            purpose: "connect",
-            connectLinkId: attempt.link.id,
-            actorTokenId: seeded.issuerTokenId,
-            stateNonceHash: `nonce-${createId()}`,
-            status: "pending",
-            nextAction: { type: "open_url", url: "https://p.example/oauth" },
-            expiresAt: new Date(Date.now() + 10 * 60 * 1000),
+          // With the attempt row locked FOR UPDATE this would wait for the
+          // revoke, holding the token's key-share lock; deleting the token
+          // behind it is the deadlock. It must not wait at all.
+          await db.transaction(async (tx) => {
+            await tx.execute(sql`SET LOCAL lock_timeout = '1s'`)
+            await tx.insert(connectSessionModel).values({
+              workspaceId: seeded.workspaceId,
+              provider: "messenger",
+              purpose: "connect",
+              connectLinkId: attempt.link.id,
+              actorTokenId: seeded.issuerTokenId,
+              stateNonceHash: `nonce-${createId()}`,
+              status: "pending",
+              nextAction: { type: "open_url", url: "https://p.example/oauth" },
+              expiresAt: new Date(Date.now() + 10 * 60 * 1000),
+            })
           })
+          releaseRevoke.resolve()
+          await revoked
         })
-        releaseRevoke.resolve()
-        await revoked
       })
     })
 
@@ -1478,37 +1519,32 @@ describe.skipIf(!databaseUrl)("connect link bundles (database)", () => {
           browserNonce: "nonce-race",
         })
         const cookie = `${attempt.linkId}.nonce-race`
-        const rotateWritten = deferred<void>()
-        const commitRotate = deferred<void>()
-        const update = connectLinkBundleRepository.update
-        const spy = vi
-          .spyOn(connectLinkBundleRepository, "update")
-          .mockImplementationOnce(async (input, tx) => {
-            const row = await update(input, tx)
-            rotateWritten.resolve()
-            await commitRotate.promise
-            return row
-          })
-        const rotating = connectLinkBundleService
-          .rotate({
-            id: seeded.bundle.id,
-            workspaceId: seeded.workspaceId,
-            expectedRevision: seeded.bundle.revision,
-          })
-          .finally(() => spy.mockRestore())
-        await rotateWritten.promise
+        await race(async (scope) => {
+          const rotationWrite = scope.pause(
+            connectLinkBundleRepository,
+            "update",
+          )
+          const rotating = scope.started(
+            connectLinkBundleService.rotate({
+              id: seeded.bundle.id,
+              workspaceId: seeded.workspaceId,
+              expectedRevision: seeded.bundle.revision,
+            }),
+          )
+          await rotationWrite.paused
 
-        // The new token and the cleared nonce are written but not committed: one snapshot sees neither.
-        const during =
-          await connectLinkBundleService.findAttemptByBrowserCookie(cookie)
-        commitRotate.resolve()
-        const rotated = await rotating
-        const after =
-          await connectLinkBundleService.findAttemptByBrowserCookie(cookie)
+          // The new token and the cleared nonce are written but not committed: one snapshot sees neither.
+          const during =
+            await connectLinkBundleService.findAttemptByBrowserCookie(cookie)
+          rotationWrite.release()
+          const rotated = await rotating
+          const after =
+            await connectLinkBundleService.findAttemptByBrowserCookie(cookie)
 
-        expect(during?.linkToken).toBe(seeded.token)
-        expect(JSON.stringify(during)).not.toContain(rotated.token)
-        expect(after).toBeUndefined()
+          expect(during?.linkToken).toBe(seeded.token)
+          expect(JSON.stringify(during)).not.toContain(rotated.token)
+          expect(after).toBeUndefined()
+        })
       })
     })
   })

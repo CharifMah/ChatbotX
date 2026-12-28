@@ -168,7 +168,6 @@ function ConnectLinkDetailBody({
   const invalidate = useInvalidateConnectLinks()
   const reportError = useReportConnectLinkError()
   const isActive = link.status === "active"
-  const target = { id: link.id, name: link.name, revision: link.revision }
 
   // Returning the refetch keeps the save "pending" until the new revision is
   // on screen, so a quick second click cannot send the old one.
@@ -275,12 +274,12 @@ function ConnectLinkDetailBody({
         <div className="flex flex-wrap items-center gap-2">
           <NewLinkButton
             disabled={update.isPending}
-            link={target}
+            link={link}
             workspaceId={workspaceId}
           />
           <TurnOffLinkButton
             disabled={update.isPending}
-            link={target}
+            link={link}
             onTurnedOff={onBack}
             workspaceId={workspaceId}
           />

@@ -508,9 +508,8 @@ export const connectLinkBundleRepository = {
 
   /**
    * Revokes the bundle's unfinished children (only `providers` when given),
-   * including ones mid-OAuth, and returns their ids and bound sessions so the
-   * caller can cancel those in one batch. Call under `lockById`. The set is
-   * bounded by the live-attempt cap.
+   * including ones mid-OAuth, and cancels their bound sessions. Call under
+   * `lockById`. The set is bounded by the live-attempt cap.
    */
   async revokeUnfinishedChildren(
     input: {
@@ -521,14 +520,10 @@ export const connectLinkBundleRepository = {
       keepBrowserNonce?: boolean
     },
     tx: DatabaseClient,
-  ): Promise<{ linkIds: string[]; sessionIds: string[] }> {
-    const revoked = await revokeChildrenWhere(unfinishedChildren(input), tx, {
+  ): Promise<void> {
+    await revokeChildrenWhere(unfinishedChildren(input), tx, {
       keepBrowserNonce: input.keepBrowserNonce,
     })
-    return {
-      linkIds: revoked.linkIds,
-      sessionIds: revoked.sessions.map((session) => session.id),
-    }
   },
 
   /**

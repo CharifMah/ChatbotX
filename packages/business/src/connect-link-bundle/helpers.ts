@@ -1,8 +1,7 @@
 import {
-  CONNECT_LINK_BUNDLE_NAME_MAX_LENGTH,
   CONNECT_LINK_DEFAULT_TTL_DAYS,
-  CONNECT_LINK_MAX_TTL_DAYS,
   type ConnectLinkBundleStatus,
+  connectLinkBundleTokenAad,
   type IntegrationType,
 } from "@chatbotx.io/database/partials"
 import type {
@@ -10,6 +9,7 @@ import type {
   ConnectLinkBundleRank,
   ConnectLinkBundleRow,
 } from "@chatbotx.io/database/repositories"
+import { encryptUtils } from "@chatbotx.io/encryption"
 import { isBigintId } from "@chatbotx.io/utils/bigint-id"
 import { z } from "zod"
 import {
@@ -23,7 +23,20 @@ export const CONNECT_LINK_BUNDLE_TOKEN_PREFIX = "cbx_clb_"
 const DAY_MS = 24 * 60 * 60 * 1000
 const CURSOR_PATTERN = /^(\d{1,16}):([01]):(\d+)$/
 
-export const encryptedTokenSchema = z.object({ token: z.string().min(1) })
+const encryptedTokenSchema = z.object({ token: z.string().min(1) })
+
+/** Decrypts a link's stored token; the ciphertext is bound to its workspace and id. */
+export const openBundleToken = async (
+  sealed: Parameters<typeof encryptUtils.decryptObject>[0],
+  bundle: Pick<ConnectLinkBundleRow, "id" | "workspaceId">,
+): Promise<string> =>
+  (
+    await encryptUtils.decryptObject(
+      sealed,
+      encryptedTokenSchema,
+      connectLinkBundleTokenAad(bundle.workspaceId, bundle.id),
+    )
+  ).token
 
 /** Only the hash of a per-card attempt token is stored. */
 export const attemptTokenHash = (attemptToken: string) =>
@@ -49,20 +62,8 @@ export const deriveConnectLinkBundleStatus = (
 const defaultName = (now: Date): string =>
   `Link ${now.toISOString().slice(0, 10)}`
 
-export const normalizeName = (name: string | undefined, now: Date): string => {
-  const trimmed = name?.trim()
-  if (!trimmed) {
-    return defaultName(now)
-  }
-  if (trimmed.length > CONNECT_LINK_BUNDLE_NAME_MAX_LENGTH) {
-    throw validationException(
-      "name",
-      `Name must be at most ${CONNECT_LINK_BUNDLE_NAME_MAX_LENGTH} characters.`,
-      { max: CONNECT_LINK_BUNDLE_NAME_MAX_LENGTH },
-    )
-  }
-  return trimmed
-}
+export const normalizeName = (name: string | undefined, now: Date): string =>
+  name?.trim() || defaultName(now)
 
 export const resolveExpiry = (
   expiresInDays: number | null | undefined,
@@ -71,15 +72,9 @@ export const resolveExpiry = (
   if (expiresInDays === null) {
     return null
   }
-  const days = expiresInDays ?? CONNECT_LINK_DEFAULT_TTL_DAYS
-  if (!Number.isInteger(days) || days < 1 || days > CONNECT_LINK_MAX_TTL_DAYS) {
-    throw validationException(
-      "expiresInDays",
-      `Link lifetime must be between 1 and ${CONNECT_LINK_MAX_TTL_DAYS} days.`,
-      { max: CONNECT_LINK_MAX_TTL_DAYS },
-    )
-  }
-  return new Date(now.getTime() + days * DAY_MS)
+  return new Date(
+    now.getTime() + (expiresInDays ?? CONNECT_LINK_DEFAULT_TTL_DAYS) * DAY_MS,
+  )
 }
 
 /** Non-empty and deduplicated, keeping the caller's order. */

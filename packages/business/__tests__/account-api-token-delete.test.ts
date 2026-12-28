@@ -9,7 +9,6 @@ const mocks = vi.hoisted(() => {
     ),
     deleteByIdForUser: vi.fn(),
     revokeByIssuerCredential: vi.fn(async () => 1),
-    revokeBundlesByIssuerCredential: vi.fn(async () => 1),
     invalidateCacheTags: vi.fn(async () => undefined),
     audit: vi.fn(async () => undefined),
   }
@@ -23,11 +22,8 @@ vi.mock("@chatbotx.io/database/partials", () => ({
 }))
 vi.mock("@chatbotx.io/database/repositories", () => ({
   accountApiTokenRepository: { deleteByIdForUser: mocks.deleteByIdForUser },
-  connectLinkRepository: {
-    revokeByIssuerCredential: mocks.revokeByIssuerCredential,
-  },
   connectLinkBundleRepository: {
-    revokeByIssuerCredential: mocks.revokeBundlesByIssuerCredential,
+    revokeByIssuerCredential: mocks.revokeByIssuerCredential,
   },
 }))
 vi.mock("@chatbotx.io/redis", () => ({
@@ -67,15 +63,6 @@ describe("accountApiTokenService.deleteToken", () => {
       { issuerCredentialId: accountCredentialId("42") },
       mocks.tx,
     )
-    // Standing multi-channel links die with the token in the same transaction.
-    expect(mocks.revokeBundlesByIssuerCredential).toHaveBeenCalledWith(
-      { issuerCredentialId: accountCredentialId("42") },
-      mocks.tx,
-    )
-    // Bundle, then attempts: the lock order of every other writer.
-    expect(
-      mocks.revokeBundlesByIssuerCredential.mock.invocationCallOrder[0],
-    ).toBeLessThan(mocks.revokeByIssuerCredential.mock.invocationCallOrder[0])
     // The id stored on a link at issue time is the same shared helper's output.
     expect(accountCredentialId("42")).toBe("account:42")
   })
@@ -95,6 +82,5 @@ describe("accountApiTokenService.deleteToken", () => {
       accountApiTokenService.deleteToken({ userId: "u1", id: "42" }),
     ).resolves.toBe(false)
     expect(mocks.revokeByIssuerCredential).not.toHaveBeenCalled()
-    expect(mocks.revokeBundlesByIssuerCredential).not.toHaveBeenCalled()
   })
 })

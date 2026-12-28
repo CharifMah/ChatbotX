@@ -28,8 +28,8 @@ const setup = (rows: Row[]) => {
     ),
   }
   const repository = {
-    compareAndSet: vi.fn(async () => true),
-    listAfter: vi.fn(
+    compareAndSetToken: vi.fn(async () => true),
+    listTokenRowsAfter: vi.fn(
       async ({ afterId, limit }: { afterId: string | null; limit: number }) =>
         rows.filter((r) => afterId === null || r.id > afterId).slice(0, limit),
     ),
@@ -53,7 +53,7 @@ describe("rotateConnectLinkBundleTokens", () => {
       { token: "old" },
       connectLinkBundleTokenAad("ws-1", "1"),
     )
-    expect(repository.compareAndSet).toHaveBeenCalledWith({
+    expect(repository.compareAndSetToken).toHaveBeenCalledWith({
       id: "1",
       workspaceId: "ws-1",
       expected: blob("old"),
@@ -72,7 +72,7 @@ describe("rotateConnectLinkBundleTokens", () => {
     })
 
     expect(result).toMatchObject({ scanned: 1, toRotate: 0, rotated: 0 })
-    expect(repository.compareAndSet).not.toHaveBeenCalled()
+    expect(repository.compareAndSetToken).not.toHaveBeenCalled()
   })
 
   test("a dry run counts but writes nothing", async () => {
@@ -87,12 +87,12 @@ describe("rotateConnectLinkBundleTokens", () => {
 
     expect(result.toRotate).toBe(1)
     expect(crypto.encrypt).not.toHaveBeenCalled()
-    expect(repository.compareAndSet).not.toHaveBeenCalled()
+    expect(repository.compareAndSetToken).not.toHaveBeenCalled()
   })
 
   test("a token re-keyed or turned off meanwhile is left alone and counted", async () => {
     const { crypto, repository } = setup([row("1")])
-    repository.compareAndSet.mockResolvedValue(false)
+    repository.compareAndSetToken.mockResolvedValue(false)
 
     const result = await rotateConnectLinkBundleTokens({
       activeKid: "new",
@@ -133,7 +133,7 @@ describe("rotateConnectLinkBundleTokens", () => {
 
     expect(result.rotated).toBe(5)
     expect(
-      repository.listAfter.mock.calls.map(([page]) => page.afterId),
+      repository.listTokenRowsAfter.mock.calls.map(([page]) => page.afterId),
     ).toEqual([null, "2", "4"])
   })
 })
