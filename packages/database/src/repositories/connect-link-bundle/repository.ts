@@ -198,7 +198,7 @@ export const connectLinkBundleRepository = {
    * The attempt insert would take exactly this lock on them anyway, but only
    * AFTER the bundle lock; an account or token deletion locks the issuer first
    * and the bundle second, so taking the issuer first here makes the order the
-   * same everywhere. True when every named issuer still exists.
+   * same everywhere. True when every named issuer still exists (a user with a deletion request no longer counts).
    */
   async lockIssuersForKeyShare(
     input: {
@@ -209,12 +209,17 @@ export const connectLinkBundleRepository = {
     tx: DatabaseClient,
   ): Promise<boolean> {
     if (input.issuerUserId) {
-      const users = await tx
-        .select({ id: userModel.id })
+      // An account deletion only marks the row (it is purged later), so the
+      // foreign key alone would not stop a link issued during the deletion.
+      // The deletion holds this row `FOR UPDATE`, which conflicts with KEY
+      // SHARE: a waiter here re-reads the committed row (READ COMMITTED
+      // re-evaluates a locked row after the lock is released) and sees the mark.
+      const [user] = await tx
+        .select({ deletionRequestedAt: userModel.deletionRequestedAt })
         .from(userModel)
         .where(eq(userModel.id, input.issuerUserId))
         .for("key share")
-      if (users.length === 0) {
+      if (!user || user.deletionRequestedAt) {
         return false
       }
     }

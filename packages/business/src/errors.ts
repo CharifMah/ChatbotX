@@ -574,11 +574,11 @@ export const connectLinkProviderNotConnectableException = (
   return error
 }
 
-/** The account API token that issues a new link was deleted while the request ran. */
-export const issuingTokenGoneException = () =>
+/** The user, workspace token or account token that issues a new link was deleted while the request ran. */
+export const issuerCredentialGoneException = () =>
   new ChatbotXException(
-    "Invalid or missing account API token",
-    "invalidChatbotToken",
+    "The credential that issued this request is no longer valid",
+    "INVALID_CHATBOT_TOKEN",
     401,
   )
 

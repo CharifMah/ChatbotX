@@ -22,6 +22,7 @@ import {
 import {
   connectLinkBundleRepository,
   connectLinkRepository,
+  userRepository,
   workspaceApiTokenRepository,
 } from "@chatbotx.io/database/repositories"
 import {
@@ -496,11 +497,14 @@ describe.skipIf(!databaseUrl)("connect link bundles (database)", () => {
     const touch = vi.spyOn(connectLinkBundleRepository, "touchOpened")
 
     try {
-      await Promise.all(
+      // Settled, not just awaited: a failing call must not let the fixtures be
+      // deleted under the ones still running.
+      const calls = await Promise.allSettled(
         Array.from({ length: 20 }, () =>
           connectLinkBundleService.recordOpened(token),
         ),
       )
+      expect(calls.filter((call) => call.status === "rejected")).toEqual([])
       const writes = await Promise.all(
         touch.mock.results.map((result) => result.value as Promise<boolean>),
       )
@@ -1111,7 +1115,7 @@ describe.skipIf(!databaseUrl)("connect link bundles (database)", () => {
           issuerUserId: seeded.ownerId,
           issuerCredentialId: accountCredentialId(seeded.tokenId),
         })
-      const bundlesOf = async (workspaceId: string) =>
+      const bundleRowsOfWorkspace = async (workspaceId: string) =>
         await db
           .select({
             id: connectLinkBundleModel.id,
@@ -1142,11 +1146,11 @@ describe.skipIf(!databaseUrl)("connect link bundles (database)", () => {
 
           await expect(deleting).resolves.toBe(true)
           await expect(creating).rejects.toMatchObject({
-            code: "invalidChatbotToken",
+            code: "INVALID_CHATBOT_TOKEN",
             httpStatusCode: 401,
           })
         })
-        expect(await bundlesOf(seeded.workspaceId)).toEqual([])
+        expect(await bundleRowsOfWorkspace(seeded.workspaceId)).toEqual([])
       })
 
       test("create holds the token first: the deletion waits, then revokes the new link", async () => {
@@ -1171,9 +1175,150 @@ describe.skipIf(!databaseUrl)("connect link bundles (database)", () => {
           await expect(creating).resolves.toBeDefined()
           await expect(deleting).resolves.toBe(true)
         })
-        const rows = await bundlesOf(seeded.workspaceId)
+        const rows = await bundleRowsOfWorkspace(seeded.workspaceId)
         expect(rows).toHaveLength(1)
         expect(rows[0].revokedAt).not.toBeNull()
+      })
+    })
+
+    describe("an account's deletion versus a new link its user or account token issues", () => {
+      const issuers = [
+        {
+          name: "an account API token",
+          issuer: (tokenId: string, ownerId: string) => ({
+            issuerUserId: ownerId,
+            issuerCredentialId: accountCredentialId(tokenId),
+          }),
+        },
+        {
+          name: "a signed-in user",
+          issuer: (_tokenId: string, ownerId: string) => ({
+            issuerUserId: ownerId,
+          }),
+        },
+      ]
+      const seedOwnerWithToken = async () => {
+        const { workspaceId, ownerId } = await seedWorkspace()
+        const [token] = await db
+          .insert(accountApiTokenModel)
+          .values({
+            userId: ownerId,
+            name: "agency",
+            permission: "full",
+            tokenHash: `aat-${createId()}`,
+            tokenPrefix: "cbx_acc_test",
+            scopes: [],
+          })
+          .returning({ id: accountApiTokenModel.id })
+        return { workspaceId, ownerId, tokenId: token.id }
+      }
+      const rowsOf = async (workspaceId: string) =>
+        await db
+          .select({ revokedAt: connectLinkBundleModel.revokedAt })
+          .from(connectLinkBundleModel)
+          .where(eq(connectLinkBundleModel.workspaceId, workspaceId))
+
+      test.each(
+        issuers,
+      )("deletion first, for $name: the create waits for the user, is rejected, and no link exists", async ({
+        issuer,
+      }) => {
+        const seeded = await seedOwnerWithToken()
+        await race(async (scope) => {
+          const userLock = scope.pause(userRepository, "findForAccountDeletion")
+          const deleting = scope.started(requestDeletion(seeded.ownerId))
+          const deletionPid = await userLock.paused
+
+          const creating = scope.started(
+            connectLinkBundleService.create({
+              workspaceId: seeded.workspaceId,
+              providers: ["messenger"],
+              eligibleProviders: ["messenger"],
+              ...issuer(seeded.tokenId, seeded.ownerId),
+            }),
+          )
+          await waitForBlockedBy(deletionPid)
+          const rejected = expect(creating).rejects.toMatchObject({
+            code: "INVALID_CHATBOT_TOKEN",
+            httpStatusCode: 401,
+          })
+          userLock.release()
+
+          await expect(deleting).resolves.toMatchObject({})
+          await rejected
+        })
+        expect(await rowsOf(seeded.workspaceId)).toEqual([])
+      })
+
+      test.each(
+        issuers,
+      )("create first, for $name: the deletion waits for it, then revokes the new link, never a deadlock", async ({
+        issuer,
+      }) => {
+        const seeded = await seedOwnerWithToken()
+        await race(async (scope) => {
+          const issuerLock = scope.pause(
+            connectLinkBundleRepository,
+            "lockIssuersForKeyShare",
+          )
+          const creating = scope.started(
+            connectLinkBundleService.create({
+              workspaceId: seeded.workspaceId,
+              providers: ["messenger"],
+              eligibleProviders: ["messenger"],
+              ...issuer(seeded.tokenId, seeded.ownerId),
+            }),
+          )
+          const createPid = await issuerLock.paused
+
+          const deleting = scope.started(requestDeletion(seeded.ownerId))
+          await waitForBlockedBy(createPid)
+          issuerLock.release()
+
+          await expect(creating).resolves.toBeDefined()
+          await expect(deleting).resolves.toMatchObject({})
+        })
+        const rows = await rowsOf(seeded.workspaceId)
+        expect(rows).toHaveLength(1)
+        expect(rows[0].revokedAt).not.toBeNull()
+      })
+    })
+
+    describe("a workspace token's deletion versus a new link it issues", () => {
+      test("deletion first: the create waits, then is rejected with a 401, not a foreign-key error", async () => {
+        const { workspaceId } = await seedWorkspace()
+        const issuerTokenId = await seedToken(workspaceId)
+        await race(async (scope) => {
+          const revoke = scope.pause(
+            connectLinkBundleRepository,
+            "revokeByIssuerToken",
+          )
+          const deleting = scope.started(
+            workspaceApiTokenService.deleteToken({
+              workspaceId,
+              id: issuerTokenId,
+            }),
+          )
+          const deletionPid = await revoke.paused
+
+          const creating = scope.started(
+            connectLinkBundleService.create({
+              workspaceId,
+              providers: ["messenger"],
+              eligibleProviders: ["messenger"],
+              issuerTokenId,
+            }),
+          )
+          await waitForBlockedBy(deletionPid)
+          const rejected = expect(creating).rejects.toMatchObject({
+            code: "INVALID_CHATBOT_TOKEN",
+            httpStatusCode: 401,
+          })
+          revoke.release()
+
+          await expect(deleting).resolves.toBe(true)
+          await rejected
+        })
       })
     })
 

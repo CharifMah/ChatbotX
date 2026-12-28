@@ -824,6 +824,36 @@ describe.skipIf(!databaseUrl)(
         }))
     })
 
+    describe("lockIssuersForKeyShare", () => {
+      test("a user with a deletion request, or a missing issuer, is not a valid issuer", () =>
+        run(async (tx) => {
+          const { ownerId } = await seedWorkspace(tx)
+          await expect(
+            connectLinkBundleRepository.lockIssuersForKeyShare(
+              { issuerUserId: ownerId, issuerTokenId: null },
+              tx,
+            ),
+          ).resolves.toBe(true)
+
+          await tx
+            .update(schema.userModel)
+            .set({ deletionRequestedAt: new Date() })
+            .where(eq(schema.userModel.id, ownerId))
+          await expect(
+            connectLinkBundleRepository.lockIssuersForKeyShare(
+              { issuerUserId: ownerId, issuerTokenId: null },
+              tx,
+            ),
+          ).resolves.toBe(false)
+          await expect(
+            connectLinkBundleRepository.lockIssuersForKeyShare(
+              { issuerUserId: null, issuerTokenId: "2147483647" },
+              tx,
+            ),
+          ).resolves.toBe(false)
+        }))
+    })
+
     describe("issuer deletion", () => {
       test("turns off the issuer's links, revokes their attempts and wipes their sessions in bundle-then-attempt order", () =>
         run(async (tx) => {

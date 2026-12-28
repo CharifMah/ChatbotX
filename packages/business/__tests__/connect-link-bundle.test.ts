@@ -189,13 +189,13 @@ describe("create", () => {
     expect(repository.insert).not.toHaveBeenCalled()
   })
 
-  test("an account token issuer is locked before the cap lock, and a deleted token creates nothing", async () => {
+  test("the issuers are locked before the cap lock, and a gone issuer creates nothing", async () => {
     await connectLinkBundleService.create({
       ...base,
       issuerCredentialId: "account:42",
     })
     expect(repository.lockIssuersForKeyShare).toHaveBeenCalledWith(
-      { issuerUserId: null, issuerTokenId: null, issuerAccountTokenId: "42" },
+      { issuerUserId: "u1", issuerTokenId: null, issuerAccountTokenId: "42" },
       tx,
     )
     expect(
@@ -210,7 +210,7 @@ describe("create", () => {
         issuerCredentialId: "account:42",
       }),
     ).rejects.toMatchObject({
-      code: "invalidChatbotToken",
+      code: "INVALID_CHATBOT_TOKEN",
       httpStatusCode: 401,
     })
     expect(repository.insert).not.toHaveBeenCalled()
