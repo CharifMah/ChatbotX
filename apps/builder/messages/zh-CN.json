@@ -2110,6 +2110,7 @@
       "title": "紧急"
     },
     "connectMany": {
+      "addMorePages": "从 Facebook 添加更多页面",
       "coexist": {
         "running": "正在开始同步历史记录…",
         "done": "已开始同步历史记录",
@@ -5904,8 +5905,7 @@
       "noAccountsTitle": "未找到 Instagram 账户",
       "noAccountsDescription": "在您管理的 Facebook 主页中未找到 Instagram 商业账户。请重新连接 Instagram 并授予所有请求的权限。",
       "alreadyConnectedNote": "该账户已连接",
-      "tryAgain": "尝试重新连接",
-      "addMorePages": "从 Facebook 添加更多页面"
+      "tryAgain": "尝试重新连接"
     }
   },
   "instagramCommentAutomation": {
@@ -7173,8 +7173,7 @@
       "tryAgain": "尝试重新连接",
       "unavailableInsufficientPermissions": "你需要拥有此主页的完整管理员权限才能连接它。",
       "unavailableMissingAccessToken": "Facebook 未授予对此主页的访问权限。请重新连接并允许访问。",
-      "unavailableGeneric": "无法连接此主页。",
-      "addMorePages": "从 Facebook 添加更多页面"
+      "unavailableGeneric": "无法连接此主页。"
     },
     "tabs": {
       "generalSettings": "一般设置",

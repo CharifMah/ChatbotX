@@ -1501,6 +1501,7 @@
       "resultWithFailures": "{refreshed} kanal yeniləndi, {failed} kanalı yeniləmək mümkün olmadı."
     },
     "connectMany": {
+      "addMorePages": "Facebook-dan daha çox səhifə əlavə edin",
       "coexist": {
         "running": "Tarixçənin sinxronlaşdırılması başladılır…",
         "done": "Tarixçənin sinxronlaşdırılması başladıldı",
@@ -6649,8 +6650,7 @@
       "noAccountsTitle": "Instagram hesabı tapılmadı",
       "noAccountsDescription": "İdarə etdiyiniz Facebook səhifələrində Instagram Business hesabı tapılmadı. Instagram-ı yenidən qoşun və tələb olunan bütün icazələri verin.",
       "alreadyConnectedNote": "Bu hesab artıq qoşulub",
-      "tryAgain": "Yenidən qoşmağa cəhd et",
-      "addMorePages": "Facebook-dan daha çox səhifə əlavə edin"
+      "tryAgain": "Yenidən qoşmağa cəhd et"
     }
   },
   "coexist": {
@@ -6704,8 +6704,7 @@
       "tryAgain": "Yenidən qoşmağa cəhd et",
       "unavailableInsufficientPermissions": "Bu Səhifəni qoşmaq üçün onun tam admin girişinə ehtiyacınız var.",
       "unavailableMissingAccessToken": "Facebook bu Səhifəyə giriş icazəsi vermədi. Yenidən qoşulun və icazə verin.",
-      "unavailableGeneric": "Bu Səhifə qoşula bilməz.",
-      "addMorePages": "Facebook-dan daha çox səhifə əlavə edin"
+      "unavailableGeneric": "Bu Səhifə qoşula bilməz."
     },
     "title": "Facebook Messenger",
     "tabs": {

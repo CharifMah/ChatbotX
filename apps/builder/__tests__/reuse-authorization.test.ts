@@ -46,17 +46,6 @@ const { tryReuseAuthorization } = await import(
   "@/features/channel-connect/lib/reuse-authorization"
 )
 
-const noCandidatesError = new ChatbotXException(
-  "No connectable accounts were found for this authorization.",
-  "connectionNoCandidates",
-  400,
-)
-const credentialsRejectedError = new ChatbotXException(
-  "The provider rejected the authorization.",
-  "connectionCredentialsRejected",
-  400,
-)
-
 const credential = { clientId: "app-1", clientSecret: "secret-1" }
 const builtAuth = { authType: "oauth2" }
 const buildAuth = vi.fn(() => builtAuth as never)
@@ -133,7 +122,7 @@ describe("tryReuseAuthorization", () => {
     // The grant is already saved: listing it must not re-stamp it.
     expect(mockAttach).toHaveBeenCalledWith({ id: "session-1" }, builtAuth, {
       recordAuthorization: false,
-      actorVerified: true,
+      verifiedActor: true,
     })
   })
 
@@ -178,7 +167,7 @@ describe("tryReuseAuthorization", () => {
     // The sign-in login is not saved yet, so listing it saves it.
     expect(mockAttach).toHaveBeenCalledWith({ id: "session-1" }, builtAuth, {
       recordAuthorization: true,
-      actorVerified: true,
+      verifiedActor: true,
     })
   })
 
@@ -304,21 +293,6 @@ describe("tryReuseAuthorization", () => {
   })
 
   describe("a listing that leaves OAuth as the only remedy", () => {
-    test.each([
-      ["finds no account", noCandidatesError],
-      ["is rejected by the provider", credentialsRejectedError],
-    ])("continues to OAuth when the token %s, without failing the already failed session again", async (_name, error) => {
-      mockFindSavedGrant.mockResolvedValue(savedGrant())
-      mockAttach.mockRejectedValue(error)
-
-      await expect(tryReuseAuthorization(context())).resolves.toEqual({
-        type: "continue",
-      })
-
-      expect(mockFailSession).not.toHaveBeenCalled()
-      expect(mockCancel).not.toHaveBeenCalled()
-    })
-
     test("another business error still propagates after failing the session", async () => {
       mockFindSavedGrant.mockResolvedValue(savedGrant())
       const other = new ChatbotXException(

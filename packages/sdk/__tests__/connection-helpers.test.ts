@@ -8,7 +8,6 @@ import {
   googleOAuthConnection,
   googleTokensToAuth,
   isGoogleRevokedError,
-  isGraphUnavailableFailure,
   isUnauthorizedStatusError,
   oauth2Auth,
   probeVerify,
@@ -415,49 +414,6 @@ describe("evaluateReusableMetaToken", () => {
   })
 })
 
-describe("isGraphUnavailableFailure", () => {
-  const httpError = (status: number) =>
-    Object.assign(new Error("http"), { response: { status } })
-
-  test.each([
-    ["a failed fetch", new TypeError("fetch failed")],
-    ["a timeout", new Error("timed out")],
-    [
-      "a wrapped transport failure",
-      new SdkException("x", 400, 400).setOriginError(
-        new TypeError("fetch failed"),
-      ),
-    ],
-    [
-      "a wrapped 408",
-      new SdkException("x", 400, 408).setOriginError(httpError(408)),
-    ],
-    [
-      "a wrapped 429",
-      new SdkException("x", 400, 429).setOriginError(httpError(429)),
-    ],
-    [
-      "a wrapped 503",
-      new SdkException("x", 400, 503).setOriginError(httpError(503)),
-    ],
-  ])("%s is unavailable", (_name, error) => {
-    expect(isGraphUnavailableFailure(error)).toBe(true)
-  })
-
-  test.each([
-    [
-      "a wrapped 400",
-      new SdkException("x", 400, 400).setOriginError(httpError(400)),
-    ],
-    [
-      "a wrapped 401",
-      new SdkException("x", 400, 401).setOriginError(httpError(401)),
-    ],
-  ])("%s is a real answer", (_name, error) => {
-    expect(isGraphUnavailableFailure(error)).toBe(false)
-  })
-})
-
 describe("checkReusableMetaToken", () => {
   const credential = {
     clientId: "app-1",
@@ -522,6 +478,13 @@ describe("checkReusableMetaToken", () => {
 
   test.each([
     ["a failed fetch", new TypeError("fetch failed")],
+    ["a timeout", new Error("timed out")],
+    [
+      "a wrapped transport failure",
+      new SdkException("x", 400, 400).setOriginError(
+        new TypeError("fetch failed"),
+      ),
+    ],
     ["a 408", failure(408)],
     ["a 429", failure(429)],
     ["a 503", failure(503)],
@@ -540,8 +503,10 @@ describe("checkReusableMetaToken", () => {
     ).resolves.toBe("unavailable")
   })
 
-  test("is invalid when Meta answers with a rejection", async () => {
-    await expect(check(() => Promise.reject(failure(400)))).resolves.toBe(
+  test.each([
+    400, 401,
+  ])("is invalid when Meta answers with a %i", async (status) => {
+    await expect(check(() => Promise.reject(failure(status)))).resolves.toBe(
       "invalid",
     )
   })

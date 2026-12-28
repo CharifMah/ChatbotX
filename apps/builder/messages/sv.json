@@ -1265,6 +1265,7 @@
       "resultWithFailures": "Uppdaterade {refreshed} kanal(er), {failed} misslyckades."
     },
     "connectMany": {
+      "addMorePages": "Lägg till fler sidor från Facebook",
       "coexist": {
         "running": "Startar synkronisering av historik…",
         "done": "Synkronisering av historik startad",
@@ -5904,8 +5905,7 @@
       "noAccountsTitle": "Inga Instagram-konton hittades",
       "noAccountsDescription": "Inga Instagram-företagskonton hittades på de Facebook-sidor du hanterar. Återanslut Instagram och bevilja alla begärda behörigheter.",
       "alreadyConnectedNote": "Det här kontot är redan anslutet",
-      "tryAgain": "Försök återansluta",
-      "addMorePages": "Lägg till fler sidor från Facebook"
+      "tryAgain": "Försök återansluta"
     }
   },
   "instagramCommentAutomation": {
@@ -7173,8 +7173,7 @@
       "tryAgain": "Försök återansluta",
       "unavailableInsufficientPermissions": "Du behöver full administratörsåtkomst till den här sidan för att ansluta den.",
       "unavailableMissingAccessToken": "Facebook beviljade inte åtkomst till den här sidan. Anslut igen och tillåt åtkomst.",
-      "unavailableGeneric": "Den här sidan kan inte anslutas.",
-      "addMorePages": "Lägg till fler sidor från Facebook"
+      "unavailableGeneric": "Den här sidan kan inte anslutas."
     },
     "tabs": {
       "generalSettings": "Allmänna inställningar",

@@ -5381,6 +5381,7 @@
       "resultWithFailures": "Opdaterede {refreshed} kanal(er), {failed} mislykkedes."
     },
     "connectMany": {
+      "addMorePages": "Tilføj flere sider fra Facebook",
       "coexist": {
         "running": "Starter synkronisering af historik…",
         "done": "Synkronisering af historik startet",
@@ -5911,8 +5912,7 @@
       "noAccountsTitle": "Ingen Instagram-konti fundet",
       "noAccountsDescription": "Der blev ikke fundet nogen Instagram Business-konti på de Facebook-sider, du administrerer. Genopret forbindelsen til Instagram, og giv alle de ønskede tilladelser.",
       "alreadyConnectedNote": "Denne konto er allerede forbundet",
-      "tryAgain": "Prøv at forbinde igen",
-      "addMorePages": "Tilføj flere sider fra Facebook"
+      "tryAgain": "Prøv at forbinde igen"
     }
   },
   "coexist": {
@@ -5966,8 +5966,7 @@
       "tryAgain": "Try reconnecting",
       "unavailableInsufficientPermissions": "Du skal have fuld administratoradgang til denne side for at forbinde den.",
       "unavailableMissingAccessToken": "Facebook gav ikke adgang til denne side. Forbind igen, og tillad adgang.",
-      "unavailableGeneric": "Denne side kan ikke forbindes.",
-      "addMorePages": "Tilføj flere sider fra Facebook"
+      "unavailableGeneric": "Denne side kan ikke forbindes."
     },
     "title": "Facebook Messenger",
     "tabs": {

@@ -5381,6 +5381,7 @@
       "resultWithFailures": "{refreshed} canal(e) reîmprospătat(e), {failed} eșuat(e)."
     },
     "connectMany": {
+      "addMorePages": "Adaugă mai multe pagini din Facebook",
       "coexist": {
         "running": "Se pornește sincronizarea istoricului…",
         "done": "Sincronizarea istoricului a început",
@@ -5911,8 +5912,7 @@
       "noAccountsTitle": "Nu s-a găsit niciun cont Instagram",
       "noAccountsDescription": "Nu s-a găsit niciun cont de afaceri Instagram pe paginile de Facebook pe care le administrezi. Reconectează Instagram și acordă toate permisiunile solicitate.",
       "alreadyConnectedNote": "Acest cont este deja conectat",
-      "tryAgain": "Încearcă să te reconectezi",
-      "addMorePages": "Adaugă mai multe pagini din Facebook"
+      "tryAgain": "Încearcă să te reconectezi"
     }
   },
   "coexist": {
@@ -5966,8 +5966,7 @@
       "tryAgain": "Încearcă să te reconectezi",
       "unavailableInsufficientPermissions": "Ai nevoie de acces complet de administrator la această Pagină pentru a o conecta.",
       "unavailableMissingAccessToken": "Facebook nu a acordat acces la această Pagină. Reconectează-te și permite accesul.",
-      "unavailableGeneric": "Această Pagină nu poate fi conectată.",
-      "addMorePages": "Adaugă mai multe pagini din Facebook"
+      "unavailableGeneric": "Această Pagină nu poate fi conectată."
     },
     "title": "Facebook Messenger",
     "tabs": {

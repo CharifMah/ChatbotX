@@ -306,7 +306,7 @@ const responseStatusOf = (error: unknown): number | undefined => {
  * failures as HTTP 400, so the preserved origin error decides, not the
  * wrapper's status.
  */
-export const isGraphUnavailableFailure = (error: unknown): boolean => {
+const isGraphUnavailableFailure = (error: unknown): boolean => {
   const origin = error instanceof SdkException ? error.getOriginError() : error
   const status =
     origin === undefined && error instanceof SdkException

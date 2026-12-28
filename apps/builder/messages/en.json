@@ -1501,6 +1501,7 @@
       "resultWithFailures": "Refreshed {refreshed} channel(s), {failed} failed."
     },
     "connectMany": {
+      "addMorePages": "Add more Pages from Facebook",
       "coexist": {
         "running": "Starting history sync…",
         "done": "History sync started",
@@ -6649,8 +6650,7 @@
       "noAccountsTitle": "No Instagram accounts found",
       "noAccountsDescription": "No Instagram Business accounts were found on the Facebook Pages you manage. Reconnect Instagram and grant all requested permissions.",
       "alreadyConnectedNote": "This account is already connected",
-      "tryAgain": "Try reconnecting",
-      "addMorePages": "Add more Pages from Facebook"
+      "tryAgain": "Try reconnecting"
     }
   },
   "coexist": {
@@ -6704,8 +6704,7 @@
       "tryAgain": "Try reconnecting",
       "unavailableInsufficientPermissions": "You need full admin access to this Page to connect it.",
       "unavailableMissingAccessToken": "Facebook didn't grant access to this Page. Reconnect and allow it.",
-      "unavailableGeneric": "This Page can't be connected.",
-      "addMorePages": "Add more Pages from Facebook"
+      "unavailableGeneric": "This Page can't be connected."
     },
     "title": "Facebook Messenger",
     "tabs": {

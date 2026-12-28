@@ -149,8 +149,6 @@ class UserService extends BaseService {
     provider: IntegrationType
   }) {
     const entry = await userRepository.findConnectionAuthorization(input)
-    // An entry the signed-in user did not approve in their own browser (or
-    // one saved before this was recorded) is never reused.
     if (!entry?.verifiedActor) {
       return null
     }
@@ -158,8 +156,6 @@ class UserService extends BaseService {
       entry.encryptedAuth,
       userConnectionAuthorizationAad(input.userId, input.provider),
     )
-    // Only the fields a reuse reads: a reconnect's grant has an empty
-    // `redirectUrl` and still qualifies.
     const grant = oauth2AuthSchema
       .pick({ authType: true, clientId: true, tokens: true })
       .safeParse(JSON.parse(plaintext))

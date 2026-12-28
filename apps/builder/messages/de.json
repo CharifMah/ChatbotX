@@ -5381,6 +5381,7 @@
       "resultWithFailures": "{refreshed} Kanal/Kanäle aktualisiert, {failed} fehlgeschlagen."
     },
     "connectMany": {
+      "addMorePages": "Weitere Seiten von Facebook hinzufügen",
       "coexist": {
         "running": "Verlaufssynchronisierung wird gestartet…",
         "done": "Verlaufssynchronisierung gestartet",
@@ -5911,8 +5912,7 @@
       "noAccountsTitle": "Keine Instagram-Konten gefunden",
       "noAccountsDescription": "Auf den von dir verwalteten Facebook-Seiten wurden keine Instagram-Unternehmenskonten gefunden. Verbinde Instagram erneut und erteile alle angeforderten Berechtigungen.",
       "alreadyConnectedNote": "Dieses Konto ist bereits verbunden",
-      "tryAgain": "Erneute Verbindung versuchen",
-      "addMorePages": "Weitere Seiten von Facebook hinzufügen"
+      "tryAgain": "Erneute Verbindung versuchen"
     }
   },
   "coexist": {
@@ -5966,8 +5966,7 @@
       "tryAgain": "Erneute Verbindung versuchen",
       "unavailableInsufficientPermissions": "Du benötigst vollen Admin-Zugriff auf diese Seite, um sie zu verbinden.",
       "unavailableMissingAccessToken": "Facebook hat keinen Zugriff auf diese Seite gewährt. Verbinde erneut und erlaube den Zugriff.",
-      "unavailableGeneric": "Diese Seite kann nicht verbunden werden.",
-      "addMorePages": "Weitere Seiten von Facebook hinzufügen"
+      "unavailableGeneric": "Diese Seite kann nicht verbunden werden."
     },
     "title": "Facebook Messenger",
     "tabs": {

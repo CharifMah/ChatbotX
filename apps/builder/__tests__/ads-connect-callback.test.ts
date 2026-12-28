@@ -182,7 +182,10 @@ vi.mock("@/features/integration-zalo/actions/reconnect-callback", () => ({
 vi.mock("@/integration", () => ({
   integrations: { messenger: {}, facebookAds: {} },
 }))
-vi.mock("@/lib/auth/utils", () => ({ getCurrentUser: mockGetCurrentUser }))
+vi.mock("@/lib/auth/utils", () => ({
+  getCurrentUser: mockGetCurrentUser,
+  getCurrentUserId: vi.fn(async () => null),
+}))
 vi.mock("@/lib/log", () => ({
   logger: { debug: vi.fn(), info: vi.fn(), warn: vi.fn(), error: vi.fn() },
 }))

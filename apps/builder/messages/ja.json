@@ -5358,6 +5358,7 @@
       "resultWithFailures": "{refreshed} 件のチャネルを更新しました。{failed} 件は失敗しました。"
     },
     "connectMany": {
+      "addMorePages": "Facebookからページをさらに追加",
       "coexist": {
         "running": "履歴の同期を開始しています…",
         "done": "履歴の同期を開始しました",
@@ -5888,8 +5889,7 @@
       "noAccountsTitle": "Instagramアカウントが見つかりません",
       "noAccountsDescription": "管理しているFacebookページにInstagramビジネスアカウントが見つかりませんでした。Instagramを再接続し、要求されたすべての権限を許可してください。",
       "alreadyConnectedNote": "このアカウントはすでに接続されています",
-      "tryAgain": "再接続を試す",
-      "addMorePages": "Facebookからページをさらに追加"
+      "tryAgain": "再接続を試す"
     }
   },
   "coexist": {
@@ -5943,8 +5943,7 @@
       "tryAgain": "再接続を試す",
       "unavailableInsufficientPermissions": "このページを接続するには、ページの完全な管理者権限が必要です。",
       "unavailableMissingAccessToken": "Facebookからこのページへのアクセスが許可されていません。再接続してアクセスを許可してください。",
-      "unavailableGeneric": "このページは接続できません。",
-      "addMorePages": "Facebookからページをさらに追加"
+      "unavailableGeneric": "このページは接続できません。"
     },
     "title": "Facebook Messenger",
     "tabs": {

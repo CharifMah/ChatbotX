@@ -2762,6 +2762,7 @@
       "resultWithFailures": "רוענן {refreshed} ערוצים, {failed} נכשלו."
     },
     "connectMany": {
+      "addMorePages": "הוספת דפים נוספים מ-Facebook",
       "coexist": {
         "running": "מתחיל סנכרון היסטוריה…",
         "done": "סנכרון ההיסטוריה התחיל",
@@ -3292,8 +3293,7 @@
       "noAccountsTitle": "לא נמצאו חשבונות אינסטגרם",
       "noAccountsDescription": "לא נמצאו חשבונות עסקיים באינסטגרם בדפי הפייסבוק שאתה מנהל. חבר מחדש את אינסטגרם ואשר את כל ההרשאות המבוקשות.",
       "alreadyConnectedNote": "חשבון זה כבר מחובר",
-      "tryAgain": "ניסיון חיבור מחדש",
-      "addMorePages": "הוספת דפים נוספים מ-Facebook"
+      "tryAgain": "ניסיון חיבור מחדש"
     }
   },
   "messenger": {
@@ -3320,8 +3320,7 @@
       "tryAgain": "ניסיון חיבור מחדש",
       "unavailableInsufficientPermissions": "דרושה לך גישת מנהל מלאה לעמוד זה כדי לחבר אותו.",
       "unavailableMissingAccessToken": "פייסבוק לא העניקה גישה לעמוד זה. התחבר מחדש ואשר גישה.",
-      "unavailableGeneric": "לא ניתן לחבר עמוד זה.",
-      "addMorePages": "הוספת דפים נוספים מ-Facebook"
+      "unavailableGeneric": "לא ניתן לחבר עמוד זה."
     },
     "title": "Facebook Messenger",
     "tabs": {

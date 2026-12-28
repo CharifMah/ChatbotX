@@ -3347,6 +3347,7 @@ describe("connection authorization capture", () => {
     code: "auth-code",
     callbackUrl: "https://app.example.test/callback",
     credential: {},
+    verifiedActor: false,
   }
   const orderOf = (fn: { mock: { invocationCallOrder: number[] } }) =>
     fn.mock.invocationCallOrder[0] ?? Number.POSITIVE_INFINITY
@@ -3482,7 +3483,7 @@ describe("connection authorization capture", () => {
   it("saves the grant as verified only when the callback says the actor's own browser finished it", async () => {
     await connectionService.completeAuthorization({
       ...completeInput,
-      actorVerified: true,
+      verifiedActor: true,
     })
 
     expect(mocks.recordAuthorization).toHaveBeenCalledWith(
@@ -3505,7 +3506,7 @@ describe("connection authorization capture", () => {
     // The replaying browser is signed in as the actor, but did not approve it.
     await connectionService.completeAuthorization({
       ...completeInput,
-      actorVerified: true,
+      verifiedActor: true,
     })
 
     expect(mocks.exchangeCode).not.toHaveBeenCalled()
@@ -3675,6 +3676,7 @@ describe("connection authorization capture", () => {
         status: "pending",
       } as never,
       ssoAuth as never,
+      { verifiedActor: true },
     )
 
     expect(mocks.exchangeCode).not.toHaveBeenCalled()
@@ -3711,9 +3713,8 @@ describe("who approved the saved authorization", () => {
   }
 
   it.each([
-    [{ actorVerified: true }, true],
-    [{ actorVerified: false }, false],
-    [undefined, false],
+    [{ verifiedActor: true }, true],
+    [{ verifiedActor: false }, false],
   ])("listAndAttachCandidates with %j saves verifiedActor %s", async (options, expected) => {
     await connectionService.listAndAttachCandidates(
       session as never,
@@ -3733,7 +3734,7 @@ describe("who approved the saved authorization", () => {
       connectionService.listAndAttachCandidates(
         session as never,
         auth as never,
-        { actorVerified: true },
+        { verifiedActor: true },
       ),
     ).rejects.toBeDefined()
 
@@ -3767,7 +3768,7 @@ describe("listAndAttachCandidates with recordAuthorization: false", () => {
     await connectionService.listAndAttachCandidates(
       session as never,
       savedGrant as never,
-      { recordAuthorization: false },
+      { recordAuthorization: false, verifiedActor: false },
     )
 
     expect(mocks.recordAuthorization).not.toHaveBeenCalled()
@@ -3780,7 +3781,7 @@ describe("listAndAttachCandidates with recordAuthorization: false", () => {
       connectionService.listAndAttachCandidates(
         session as never,
         savedGrant as never,
-        { recordAuthorization: false },
+        { recordAuthorization: false, verifiedActor: false },
       ),
     ).rejects.toBeDefined()
 

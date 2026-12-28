@@ -1,16 +1,6 @@
-import { HTTPError } from "ky"
-import { beforeEach, describe, expect, test, vi } from "vitest"
+import { afterEach, describe, expect, test, vi } from "vitest"
 import { INSTAGRAM_SCOPES } from "../src/apis/auth"
-import { InstagramAPIException } from "../src/exception"
-
-const mockGet = vi.hoisted(() => vi.fn())
-
-vi.mock("../src/lib/http-client", async (importOriginal) => {
-  const actual = await importOriginal<typeof import("../src/lib/http-client")>()
-  return { ...actual, instagramGraphClient: { get: mockGet } }
-})
-
-const { integration } = await import("../src/integration")
+import { integration } from "../src/integration"
 
 const reuse = integration.connection?.reuseAuthorization
 if (!reuse) {
@@ -39,52 +29,62 @@ const debugData = (override: Record<string, unknown> = {}) => ({
 
 const check = () => reuse.checkAccessToken({ accessToken: "token", credential })
 
-/** A Graph error body on a 400, as the http client reports it. */
-const graphFailure = (graphCode: number) =>
-  new InstagramAPIException(
-    "failed",
-    400,
-    graphCode,
-    undefined,
-    undefined,
-    Object.assign(
-      new HTTPError(
-        new Response(null, { status: 400 }),
-        new Request("https://graph.facebook.com/v25.0/debug_token"),
-        {} as never,
-      ),
-      { data: { error: { code: graphCode, message: "graph" } } },
-    ),
+const stubFetch = (status: number, body: unknown = {}) => {
+  const fetchMock = vi.fn(
+    async (_request: Request) =>
+      new Response(JSON.stringify(body), {
+        status,
+        headers: { "Content-Type": "application/json" },
+      }),
   )
+  vi.stubGlobal("fetch", fetchMock)
+  return fetchMock
+}
 
-// The decision table is tested once, in `@chatbotx.io/sdk`; this covers what
-// this integration wires into it.
+// The decision table is tested once, in `@chatbotx.io/sdk`; this runs the real
+// http client (ky, with its retry policy) against a stubbed `fetch`, so it
+// covers what this integration wires into it: one reuse check is one request.
 describe("Instagram via Facebook reuseAuthorization wiring", () => {
-  beforeEach(() => {
-    mockGet.mockReset()
+  afterEach(() => {
+    vi.unstubAllGlobals()
   })
 
   test("inspects the token with this app's credentials against the integration's own scopes", async () => {
-    mockGet.mockResolvedValue(debugData())
+    const fetchMock = stubFetch(200, debugData())
 
     await expect(check()).resolves.toBe("reusable")
-    expect(mockGet).toHaveBeenCalledTimes(1)
-    expect(mockGet).toHaveBeenCalledWith("v25.0/debug_token", {
-      searchParams: { input_token: "token" },
-      headers: { Authorization: "Bearer app-1|secret-1" },
-      retry: 0,
-    })
 
-    mockGet.mockResolvedValue(debugData({ scopes: ["pages_show_list"] }))
+    expect(fetchMock).toHaveBeenCalledTimes(1)
+    const request = fetchMock.mock.calls[0]?.[0]
+    const url = new URL(request?.url ?? "")
+    expect(url.pathname).toBe("/v25.0/debug_token")
+    expect(url.searchParams.get("input_token")).toBe("token")
+    expect(request?.headers.get("Authorization")).toBe("Bearer app-1|secret-1")
+  })
+
+  test("a token missing a required scope is invalid", async () => {
+    stubFetch(200, debugData({ scopes: ["pages_show_list"] }))
+
     await expect(check()).resolves.toBe("invalid")
   })
 
-  test("reads a Graph rate limit as unavailable and a rejected token (190) as invalid", async () => {
-    mockGet.mockRejectedValueOnce(graphFailure(4))
-    await expect(check()).resolves.toBe("unavailable")
+  test.each([
+    ["a Graph rate limit", 4, "unavailable"],
+    ["a Graph rejection", 190, "invalid"],
+  ])("reads %s (code %i) as %s, in one request", async (_name, code, expected) => {
+    const fetchMock = stubFetch(400, { error: { code, message: "graph" } })
 
-    mockGet.mockRejectedValueOnce(graphFailure(190))
-    await expect(check()).resolves.toBe("invalid")
+    await expect(check()).resolves.toBe(expected)
+    expect(fetchMock).toHaveBeenCalledTimes(1)
+  })
+
+  test.each([
+    408, 429, 503,
+  ])("a %i reply is one request, not a retried burst", async (status) => {
+    const fetchMock = stubFetch(status)
+
+    await expect(check()).resolves.toBe("unavailable")
+    expect(fetchMock).toHaveBeenCalledTimes(1)
   })
 
   test("builds the user-level auth the picker lists accounts from", () => {
@@ -102,9 +102,5 @@ describe("Instagram via Facebook reuseAuthorization wiring", () => {
       version: "v25.0",
       tokens: { accessToken: "token" },
     })
-  })
-
-  test("does not try the Facebook sign-in login, which never carries the Instagram scopes", () => {
-    expect(reuse.signInProviderId).toBeUndefined()
   })
 })

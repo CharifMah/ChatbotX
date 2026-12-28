@@ -173,7 +173,6 @@ export async function startChannelConnect(
     ? undefined
     : CONNECTION_REGISTRY[options.provider]?.provider.reuseAuthorization
   if (reuseAuthorization) {
-    let reuseUrl: string | undefined
     try {
       const reuse = await tryReuseAuthorization({
         provider: options.provider,
@@ -185,7 +184,9 @@ export async function startChannelConnect(
         reuseAuthorization,
         selectPath: options.selectPath,
       })
-      reuseUrl = reuse.type === "redirect" ? reuse.url : undefined
+      if (reuse.type === "redirect") {
+        redirect(reuse.url)
+      }
     } catch (err) {
       // A plan-limit redirect from `createFirstWorkspace` keeps propagating.
       unstable_rethrow(err)
@@ -203,9 +204,6 @@ export async function startChannelConnect(
           forceOAuth: true,
         }),
       )
-    }
-    if (reuseUrl) {
-      redirect(reuseUrl)
     }
   }
 

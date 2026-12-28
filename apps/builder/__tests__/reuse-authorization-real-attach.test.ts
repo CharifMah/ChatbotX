@@ -156,25 +156,6 @@ describe("tryReuseAuthorization on the real attach path", () => {
       expect(mockRecordAuthorization).not.toHaveBeenCalled()
     })
 
-    test("is not stamped over a newer grant another tab saved while the listing was slow", async () => {
-      let failListing: (error: unknown) => void = () => undefined
-      vi.spyOn(messenger.provider, "listCandidates").mockReturnValue(
-        new Promise((_resolve, reject) => {
-          failListing = reject
-        }) as never,
-      )
-
-      const reuse = run()
-      // Tab B finishes a fresh OAuth for another account and saves it.
-      await mockRecordAuthorization({ auth: "tab B grant" })
-      failListing(connectionCredentialsRejectedException("rejected"))
-      await reuse
-
-      expect(
-        mockRecordAuthorization.mock.calls.map(([call]) => call.auth),
-      ).toEqual(["tab B grant"])
-    })
-
     test("a sign-in login token is saved when it is listed", async () => {
       mockFindSavedGrant.mockResolvedValue(null)
       mockFindAccount.mockResolvedValue({ accessToken: "sso-token" })

@@ -1459,6 +1459,7 @@
       "resultWithFailures": "تم تحديث {refreshed} قناة، وفشلت {failed}."
     },
     "connectMany": {
+      "addMorePages": "إضافة المزيد من صفحات Facebook",
       "coexist": {
         "running": "جارٍ بدء مزامنة السجل…",
         "done": "بدأت مزامنة السجل",
@@ -5911,8 +5912,7 @@
       "noAccountsTitle": "لم يتم العثور على حسابات إنستغرام",
       "noAccountsDescription": "لم يتم العثور على أي حساب أعمال على إنستغرام مرتبط بصفحات فيسبوك التي تديرها. أعد ربط إنستغرام وامنح جميع الأذونات المطلوبة.",
       "alreadyConnectedNote": "هذا الحساب متصل بالفعل",
-      "tryAgain": "محاولة إعادة الاتصال",
-      "addMorePages": "إضافة المزيد من صفحات Facebook"
+      "tryAgain": "محاولة إعادة الاتصال"
     }
   },
   "coexist": {
@@ -5966,8 +5966,7 @@
       "tryAgain": "محاولة إعادة الاتصال",
       "unavailableInsufficientPermissions": "تحتاج إلى صلاحيات إدارة كاملة لهذه الصفحة لربطها.",
       "unavailableMissingAccessToken": "لم يمنح Facebook حق الوصول إلى هذه الصفحة. أعد الربط واسمح بالوصول.",
-      "unavailableGeneric": "لا يمكن ربط هذه الصفحة.",
-      "addMorePages": "إضافة المزيد من صفحات Facebook"
+      "unavailableGeneric": "لا يمكن ربط هذه الصفحة."
     },
     "title": "Facebook Messenger",
     "tabs": {

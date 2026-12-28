@@ -75,7 +75,7 @@ import {
 } from "@/features/meta-conversions/lib/capi-connect-result"
 import { buildSocialConnectRedirectUrl } from "@/features/social-accounts/lib/social-connect-result"
 import { integrations } from "@/integration"
-import { getCurrentUser } from "@/lib/auth/utils"
+import { getCurrentUser, getCurrentUserId } from "@/lib/auth/utils"
 import {
   buildChannelErrorRedirectUrl,
   buildReconnectRedirectUrl,
@@ -363,12 +363,10 @@ const unexpectedConnectErrorCode = (
  */
 const isSessionActorSignedIn = async (
   session: Pick<ConnectSessionModel, "actorUserId" | "connectLinkId">,
-): Promise<boolean> => {
-  if (!session.actorUserId || session.connectLinkId) {
-    return false
-  }
-  return (await getCurrentUser())?.id === session.actorUserId
-}
+): Promise<boolean> =>
+  !session.connectLinkId &&
+  !!session.actorUserId &&
+  (await getCurrentUserId()) === session.actorUserId
 
 const runConnectSessionCallback = async ({
   url,
@@ -508,7 +506,7 @@ const runConnectSessionCallback = async ({
       code,
       callbackUrl: resolved.callbackUrl,
       credential: resolved.credential,
-      actorVerified: await isSessionActorSignedIn(session),
+      verifiedActor: await isSessionActorSignedIn(session),
     })
 
     // Finish any API/MCP connect immediately when the provider returned

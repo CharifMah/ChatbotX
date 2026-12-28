@@ -31,16 +31,3 @@ export function getStartHref(input: {
   const search = query.toString()
   return search ? `${input.startPath}?${search}` : input.startPath
 }
-
-/** The picker's "Add more accounts" link: the start route forced through the consent dialog, replacing the picker's own session. */
-export const getAddMoreStartHref = (input: {
-  startPath: string
-  workspaceId: string
-  sessionId: string
-}): string =>
-  getStartHref({
-    startPath: input.startPath,
-    workspaceId: input.workspaceId,
-    forceOAuth: true,
-    replacesSessionId: input.sessionId,
-  })

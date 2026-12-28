@@ -24,6 +24,7 @@ const {
   mockNotFound,
   mockRedirect,
   mockGetCurrentUser,
+  mockGetCurrentUserId,
   mockLoggerDebug,
   mockLoggerWarn,
   mockLoggerError,
@@ -43,6 +44,7 @@ const {
   }),
   mockRedirect: vi.fn((target: string) => target),
   mockGetCurrentUser: vi.fn(),
+  mockGetCurrentUserId: vi.fn(),
   mockLoggerDebug: vi.fn(),
   mockLoggerWarn: vi.fn(),
   mockLoggerError: vi.fn(),
@@ -237,7 +239,10 @@ vi.mock("@/lib/platform-credential-owner", () => ({
   resolveOwnerForWorkspace: vi.fn(async () => "platform-owner-1"),
 }))
 
-vi.mock("@/lib/auth/utils", () => ({ getCurrentUser: mockGetCurrentUser }))
+vi.mock("@/lib/auth/utils", () => ({
+  getCurrentUser: mockGetCurrentUser,
+  getCurrentUserId: mockGetCurrentUserId,
+}))
 
 vi.mock("@/lib/log", () => ({
   logger: {
@@ -285,6 +290,7 @@ describe("handleCallback — ConnectSession state dispatch", () => {
     // never accidentally match `^\d+\.[A-Za-z0-9_-]+$` (e.g. plain digits
     // followed by more base64 chars containing "="/"+"/"/" would not match).
     mockGetCurrentUser.mockResolvedValue(null)
+    mockGetCurrentUserId.mockResolvedValue(null)
     const legacyState = Buffer.from(
       JSON.stringify({ referer: "https://app.example.com/manage" }),
     ).toString("base64")
@@ -565,7 +571,7 @@ describe("handleCallback — ConnectSession state dispatch", () => {
       code: "code-1",
       callbackUrl: "https://broker.example.com/integrations/messenger/callback",
       credential: { clientId: "client-9", clientSecret: "secret-9" },
-      actorVerified: false,
+      verifiedActor: false,
     })
   })
 
@@ -576,9 +582,7 @@ describe("handleCallback — ConnectSession state dispatch", () => {
       sessionOverride: Record<string, unknown>,
       signedInUserId: string | null,
     ) => {
-      mockGetCurrentUser.mockResolvedValue(
-        signedInUserId ? { id: signedInUserId } : null,
-      )
+      mockGetCurrentUserId.mockResolvedValue(signedInUserId)
       mockFindByNonce.mockResolvedValueOnce({
         id: "123",
         provider: "messenger",
@@ -599,7 +603,7 @@ describe("handleCallback — ConnectSession state dispatch", () => {
         targets: [{ id: "page-1", selectable: false }],
       })
       await handleCallback("messenger", buildRequest("123.abc-nonce"))
-      return mockCompleteAuthorization.mock.calls[0]?.[0].actorVerified
+      return mockCompleteAuthorization.mock.calls[0]?.[0].verifiedActor
     }
 
     test("is verified when the signed-in user is the session's actor", async () => {
@@ -653,7 +657,7 @@ describe("handleCallback — ConnectSession state dispatch", () => {
       code: "code-1",
       callbackUrl: "https://chat.acme.com/integrations/messenger/callback",
       credential: { clientId: "client-9", clientSecret: "secret-9" },
-      actorVerified: false,
+      verifiedActor: false,
     })
   })
 

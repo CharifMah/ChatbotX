@@ -5358,6 +5358,7 @@
       "resultWithFailures": "{refreshed} canal(is) atualizado(s), {failed} com falha."
     },
     "connectMany": {
+      "addMorePages": "Adicionar mais Páginas do Facebook",
       "coexist": {
         "running": "Iniciando a sincronização do histórico…",
         "done": "Sincronização do histórico iniciada",
@@ -5888,8 +5889,7 @@
       "noAccountsTitle": "Nenhuma conta do Instagram encontrada",
       "noAccountsDescription": "Nenhuma conta comercial do Instagram foi encontrada nas Páginas do Facebook que você gerencia. Reconecte o Instagram e conceda todas as permissões solicitadas.",
       "alreadyConnectedNote": "Esta conta já está conectada",
-      "tryAgain": "Tentar reconectar",
-      "addMorePages": "Adicionar mais Páginas do Facebook"
+      "tryAgain": "Tentar reconectar"
     }
   },
   "coexist": {
@@ -5943,8 +5943,7 @@
       "tryAgain": "Tentar reconectar",
       "unavailableInsufficientPermissions": "Você precisa de acesso total de administrador a esta Página para conectá-la.",
       "unavailableMissingAccessToken": "O Facebook não concedeu acesso a esta Página. Reconecte e permita o acesso.",
-      "unavailableGeneric": "Esta Página não pode ser conectada.",
-      "addMorePages": "Adicionar mais Páginas do Facebook"
+      "unavailableGeneric": "Esta Página não pode ser conectada."
     },
     "title": "Facebook Messenger",
     "tabs": {

@@ -169,7 +169,7 @@ export const CONNECT_CHANNEL_REGISTRY = {
     emptyDescriptionKey: "messenger.selectPage.noPagesDescription",
     addMore: {
       startPath: "/channels/create/messenger",
-      labelKey: "messenger.selectPage.addMorePages",
+      labelKey: "channels.connectMany.addMorePages",
     },
     manualTokenConnect: MESSENGER_MANUAL_TOKEN_CONNECT,
   },
@@ -185,7 +185,7 @@ export const CONNECT_CHANNEL_REGISTRY = {
     emptyDescriptionKey: "instagram.selectPage.noAccountsDescription",
     addMore: {
       startPath: "/channels/instagram-facebook",
-      labelKey: "instagram.selectPage.addMorePages",
+      labelKey: "channels.connectMany.addMorePages",
     },
   },
   whatsapp: {

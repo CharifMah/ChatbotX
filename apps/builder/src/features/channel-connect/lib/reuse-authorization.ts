@@ -1,10 +1,6 @@
 import { userService } from "@chatbotx.io/business"
 import { connectSessionService } from "@chatbotx.io/business/connect-session"
-import {
-  ChatbotXException,
-  connectionCredentialsRejectedException,
-  connectionNoCandidatesException,
-} from "@chatbotx.io/business/errors"
+import { ChatbotXException } from "@chatbotx.io/business/errors"
 import { connectionService, failSession } from "@chatbotx.io/connections"
 import type { IntegrationType } from "@chatbotx.io/database/partials"
 import { authAccountRepository } from "@chatbotx.io/database/repositories"
@@ -85,8 +81,8 @@ const REUSE_TOKEN_SOURCES: readonly ReuseTokenSource[] = [
  * account, or the provider rejected it while listing.
  */
 const OAUTH_ONLY_LISTING_FAILURES: ReadonlySet<string> = new Set([
-  connectionNoCandidatesException().code,
-  connectionCredentialsRejectedException("").code,
+  "connectionNoCandidates",
+  "connectionCredentialsRejected",
 ])
 
 /**
@@ -122,7 +118,7 @@ async function openPickerWithToken(
         callbackUrl: context.callbackUrl,
       }),
       // This request is the signed-in actor's own, so what it saves is verified.
-      { recordAuthorization, actorVerified: true },
+      { recordAuthorization, verifiedActor: true },
     )
     if (attached.targets.some((target) => target.selectable)) {
       return { type: "redirect", url: context.selectPath(session.id) }

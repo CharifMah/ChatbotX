@@ -11,12 +11,12 @@ import Link from "next/link"
 import { useRouter } from "next/navigation"
 import { useTranslations } from "next-intl"
 import { type MouseEvent, type ReactNode, useRef, useState } from "react"
+import { client } from "@/lib/orpc/orpc"
 import {
   type UseConnectFlowResult,
   useConnectFlow,
 } from "../hooks/use-connect-flow"
-import { cancelPickerSession } from "../lib/cancel-picker-session"
-import { getAddMoreStartHref } from "../lib/connect-start-params"
+import { getStartHref } from "../lib/connect-start-params"
 import type { MessageKey } from "../lib/message-key"
 import type { ConnectPickerItem } from "../lib/picker-items"
 import {
@@ -174,7 +174,11 @@ export function ConnectPickerScreen<
     if (!cancelSent.current) {
       cancelSent.current = true
       setIsCancelled(true)
-      cancelPickerSession({ workspaceId, sessionId })
+      // Best effort: the session expires on its own, so a failed cancel never
+      // blocks leaving.
+      client.connectSessionsAPI
+        .cancelConnectSessionAPI({ workspaceId, id: sessionId })
+        .catch(() => undefined)
     }
     return true
   }
@@ -199,12 +203,15 @@ export function ConnectPickerScreen<
       className="cursor-pointer rounded-sm text-muted-foreground text-sm underline underline-offset-4 outline-none hover:text-foreground focus-visible:border-ring focus-visible:text-foreground focus-visible:ring-[3px] focus-visible:ring-ring/50 disabled:pointer-events-none disabled:opacity-50"
       disabled={isConnecting}
       onClick={() => {
-        if (leave()) {
+        // The start route cancels this session itself (`replacesSession`),
+        // after it knows the new start can happen.
+        if (!isConnecting) {
           window.location.assign(
-            getAddMoreStartHref({
+            getStartHref({
               startPath: config.addMore.startPath,
               workspaceId,
-              sessionId,
+              forceOAuth: true,
+              replacesSessionId: sessionId,
             }),
           )
         }
