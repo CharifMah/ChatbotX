@@ -17,6 +17,7 @@ import {
   accountApiTokenRepository,
   auditLogRepository,
   authAccountRepository,
+  connectLinkBundleRepository,
   connectLinkRepository,
   contactNoteRepository,
   conversationParticipantRepository,
@@ -410,12 +411,24 @@ class UserService extends BaseService {
       )
       // Links issued by these tokens die with them, in the same transaction.
       for (const tokenId of deletedTokenIds) {
+        const issuerCredentialId = accountCredentialId(tokenId)
+        // Standing links first: they lock bundle, then attempts, then sessions
+        // (the order of every other writer); the legacy revoke would otherwise
+        // take the attempts' locks ahead of the bundle's.
+        await connectLinkBundleRepository.revokeByIssuerCredential(
+          { issuerCredentialId },
+          tx,
+        )
         await connectLinkRepository.revokeByIssuerCredential(
-          { issuerCredentialId: accountCredentialId(tokenId) },
+          { issuerCredentialId },
           tx,
         )
       }
       // Links the user issued directly (builder session, MCP OAuth, mobile).
+      await connectLinkBundleRepository.revokeByIssuerUser(
+        { issuerUserId: props.userId },
+        tx,
+      )
       await connectLinkRepository.revokeByIssuerUser(
         { issuerUserId: props.userId },
         tx,

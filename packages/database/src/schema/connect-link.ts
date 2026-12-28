@@ -1,6 +1,7 @@
 import { sql } from "drizzle-orm"
 import {
   check,
+  foreignKey,
   index,
   integer,
   jsonb,
@@ -20,6 +21,7 @@ import {
   timestampConfig,
 } from "../partials/shared"
 import { userModel } from "./auth-user"
+import { connectLinkBundleModel } from "./connect-link-bundle"
 import { workspaceModel } from "./workspace"
 import { workspaceApiTokenModel } from "./workspace-api-token"
 
@@ -66,6 +68,13 @@ export const connectLinkModel = pgTable(
       },
     ),
     issuerCredentialId: text(),
+    // Set on a single-use attempt minted by a standing `ConnectLinkBundle`.
+    // The composite FK keeps the child in its bundle's workspace; MATCH SIMPLE
+    // skips it while `bundleId` is NULL.
+    bundleId: bigintAsString(),
+    // SHA-256 of a per-card attempt token (see the service): replaying a start
+    // returns the same child. Unique per bundle; the provider must match.
+    bundleAttemptTokenHash: text(),
     // Completion result, persisted at commit.
     resultConnectionId: text(),
     resultInboxId: text(),
@@ -87,6 +96,16 @@ export const connectLinkModel = pgTable(
     callbackLastError: text(),
   },
   (table) => [
+    foreignKey({
+      name: "ConnectLink_workspaceId_bundleId_fkey",
+      columns: [table.workspaceId, table.bundleId],
+      foreignColumns: [
+        connectLinkBundleModel.workspaceId,
+        connectLinkBundleModel.id,
+      ],
+    })
+      .onDelete("cascade")
+      .onUpdate("cascade"),
     index("ConnectLink_workspaceId_idx").using(
       "btree",
       table.workspaceId.asc().nullsLast(),
@@ -106,6 +125,35 @@ export const connectLinkModel = pgTable(
     uniqueIndex("ConnectLink_tokenHash_key").using(
       "btree",
       table.tokenHash.asc().nullsLast(),
+    ),
+    // Leading index of the composite FK (cascade lookups on bundle delete).
+    index("ConnectLink_workspaceId_bundleId_idx")
+      .using(
+        "btree",
+        table.workspaceId.asc().nullsLast(),
+        table.bundleId.asc().nullsLast(),
+      )
+      .where(sql`${table.bundleId} IS NOT NULL`),
+    // Counting a bundle's live attempts and revoking them on untick / turn off.
+    index("ConnectLink_bundle_unfinished_idx")
+      .using(
+        "btree",
+        table.bundleId.asc().nullsLast(),
+        table.provider.asc().nullsLast(),
+      )
+      .where(
+        sql`${table.bundleId} IS NOT NULL AND ${table.consumedAt} IS NULL AND ${table.revokedAt} IS NULL`,
+      ),
+    uniqueIndex("ConnectLink_bundleId_attemptTokenHash_key")
+      .using(
+        "btree",
+        table.bundleId.asc().nullsLast(),
+        table.bundleAttemptTokenHash.asc().nullsLast(),
+      )
+      .where(sql`${table.bundleAttemptTokenHash} IS NOT NULL`),
+    check(
+      "ConnectLink_attempt_requires_bundle_check",
+      sql`${table.bundleAttemptTokenHash} IS NULL OR ${table.bundleId} IS NOT NULL`,
     ),
     index("ConnectLink_callbackNextAttemptAt_idx")
       .using("btree", table.callbackNextAttemptAt.asc().nullsLast())

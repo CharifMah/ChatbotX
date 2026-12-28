@@ -15,6 +15,7 @@ const listByWorkspaceId = vi.fn(async () => [] as unknown[])
 const countByWorkspaceId = vi.fn(async (): Promise<number> => 0)
 const lockWorkspaceTokens = vi.fn(async (): Promise<void> => undefined)
 const deleteByIdForWorkspace = vi.fn(async (): Promise<boolean> => false)
+const lockByIdForWorkspace = vi.fn(async (): Promise<boolean> => true)
 const insert = vi.fn(async () => ({
   id: "t-1",
   workspaceId: "ws-1",
@@ -28,15 +29,20 @@ const insertDefault = vi.fn(async (): Promise<unknown> => null)
 const setEncryptedToken = vi.fn(async (): Promise<void> => undefined)
 
 const revokeByIssuerToken = vi.fn(async (): Promise<number> => 0)
+const revokeBundlesByIssuerToken = vi.fn(async (): Promise<number> => 0)
 
 vi.mock("@chatbotx.io/database/repositories", () => ({
   connectLinkRepository: { revokeByIssuerToken },
+  connectLinkBundleRepository: {
+    revokeByIssuerToken: revokeBundlesByIssuerToken,
+  },
   workspaceApiTokenRepository: {
     findByTokenHash,
     listByWorkspaceId,
     countByWorkspaceId,
     lockWorkspaceTokens,
     deleteByIdForWorkspace,
+    lockByIdForWorkspace,
     insert,
     findDefaultByWorkspaceId,
     insertDefault,
@@ -115,6 +121,7 @@ beforeEach(() => {
   countByWorkspaceId.mockResolvedValue(0)
   lockWorkspaceTokens.mockResolvedValue(undefined)
   deleteByIdForWorkspace.mockResolvedValue(false)
+  lockByIdForWorkspace.mockResolvedValue(true)
   workspaceService.findById.mockResolvedValue({
     id: "ws-1",
     name: "Acme",
@@ -425,6 +432,29 @@ describe("workspaceApiTokenService.deleteToken", () => {
       { issuerTokenId: "t-1" },
       db,
     )
+    expect(revokeBundlesByIssuerToken).toHaveBeenCalledWith(
+      { issuerTokenId: "t-1", workspaceId: "ws-1" },
+      db,
+    )
+    // Bundle, then attempts: the lock order of every other writer.
+    expect(revokeBundlesByIssuerToken.mock.invocationCallOrder[0]).toBeLessThan(
+      revokeByIssuerToken.mock.invocationCallOrder[0],
+    )
+  })
+
+  test("revokes nothing and deletes nothing for a token of another workspace", async () => {
+    lockByIdForWorkspace.mockResolvedValue(false)
+
+    await expect(
+      workspaceApiTokenService.deleteToken({ workspaceId: "ws-1", id: "t-2" }),
+    ).resolves.toBe(false)
+    expect(lockByIdForWorkspace).toHaveBeenCalledWith(
+      { id: "t-2", workspaceId: "ws-1" },
+      db,
+    )
+    expect(revokeBundlesByIssuerToken).not.toHaveBeenCalled()
+    expect(revokeByIssuerToken).not.toHaveBeenCalled()
+    expect(deleteByIdForWorkspace).not.toHaveBeenCalled()
   })
 
   test("uses the caller's transaction instead of opening one", async () => {

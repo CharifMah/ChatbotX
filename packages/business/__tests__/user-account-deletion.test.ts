@@ -5,6 +5,7 @@ import {
   accountApiTokenRepository,
   auditLogRepository,
   authAccountRepository,
+  connectLinkBundleRepository,
   connectLinkRepository,
   contactNoteRepository,
   conversationParticipantRepository,
@@ -55,6 +56,9 @@ beforeEach(() => {
   vi.spyOn(accountApiTokenRepository, "deleteAllForUser").mockResolvedValue([])
   vi.spyOn(accountApiTokenService, "invalidateForUser").mockResolvedValue()
   vi.spyOn(connectLinkRepository, "revokeByIssuerUser").mockResolvedValue(0)
+  vi.spyOn(connectLinkBundleRepository, "revokeByIssuerUser").mockResolvedValue(
+    0,
+  )
   vi.useFakeTimers()
   vi.setSystemTime(new Date("2026-11-12T12:00:00.000Z"))
 })
@@ -158,6 +162,9 @@ describe("userService.requestAccountDeletion", () => {
     const revoke = vi
       .spyOn(connectLinkRepository, "revokeByIssuerCredential")
       .mockResolvedValue(undefined as never)
+    const revokeBundles = vi
+      .spyOn(connectLinkBundleRepository, "revokeByIssuerCredential")
+      .mockResolvedValue(0)
     vi.spyOn(accountApiTokenService, "invalidateForUser").mockResolvedValue()
     vi.spyOn(oauthAccessTokenRepository, "deleteByUserId").mockResolvedValue(0)
     vi.spyOn(oauthConsentRepository, "deleteByUserId").mockResolvedValue(0)
@@ -190,8 +197,27 @@ describe("userService.requestAccountDeletion", () => {
       { issuerUserId: "user-1" },
       transaction,
     )
+    expect(connectLinkBundleRepository.revokeByIssuerUser).toHaveBeenCalledWith(
+      { issuerUserId: "user-1" },
+      transaction,
+    )
+    // Bundles lock before their attempts, on both revoke paths.
+    expect(
+      vi.mocked(connectLinkBundleRepository.revokeByIssuerUser).mock
+        .invocationCallOrder[0],
+    ).toBeLessThan(
+      vi.mocked(connectLinkRepository.revokeByIssuerUser).mock
+        .invocationCallOrder[0],
+    )
+    expect(revokeBundles.mock.invocationCallOrder[0]).toBeLessThan(
+      revoke.mock.invocationCallOrder[0],
+    )
     for (const id of ["t1", "t2"]) {
       expect(revoke).toHaveBeenCalledWith(
+        { issuerCredentialId: `account:${id}` },
+        transaction,
+      )
+      expect(revokeBundles).toHaveBeenCalledWith(
         { issuerCredentialId: `account:${id}` },
         transaction,
       )

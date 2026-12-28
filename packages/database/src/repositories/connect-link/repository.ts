@@ -21,7 +21,7 @@ import type { ConnectLinkModel } from "../../types"
  * session can only be bound while the link has no active session
  * (`activeSessionId` is cleared by the service when a session fails).
  */
-const claimableLink = () =>
+export const claimableLink = () =>
   sql`${connectLinkModel.revokedAt} IS NULL AND ${connectLinkModel.consumedAt} IS NULL AND ${connectLinkModel.expiredRecordedAt} IS NULL AND ${connectLinkModel.expiresAt} > clock_timestamp()`
 
 const revokeClaimableWhere = async (
@@ -72,11 +72,20 @@ export const connectLinkRepository = {
     tx: DatabaseClient = db,
   ): Promise<ConnectLinkModel | undefined> {
     return await tx.query.connectLinkModel.findFirst({
-      where: { id: input.id, workspaceId: input.workspaceId },
+      where: {
+        id: input.id,
+        workspaceId: input.workspaceId,
+        // Attempts of a standing link are managed through their bundle.
+        bundleId: { isNull: true },
+      },
     })
   },
 
-  /** Keyset page, newest first. `before` is the last id of the previous page. */
+  /**
+   * Keyset page, newest first. `before` is the last id of the previous page.
+   * Attempts minted by a standing bundle are not links the caller created, so
+   * they are left out.
+   */
   async listByWorkspace(
     input: { workspaceId: string; before?: string; limit: number },
     tx: DatabaseClient = db,
@@ -87,6 +96,7 @@ export const connectLinkRepository = {
       .where(
         and(
           eq(connectLinkModel.workspaceId, input.workspaceId),
+          isNull(connectLinkModel.bundleId),
           input.before ? lt(connectLinkModel.id, input.before) : undefined,
         ),
       )
@@ -95,7 +105,8 @@ export const connectLinkRepository = {
   },
 
   /**
-   * Revokes a link that is still live (not revoked, consumed or expired).
+   * Revokes a legacy link that is still live (not revoked, consumed or expired).
+   * Attempts of a standing link are never reachable here.
    * Returns the row, or undefined if nothing changed. An expired link keeps
    * its `expired` status so its expiry callback is still owed.
    */
@@ -114,6 +125,7 @@ export const connectLinkRepository = {
         and(
           eq(connectLinkModel.id, input.id),
           eq(connectLinkModel.workspaceId, input.workspaceId),
+          isNull(connectLinkModel.bundleId),
           claimableLink(),
         ),
       )

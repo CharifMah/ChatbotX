@@ -9,6 +9,7 @@ import { connectLinkRepository } from "@chatbotx.io/database/repositories"
 import type { ConnectLinkModel } from "@chatbotx.io/database/types"
 import { encryptUtils } from "@chatbotx.io/encryption"
 import { createId } from "@chatbotx.io/utils"
+import { isBigintId } from "@chatbotx.io/utils/bigint-id"
 import { z } from "zod"
 import { BaseService } from "../base.service"
 import {
@@ -19,26 +20,13 @@ import {
 import { logger } from "../logger"
 import { checkSsrfSafety } from "../net/ssrf-guard"
 import { hashToken } from "../workspace-api-token/credentials"
-
-const NUMERIC_ID_PATTERN = /^\d{1,20}$/
+import { PREFIX_DISPLAY_LENGTH, randomToken, TOKEN_BYTES } from "./token"
 
 export const CONNECT_LINK_TOKEN_PREFIX = "cbx_cl_"
 const MAX_CALLBACK_URL_LENGTH = 2048
-const TOKEN_BYTES = 32
 const SECRET_BYTES = 32
-const PREFIX_DISPLAY_LENGTH = 12
 const DAY_MS = 24 * 60 * 60 * 1000
 const MAX_LIST_LIMIT = 100
-const BASE64_PADDING_PATTERN = /=+$/
-
-const toBase64Url = (bytes: Uint8Array): string =>
-  btoa(String.fromCharCode(...bytes))
-    .replaceAll("+", "-")
-    .replaceAll("/", "_")
-    .replace(BASE64_PADDING_PATTERN, "")
-
-const randomToken = (bytes: number): string =>
-  toBase64Url(crypto.getRandomValues(new Uint8Array(bytes)))
 
 const callbackSecretAad = (linkId: string): string =>
   `connect-link-callback:${linkId}`
@@ -194,6 +182,44 @@ class ConnectLinkService extends BaseService {
     return { link, token, callbackSecret }
   }
 
+  /**
+   * A single-use attempt minted by a standing bundle, inside the caller's
+   * transaction (which holds the bundle lock). It never carries a callback:
+   * bundle links poll their results.
+   */
+  async createBundleChild(
+    input: {
+      workspaceId: string
+      bundleId: string
+      provider: IntegrationType
+      expiresAt: Date
+      attemptTokenHash: string | null
+      issuerUserId: string | null
+      issuerTokenId: string | null
+      issuerCredentialId: string | null
+    },
+    tx: DatabaseClient,
+  ): Promise<{ link: ConnectLinkModel; token: string }> {
+    const token = `${CONNECT_LINK_TOKEN_PREFIX}${randomToken(TOKEN_BYTES)}`
+    const link = await connectLinkRepository.insert(
+      {
+        workspaceId: input.workspaceId,
+        bundleId: input.bundleId,
+        bundleAttemptTokenHash: input.attemptTokenHash,
+        provider: input.provider,
+        purpose: "connect",
+        tokenHash: await hashToken(token),
+        tokenPrefix: token.slice(0, PREFIX_DISPLAY_LENGTH),
+        expiresAt: input.expiresAt,
+        issuerUserId: input.issuerUserId,
+        issuerTokenId: input.issuerTokenId,
+        issuerCredentialId: input.issuerCredentialId,
+      },
+      tx,
+    )
+    return { link, token }
+  }
+
   async findByToken(token: string): Promise<ConnectLinkModel | undefined> {
     if (!token.startsWith(CONNECT_LINK_TOKEN_PREFIX)) {
       return
@@ -276,17 +302,23 @@ class ConnectLinkService extends BaseService {
   async findByBrowserCookie(
     cookie: string | undefined,
   ): Promise<ConnectLinkModel | undefined> {
+    const parsed = await this.parseBrowserCookie(cookie)
+    if (!parsed) {
+      return
+    }
+    const link = await connectLinkRepository.findById({ id: parsed.linkId })
+    return link?.activeBrowserNonceHash === parsed.nonceHash ? link : undefined
+  }
+
+  /** The attempt id and the stored form (hash) of the nonce of a `"<linkId>.<nonce>"` cookie; undefined when it is malformed. */
+  async parseBrowserCookie(
+    cookie: string | undefined,
+  ): Promise<{ linkId: string; nonceHash: string } | undefined> {
     const [linkId, nonce] = cookie?.split(".") ?? []
-    if (!(linkId && nonce && NUMERIC_ID_PATTERN.test(linkId))) {
+    if (!(linkId && nonce && isBigintId(linkId))) {
       return
     }
-    const link = await connectLinkRepository.findById({ id: linkId })
-    if (!link?.activeBrowserNonceHash) {
-      return
-    }
-    return link.activeBrowserNonceHash === (await hashToken(nonce))
-      ? link
-      : undefined
+    return { linkId, nonceHash: await hashToken(nonce) }
   }
 
   /** True when `cookie` is the browser that started this link's active session. */

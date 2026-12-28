@@ -12,7 +12,8 @@ const mocks = vi.hoisted(() => ({
   connectSessionFail: vi.fn(),
   assertBoundToSession: vi.fn(),
   releaseSession: vi.fn(),
-  consumeOrThrow: vi.fn(),
+  completeConnect: vi.fn(),
+  finishFailedAttempt: vi.fn(),
   findByProviderSourceId: vi.fn(),
 }))
 
@@ -34,7 +35,13 @@ vi.mock("@chatbotx.io/business/connect-link", () => ({
   connectLinkService: {
     assertBoundToSession: mocks.assertBoundToSession,
     releaseSession: mocks.releaseSession,
-    consumeOrThrow: mocks.consumeOrThrow,
+  },
+}))
+
+vi.mock("@chatbotx.io/business/connect-link-bundle", () => ({
+  connectLinkBundleService: {
+    completeConnect: mocks.completeConnect,
+    finishFailedAttempt: mocks.finishFailedAttempt,
   },
 }))
 
@@ -153,7 +160,8 @@ const encryptCandidates = () =>
 const linkServiceCalls = () => [
   mocks.assertBoundToSession,
   mocks.releaseSession,
-  mocks.consumeOrThrow,
+  mocks.completeConnect,
+  mocks.finishFailedAttempt,
 ]
 
 beforeEach(() => {
@@ -165,6 +173,7 @@ beforeEach(() => {
     },
   })
   mocks.findByProviderSourceId.mockResolvedValue(undefined)
+  mocks.completeConnect.mockResolvedValue(undefined)
   mocks.claimTarget.mockResolvedValue(true)
   mocks.connectAndPersist.mockImplementation(
     async (input: { descriptor: { sourceId: string } }) => ({
@@ -222,7 +231,7 @@ describe("connectTargets with connectLinkId", () => {
     expect(mocks.connectAndPersist).not.toHaveBeenCalled()
   })
 
-  it("consumes the link inside the persisting transaction via onPersisted", async () => {
+  it("completes the link inside the persisting transaction via onPersisted", async () => {
     mocks.findByIdForWorkspace.mockResolvedValue({
       ...session,
       connectLinkId: "link-1",
@@ -241,19 +250,22 @@ describe("connectTargets with connectLinkId", () => {
     })
     const { onPersisted } = mocks.connectAndPersist.mock.calls[0][0]
     const tx = {}
-    await onPersisted(tx, { id: "conn-1", inboxId: "inbox-1" }, undefined)
-    expect(mocks.consumeOrThrow).toHaveBeenCalledWith(
-      expect.objectContaining({
-        id: "link-1",
-        sessionId: session.id,
-        resultConnectionId: "conn-1",
-        resultInboxId: "inbox-1",
-        tx,
-      }),
+    await onPersisted(
+      tx,
+      { id: "conn-1", inboxId: "inbox-1", displayName: "Page One" },
+      undefined,
     )
+    expect(mocks.completeConnect).toHaveBeenCalledWith({
+      linkId: "link-1",
+      sessionId: session.id,
+      resultConnectionId: "conn-1",
+      resultInboxId: "inbox-1",
+      resultExternalAccountId: "page-1",
+      tx,
+    })
   })
 
-  it("persists nothing when consumeOrThrow throws: the error surfaces as a failed outcome, no connection is returned", async () => {
+  it("persists nothing when completing the link throws: the error surfaces as a failed outcome, no connection is returned", async () => {
     mocks.findByIdForWorkspace.mockResolvedValue({
       ...session,
       connectLinkId: "link-1",
@@ -261,7 +273,7 @@ describe("connectTargets with connectLinkId", () => {
     })
     // `connectAndPersist` runs onPersisted inside its transaction; a throw
     // there rolls the whole connect back, so it rejects.
-    mocks.consumeOrThrow.mockRejectedValue(new Error("link already consumed"))
+    mocks.completeConnect.mockRejectedValue(new Error("link already consumed"))
     mocks.connectAndPersist.mockImplementation(
       async (input: { onPersisted: (...args: unknown[]) => Promise<void> }) => {
         await input.onPersisted({}, { id: "conn-1" }, undefined)
@@ -360,5 +372,56 @@ describe("failSession", () => {
       id: "link-1",
       sessionId: "s1",
     })
+  })
+
+  it("ends an attempt of a standing link (so refusals never fill its cap) before releasing the session", async () => {
+    await failSession(
+      {
+        id: "s1",
+        workspaceId: "ws-1",
+        provider: "messenger",
+        connectLinkId: "link-1",
+      },
+      "providerRejected" as never,
+    )
+    expect(mocks.finishFailedAttempt).toHaveBeenCalledWith({
+      linkId: "link-1",
+      sessionId: "s1",
+    })
+    expect(mocks.finishFailedAttempt.mock.invocationCallOrder[0]).toBeLessThan(
+      mocks.releaseSession.mock.invocationCallOrder[0],
+    )
+  })
+
+  it("still releases the one-off link when ending the standing-link attempt throws, and logs it", async () => {
+    const { logger } = await import("../src/logger")
+    mocks.finishFailedAttempt.mockRejectedValueOnce(new Error("db down"))
+    await expect(
+      failSession(
+        {
+          id: "s1",
+          workspaceId: "ws-1",
+          provider: "messenger",
+          connectLinkId: "link-1",
+        },
+        "providerRejected" as never,
+      ),
+    ).resolves.toBeUndefined()
+    expect(mocks.releaseSession).toHaveBeenCalledWith({
+      id: "link-1",
+      sessionId: "s1",
+    })
+    expect(logger.error).toHaveBeenCalledWith(
+      expect.objectContaining({ err: expect.any(Error) }),
+      "connection OAuth: failed to end connect link attempt after failure",
+    )
+  })
+
+  it("does not touch the standing-link attempt of a session that has no link", async () => {
+    await failSession(
+      { id: "s1", workspaceId: "ws-1", provider: "messenger" },
+      "providerRejected" as never,
+    )
+    expect(mocks.finishFailedAttempt).not.toHaveBeenCalled()
   })
 })

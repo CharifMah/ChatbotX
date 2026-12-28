@@ -287,4 +287,24 @@ describe("startConnectLinkSession", () => {
       "notConfigured:instagram",
     )
   })
+
+  test("an attempt of a standing link is returned to naming itself", async () => {
+    mocks.findByToken.mockResolvedValue(
+      link({ id: "child-9", bundleId: "bundle-1" }),
+    )
+
+    await startConnectLinkSession("cbx_cl_token")
+
+    expect(mocks.startSession.mock.calls[0][0]).toMatchObject({
+      returnUrl: "/connect-link/continue?link=child-9",
+    })
+  })
+
+  test("a one-off link keeps the bare continue page", async () => {
+    await startConnectLinkSession("cbx_cl_token")
+
+    expect(mocks.startSession.mock.calls[0][0]).toMatchObject({
+      returnUrl: "/connect-link/continue",
+    })
+  })
 })

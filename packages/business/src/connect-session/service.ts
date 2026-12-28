@@ -663,6 +663,17 @@ class ConnectSessionService extends BaseService {
     return updated ?? existing
   }
 
+  /** Batch cancel (untick / turn off of a bundle): see the repository for what is erased. */
+  async cancelActiveByIds(
+    input: { workspaceId: string; ids: string[] },
+    tx?: DatabaseClient,
+  ): Promise<number> {
+    return await connectSessionRepository.cancelActiveByIds(
+      { ...input, statuses: [...ACTIVE_STATUSES] },
+      tx,
+    )
+  }
+
   /**
    * Cancels the workspace's abandoned `pending` sessions of a provider (an
    * OAuth attempt that never reached the callback) so they stop counting
