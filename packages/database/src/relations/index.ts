@@ -60,6 +60,7 @@ import { contactSyncRelations } from "./contact-sync"
 import { contactsToTagsRelations } from "./contact-to-tag"
 import { contactToTagChannelRelations } from "./contact-to-tag-channel"
 import { conversationRelations } from "./conversation"
+import { conversationIntelligenceRelations } from "./conversation-intelligence"
 import { conversationParticipantRelations } from "./conversation-participant"
 import {
   contactConversionRelations,
@@ -249,6 +250,7 @@ import { workspaceMemberRelations } from "./workspace-member"
 import { workspaceOccasionRelations } from "./workspace-occasion"
 
 export const relations = {
+  ...conversationIntelligenceRelations,
   ...integrationApiRelations,
   ...contactSyncRelations,
   ...connectionRelations,

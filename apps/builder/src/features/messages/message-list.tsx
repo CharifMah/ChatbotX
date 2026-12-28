@@ -379,6 +379,58 @@ export function MessageList() {
     loadMoreMessages(workspaceId, INBOX_MESSAGES_PER_PAGE)
   }
 
+  const [evidenceTarget, setEvidenceTarget] = useState<{
+    conversationId: string
+    messageId: string
+    pages: number
+  } | null>(null)
+  useEffect(() => {
+    const receive = (event: Event) => {
+      const detail = (
+        event as CustomEvent<{ conversationId: string; messageId: string }>
+      ).detail
+      if (detail?.conversationId === activeConversationId) {
+        setEvidenceTarget({ ...detail, pages: 0 })
+      }
+    }
+    window.addEventListener("ci-evidence", receive)
+    return () => window.removeEventListener("ci-evidence", receive)
+  }, [activeConversationId])
+  useEffect(() => {
+    if (
+      !evidenceTarget ||
+      evidenceTarget.conversationId !== activeConversationId
+    ) {
+      return
+    }
+    const index = messages.findIndex(
+      (message) => message.id === evidenceTarget.messageId,
+    )
+    if (index >= 0) {
+      virtuosoRef.current?.scrollToIndex({
+        index: firstItemIndex + index,
+        align: "center",
+        behavior: "smooth",
+      })
+      return
+    }
+    if (hasNextMessagePage && !isLoadMoreMessage && evidenceTarget.pages < 20) {
+      setEvidenceTarget({ ...evidenceTarget, pages: evidenceTarget.pages + 1 })
+      loadMoreMessages(workspaceId, INBOX_MESSAGES_PER_PAGE).catch(() =>
+        setEvidenceTarget(null),
+      )
+    }
+  }, [
+    evidenceTarget,
+    workspaceId,
+    activeConversationId,
+    messages,
+    firstItemIndex,
+    hasNextMessagePage,
+    isLoadMoreMessage,
+    loadMoreMessages,
+  ])
+
   const scrollToBottom = () => {
     virtuosoRef.current?.scrollToIndex({
       index: "LAST",
@@ -407,7 +459,14 @@ export function MessageList() {
         followOutput
         initialTopMostItemIndex={{ index: "LAST" }}
         itemContent={(_, message) => (
-          <div className="pb-1.5">
+          <div
+            className={cn(
+              "pb-1.5",
+              evidenceTarget?.conversationId === activeConversationId &&
+                evidenceTarget.messageId === message.id &&
+                "rounded-md ring-2 ring-primary",
+            )}
+          >
             <TranslatedMessage message={message}>
               {(translation) => (
                 <MessageItem

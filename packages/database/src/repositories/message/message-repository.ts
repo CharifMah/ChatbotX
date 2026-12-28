@@ -802,6 +802,12 @@ export interface IMessageRepository {
   listIncomingTextsByContactInbox(
     params: ListIncomingTextsByContactInboxParams,
   ): Promise<string[]>
+  listIntelligenceRecovery(input: {
+    workspaceId: string
+    enabledAt: Date
+    after: { createdAt: string; id: string } | null
+    limit: number
+  }): Promise<(MessageModel & { createdAtText: string })[]>
 
   /**
    * Marks a comment as counted in its post's comment count (a channel whose

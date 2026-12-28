@@ -427,6 +427,27 @@ chatbotx contacts coupons list <identifier>          # List coupons issued to co
 
 ---
 
+### `conversation-intelligence`
+
+Settings are workspace-wide; changing them requires `settings` scope and a full token. Enabling starts at the server activation boundary and never backfills old messages.
+
+```bash
+chatbotx conversation-intelligence settings
+chatbotx conversation-intelligence models
+chatbotx conversation-intelligence settings-update --body '{"expectedVersion":0,"enabled":false,"idleSeconds":600,"intents":[],"orderedModels":[],"reasoning":"low"}'
+chatbotx conversation-intelligence disable --body '{"expectedVersion":1}'
+```
+
+Conversation operations require `inbox` scope. Read the current analysis/preview first; pass its episode and revisions when confirming a paid analysis request. Repeated requests share the automatic worker's lease and three-attempt budget. Evidence is returned only while the original message remains accessible and unchanged.
+
+```bash
+chatbotx conversations intelligence list --id <conversation-id>
+chatbotx conversations analyze add --id <conversation-id> --body '{"episodeId":"<episode-id>","expectedSourceRevision":1,"expectedSettingsVersion":1}'
+chatbotx conversations evidence get --id <conversation-id> --reference-id m1 --analysis-id <analysis-id>
+```
+
+Call summaries can opt into this model/reasoning policy with `useWorkspaceSettings: true` on `whatsappCalls.generateSummary`; omit `provider` in that mode. Existing provider-based calls retain their behavior.
+
 ### `conversations`
 
 ```bash

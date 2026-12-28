@@ -38,6 +38,8 @@ ChatbotX's public API has ~350 operations. Listing all of them as MCP tools over
 | `call_tool` | Execute any tool by name, including ones `search_tools` found but `tools/list` doesn't show. |
 | `get_guide` | Read an operational safety guide when a workflow involves approvals, flows, inbox handover, contacts, or pipelines. |
 
+Conversation Intelligence is available through `search_tools` (query `conversation intelligence`) and `call_tool`: `conversation_intelligence_get_settings`, `conversation_intelligence_update_settings`, `conversation_intelligence_list_models`, `conversation_intelligence_disable`, `conversation_intelligence_get`, `conversation_intelligence_analyze`, and `conversation_intelligence_get_evidence`. Settings mutations need `settings` scope; conversation reads/analysis need `inbox`. Read the current episode/revision before confirming analysis, which can consume AI credits or provider quota. No historical backfill or customer message is sent. An unchanged completed result is reused.
+
 Use `search_tools` when the task needs something outside the default set (e.g. deleting a resource, managing AI agents, coupons, products) — then invoke it with `call_tool`.
 
 `search_tools`'s catalog (tool names, summaries, descriptions) is entirely English. The calling client must translate the user's intent into an English "action + resource" query before searching; the ranker does not translate. When an accented Latin or non-Latin query reaches the server, `search_tools` returns a `hint` asking the client to translate and retry in English.

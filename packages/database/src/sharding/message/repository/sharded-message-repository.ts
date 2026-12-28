@@ -5,6 +5,7 @@ import {
 } from "@chatbotx.io/redis"
 import {
   and,
+  asc,
   desc,
   eq,
   gt,
@@ -485,6 +486,50 @@ export class ShardedMessageRepository implements IMessageRepository {
     } catch (error) {
       throw this.toStorageError(action, error)
     }
+  }
+
+  async listIntelligenceRecovery(input: {
+    workspaceId: string
+    enabledAt: Date
+    after: { createdAt: string; id: string } | null
+    limit: number
+  }) {
+    const pages = await this.onReadableShards(
+      "intelligence-recovery",
+      input.workspaceId,
+      async (client) => {
+        const rows = await client
+          .select({
+            message: messageModel,
+            createdAtText: sql<string>`${messageModel.createdAt}::text`,
+          })
+          .from(messageModel)
+          .where(
+            and(
+              eq(messageModel.workspaceId, input.workspaceId),
+              gte(messageModel.createdAt, input.enabledAt),
+              sql`${messageModel.contentAttributes} ? '_conversationIntelligence'`,
+              input.after
+                ? sql`(${messageModel.createdAt}, ${messageModel.id}) > (${input.after.createdAt}::timestamptz, ${input.after.id}::bigint)`
+                : undefined,
+            ),
+          )
+          .orderBy(asc(messageModel.createdAt), asc(messageModel.id))
+          .limit(input.limit)
+        return rows.map(({ message, createdAtText }) => ({
+          ...message,
+          createdAtText,
+        }))
+      },
+    )
+    return pages
+      .flat()
+      .sort(
+        (a, b) =>
+          a.createdAtText.localeCompare(b.createdAtText) ||
+          (BigInt(a.id) > BigInt(b.id) ? 1 : -1),
+      )
+      .slice(0, input.limit)
   }
 
   private groupAttachmentsByMessage(
