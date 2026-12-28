@@ -13,7 +13,7 @@ import type { EncryptedData } from "@chatbotx.io/encryption"
 import { eq, inArray, sql } from "drizzle-orm"
 import { drizzle } from "drizzle-orm/node-postgres"
 import { Client } from "pg"
-import { afterAll, beforeAll, describe, expect, test } from "vitest"
+import { afterAll, beforeAll, describe, expect, test, vi } from "vitest"
 import type { DatabaseClient } from "../../src/client"
 import { relations } from "../../src/relations"
 import { connectLinkRepository } from "../../src/repositories/connect-link/repository"
@@ -307,7 +307,11 @@ describe.skipIf(!databaseUrl)(
             { id: newest.id, workspaceId },
             tx,
           )
-          await new Promise((wake) => setTimeout(wake, 40))
+          // Until the database clock passes the link's expiry.
+          await vi.waitFor(async () => {
+            const now = await connectLinkBundleRepository.databaseNow(tx)
+            expect(now.getTime()).toBeGreaterThan(asOf.getTime() + 20)
+          })
           const rest = await connectLinkBundleRepository.list(
             {
               workspaceId,

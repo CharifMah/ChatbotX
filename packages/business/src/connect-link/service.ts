@@ -19,8 +19,12 @@ import {
 } from "../errors"
 import { logger } from "../logger"
 import { checkSsrfSafety } from "../net/ssrf-guard"
-import { hashToken } from "../workspace-api-token/credentials"
-import { PREFIX_DISPLAY_LENGTH, randomToken, TOKEN_BYTES } from "./token"
+import {
+  hashToken,
+  randomUrlSafeString,
+  TOKEN_BYTES,
+  TOKEN_PREFIX_DISPLAY_LENGTH,
+} from "../workspace-api-token/credentials"
 
 export const CONNECT_LINK_TOKEN_PREFIX = "cbx_cl_"
 const MAX_CALLBACK_URL_LENGTH = 2048
@@ -140,8 +144,10 @@ class ConnectLinkService extends BaseService {
     }
     const callbackUrl = await validateCallbackUrl(input.callbackUrl)
     const id = createId()
-    const token = `${CONNECT_LINK_TOKEN_PREFIX}${randomToken(TOKEN_BYTES)}`
-    const callbackSecret = callbackUrl ? randomToken(SECRET_BYTES) : null
+    const token = `${CONNECT_LINK_TOKEN_PREFIX}${randomUrlSafeString(TOKEN_BYTES)}`
+    const callbackSecret = callbackUrl
+      ? randomUrlSafeString(SECRET_BYTES)
+      : null
 
     const link = await connectLinkRepository.insert(
       {
@@ -151,7 +157,7 @@ class ConnectLinkService extends BaseService {
         purpose: input.reconnectConnectionId ? "reconnect" : "connect",
         reconnectConnectionId: input.reconnectConnectionId ?? null,
         tokenHash: await hashToken(token),
-        tokenPrefix: token.slice(0, PREFIX_DISPLAY_LENGTH),
+        tokenPrefix: token.slice(0, TOKEN_PREFIX_DISPLAY_LENGTH),
         expiresAt: new Date(Date.now() + days * DAY_MS),
         issuerUserId: input.issuerUserId ?? null,
         issuerTokenId: input.issuerTokenId ?? null,
@@ -191,7 +197,7 @@ class ConnectLinkService extends BaseService {
     },
     tx: DatabaseClient,
   ): Promise<{ link: ConnectLinkModel; token: string }> {
-    const token = `${CONNECT_LINK_TOKEN_PREFIX}${randomToken(TOKEN_BYTES)}`
+    const token = `${CONNECT_LINK_TOKEN_PREFIX}${randomUrlSafeString(TOKEN_BYTES)}`
     const link = await connectLinkRepository.insert(
       {
         workspaceId: input.workspaceId,
@@ -200,7 +206,7 @@ class ConnectLinkService extends BaseService {
         provider: input.provider,
         purpose: "connect",
         tokenHash: await hashToken(token),
-        tokenPrefix: token.slice(0, PREFIX_DISPLAY_LENGTH),
+        tokenPrefix: token.slice(0, TOKEN_PREFIX_DISPLAY_LENGTH),
         expiresAt: input.expiresAt,
         issuerUserId: input.issuerUserId,
         issuerTokenId: input.issuerTokenId,
@@ -279,7 +285,7 @@ class ConnectLinkService extends BaseService {
 
   /** A random per-start nonce for the browser cookie; only its hash is stored. */
   newBrowserNonce(): string {
-    return randomToken(TOKEN_BYTES)
+    return randomUrlSafeString(TOKEN_BYTES)
   }
 
   /**

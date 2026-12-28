@@ -107,6 +107,7 @@ beforeEach(() => {
   repository.databaseNow.mockResolvedValue(new Date(NOW))
   repository.countConnectedAccounts.mockResolvedValue(new Map())
   repository.countActive.mockResolvedValue(0)
+  repository.lockIssuersForKeyShare.mockResolvedValue(true)
   repository.insert.mockImplementation(
     async (values: Record<string, unknown>) => bundleRow(values),
   )
@@ -184,6 +185,33 @@ describe("create", () => {
     await expect(connectLinkBundleService.create(base)).rejects.toMatchObject({
       code: "connectLinkBundleLimitReached",
       httpStatusCode: 409,
+    })
+    expect(repository.insert).not.toHaveBeenCalled()
+  })
+
+  test("an account token issuer is locked before the cap lock, and a deleted token creates nothing", async () => {
+    await connectLinkBundleService.create({
+      ...base,
+      issuerCredentialId: "account:42",
+    })
+    expect(repository.lockIssuersForKeyShare).toHaveBeenCalledWith(
+      { issuerUserId: null, issuerTokenId: null, issuerAccountTokenId: "42" },
+      tx,
+    )
+    expect(
+      repository.lockIssuersForKeyShare.mock.invocationCallOrder[0],
+    ).toBeLessThan(tx.execute.mock.invocationCallOrder[0])
+
+    repository.insert.mockClear()
+    repository.lockIssuersForKeyShare.mockResolvedValue(false)
+    await expect(
+      connectLinkBundleService.create({
+        ...base,
+        issuerCredentialId: "account:42",
+      }),
+    ).rejects.toMatchObject({
+      code: "invalidChatbotToken",
+      httpStatusCode: 401,
     })
     expect(repository.insert).not.toHaveBeenCalled()
   })

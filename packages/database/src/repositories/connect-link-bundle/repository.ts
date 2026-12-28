@@ -23,6 +23,7 @@ import {
 import { ACTIVE_CONNECTION_STATUSES } from "../../partials/connection"
 import type { IntegrationType } from "../../partials/integration"
 import {
+  accountApiTokenModel,
   connectionModel,
   connectLinkBundleAccountModel,
   connectLinkBundleModel,
@@ -191,14 +192,20 @@ export const connectLinkBundleRepository = {
 
   /**
    * Takes `FOR KEY SHARE` on the rows a new attempt's issuer foreign keys point
-   * at (the user, the workspace token; the credential id has no foreign key).
+   * at (the user, the workspace token) and, for a new link, on the account API
+   * token its credential id names (that id has no foreign key, so without this
+   * lock a delete could commit between the caller's auth and the insert).
    * The attempt insert would take exactly this lock on them anyway, but only
    * AFTER the bundle lock; an account or token deletion locks the issuer first
    * and the bundle second, so taking the issuer first here makes the order the
    * same everywhere. True when every named issuer still exists.
    */
   async lockIssuersForKeyShare(
-    input: { issuerUserId: string | null; issuerTokenId: string | null },
+    input: {
+      issuerUserId: string | null
+      issuerTokenId: string | null
+      issuerAccountTokenId?: string | null
+    },
     tx: DatabaseClient,
   ): Promise<boolean> {
     if (input.issuerUserId) {
@@ -218,6 +225,16 @@ export const connectLinkBundleRepository = {
         .where(eq(workspaceApiTokenModel.id, input.issuerTokenId))
         .for("key share")
       if (tokens.length === 0) {
+        return false
+      }
+    }
+    if (input.issuerAccountTokenId) {
+      const accountTokens = await tx
+        .select({ id: accountApiTokenModel.id })
+        .from(accountApiTokenModel)
+        .where(eq(accountApiTokenModel.id, input.issuerAccountTokenId))
+        .for("key share")
+      if (accountTokens.length === 0) {
         return false
       }
     }

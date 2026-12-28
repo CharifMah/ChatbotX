@@ -13,15 +13,20 @@ import {
 import { encryptUtils } from "@chatbotx.io/encryption"
 import { createId } from "@chatbotx.io/utils"
 import { sql } from "drizzle-orm"
-import { randomToken, TOKEN_BYTES } from "../connect-link/token"
+import { accountTokenIdOf } from "../account-api-token/credential-id"
 import {
   connectLinkBundleLimitReachedException,
   connectLinkBundleStaleException,
   connectLinkUnavailableException,
+  issuingTokenGoneException,
   notFoundException,
   validationException,
 } from "../errors"
-import { hashToken } from "../workspace-api-token/credentials"
+import {
+  hashToken,
+  randomUrlSafeString,
+  TOKEN_BYTES,
+} from "../workspace-api-token/credentials"
 import {
   assertAddedProvidersEligible,
   CONNECT_LINK_BUNDLE_TOKEN_PREFIX,
@@ -99,7 +104,7 @@ class ConnectLinkBundleService extends ConnectLinkBundleHostedService {
     tokenHash: string
     tokenEncrypted: Awaited<ReturnType<typeof encryptUtils.encryptObject>>
   }> {
-    const token = `${CONNECT_LINK_BUNDLE_TOKEN_PREFIX}${randomToken(TOKEN_BYTES)}`
+    const token = `${CONNECT_LINK_BUNDLE_TOKEN_PREFIX}${randomUrlSafeString(TOKEN_BYTES)}`
     return {
       token,
       tokenHash: await hashToken(token),
@@ -152,6 +157,23 @@ class ConnectLinkBundleService extends ConnectLinkBundleHostedService {
     // A per-workspace transaction lock makes the count and the insert one
     // step, so concurrent creates cannot overshoot the cap.
     const bundle = await db.transaction(async (tx) => {
+      // The issuer rows first (the order every writer uses). An account token's
+      // credential id has no foreign key, so this KEY SHARE is what makes
+      // `deleteToken` (row lock, then revoke) wait for this insert, or this
+      // create see the token gone. No cycle: it waits only on the token row,
+      // before the advisory lock or any bundle lock is taken.
+      const issuerExists =
+        await connectLinkBundleRepository.lockIssuersForKeyShare(
+          {
+            issuerUserId: null,
+            issuerTokenId: null,
+            issuerAccountTokenId: accountTokenIdOf(values.issuerCredentialId),
+          },
+          tx,
+        )
+      if (!issuerExists) {
+        throw issuingTokenGoneException()
+      }
       await tx.execute(
         sql`select pg_advisory_xact_lock(hashtextextended(${`connect-link-bundle-cap:${input.workspaceId}`}, 0))`,
       )

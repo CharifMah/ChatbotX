@@ -574,6 +574,14 @@ export const connectLinkProviderNotConnectableException = (
   return error
 }
 
+/** The account API token that issues a new link was deleted while the request ran. */
+export const issuingTokenGoneException = () =>
+  new ChatbotXException(
+    "Invalid or missing account API token",
+    "invalidChatbotToken",
+    401,
+  )
+
 /** Too many unfinished attempts on one link; retry once some finish or expire. */
 export const connectLinkBundleBusyException = () =>
   new ChatbotXException(
