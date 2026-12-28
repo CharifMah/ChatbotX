@@ -3490,6 +3490,31 @@ describe("connection authorization capture", () => {
     )
   })
 
+  it("never verifies a replayed callback: the stored auth was exchanged by an earlier one, possibly another person's browser", async () => {
+    mocks.findByNonce.mockResolvedValue({
+      id: "session-1",
+      workspaceId: "ws-1",
+      provider: "messenger",
+      purpose: "connect",
+      actorUserId: "user-1",
+      status: "authorized",
+      encryptedAuth: { iv: "iv", ciphertext: "c", keyId: "k" },
+    })
+    mocks.decryptObject.mockResolvedValue(exchangedAuth)
+
+    // The replaying browser is signed in as the actor, but did not approve it.
+    await connectionService.completeAuthorization({
+      ...completeInput,
+      actorVerified: true,
+    })
+
+    expect(mocks.exchangeCode).not.toHaveBeenCalled()
+    expect(mocks.recordAuthorization).toHaveBeenCalledTimes(1)
+    expect(mocks.recordAuthorization).toHaveBeenCalledWith(
+      expect.objectContaining({ verifiedActor: false }),
+    )
+  })
+
   it("does not record when the code exchange fails", async () => {
     mocks.exchangeCode.mockRejectedValue(
       new ConnectionProviderRejectedError("bad code"),

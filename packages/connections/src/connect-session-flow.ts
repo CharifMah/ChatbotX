@@ -283,7 +283,13 @@ export const completeAuthorization = async (input: {
       encryptedAuthorizationSchema,
       `connect-session:${session.id}:authorization`,
     )
-    return await listAndAttachCandidates(session, auth, { actorVerified })
+    // Never verified: this auth was exchanged by an earlier callback, which may
+    // have been another person's browser (the callback needs no cookie). The
+    // signed-in browser replaying it did not approve this grant, so it must not
+    // become that user's reusable one.
+    return await listAndAttachCandidates(session, auth, {
+      actorVerified: false,
+    })
   }
   if (session.status !== "pending") {
     throw connectSessionExpiredException(
