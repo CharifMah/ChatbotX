@@ -19445,6 +19445,9 @@
   "aiCreditUsage": {
     "title": "KI-Credits",
     "balance": "Kontostand",
+    "monthlyBalance": "Monatliche Credits",
+    "lifetimeBalance": "Lifetime-Credits",
+    "balanceLeft": "{remaining} von {limit} übrig",
     "credits": "KI-Credits",
     "creditsUsed": "Berechnete Credits im Zeitraum",
     "calls": "Erfasste KI-Aufrufe",

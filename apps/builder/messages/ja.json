@@ -19445,6 +19445,9 @@
   "aiCreditUsage": {
     "title": "AI Credit",
     "balance": "Account balance",
+    "monthlyBalance": "月間クレジット",
+    "lifetimeBalance": "永久クレジット",
+    "balanceLeft": "残り {remaining} / {limit}",
     "credits": "AI credits",
     "creditsUsed": "Credits charged in this period",
     "calls": "Recorded AI calls",

@@ -19445,6 +19445,9 @@
   "aiCreditUsage": {
     "title": "AI Credit",
     "balance": "Account balance",
+    "monthlyBalance": "Credite lunare",
+    "lifetimeBalance": "Credite pe viață",
+    "balanceLeft": "{remaining} rămase din {limit}",
     "credits": "AI credits",
     "creditsUsed": "Credits charged in this period",
     "calls": "Recorded AI calls",
