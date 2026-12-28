@@ -5911,7 +5911,8 @@
       "noAccountsTitle": "Geen Instagram-accounts gevonden",
       "noAccountsDescription": "Er zijn geen Instagram-zakelijke accounts gevonden op de Facebook-pagina's die je beheert. Koppel Instagram opnieuw en geef alle gevraagde machtigingen.",
       "alreadyConnectedNote": "Dit account is al gekoppeld",
-      "tryAgain": "Probeer opnieuw te koppelen"
+      "tryAgain": "Probeer opnieuw te koppelen",
+      "addMorePages": "Meer Facebook-pagina's toevoegen"
     }
   },
   "coexist": {
@@ -5965,7 +5966,8 @@
       "tryAgain": "Probeer opnieuw te koppelen",
       "unavailableInsufficientPermissions": "Je hebt volledige beheerderstoegang tot deze Pagina nodig om hem te koppelen.",
       "unavailableMissingAccessToken": "Facebook heeft geen toegang tot deze Pagina verleend. Koppel opnieuw en sta toegang toe.",
-      "unavailableGeneric": "Deze Pagina kan niet worden gekoppeld."
+      "unavailableGeneric": "Deze Pagina kan niet worden gekoppeld.",
+      "addMorePages": "Meer Facebook-pagina's toevoegen"
     },
     "title": "Facebook Messenger",
     "tabs": {

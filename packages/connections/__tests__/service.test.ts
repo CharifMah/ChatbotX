@@ -3655,6 +3655,48 @@ describe("connection authorization capture", () => {
   })
 })
 
+describe("listAndAttachCandidates with recordAuthorization: false", () => {
+  const savedGrant = {
+    authType: "oauth2",
+    clientId: "id",
+    clientSecret: "secret",
+    redirectUrl: "https://x",
+    tokens: { accessToken: "saved-token" },
+  }
+  const session = {
+    id: "session-1",
+    workspaceId: "ws-1",
+    provider: "messenger",
+    purpose: "connect",
+    actorUserId: "user-1",
+    status: "pending",
+  }
+
+  it("lists and attaches without re-stamping the saved grant", async () => {
+    await connectionService.listAndAttachCandidates(
+      session as never,
+      savedGrant as never,
+      { recordAuthorization: false },
+    )
+
+    expect(mocks.recordAuthorization).not.toHaveBeenCalled()
+  })
+
+  it("does not re-stamp it when the listing fails either", async () => {
+    mocks.listCandidates.mockRejectedValue(new Error("rejected"))
+
+    await expect(
+      connectionService.listAndAttachCandidates(
+        session as never,
+        savedGrant as never,
+        { recordAuthorization: false },
+      ),
+    ).rejects.toBeDefined()
+
+    expect(mocks.recordAuthorization).not.toHaveBeenCalled()
+  })
+})
+
 describe("a pasted token is only replaced by pasting a new one", () => {
   const manualStored = { authType: "oauth2", manual: true }
   const loginAuth = {

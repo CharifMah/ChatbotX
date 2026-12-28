@@ -7,6 +7,7 @@ import { ChatbotXException } from "@chatbotx.io/business/errors"
 import type { DatabaseClient } from "@chatbotx.io/database/client"
 import type { WorkspaceModel } from "@chatbotx.io/database/types"
 import { redirect } from "next/navigation"
+import { FORCE_OAUTH_PARAM } from "@/features/channel-connect/lib/connect-start-params"
 import type { MessageKey } from "@/features/channel-connect/lib/message-key"
 import { resolveRequestTenantId } from "@/lib/tenant/request-tenant"
 
@@ -56,10 +57,15 @@ export function isCreateChannelErrorCode(
 export function createChannelPath(params: {
   error?: CreateChannelErrorCode
   workspaceId?: string | null
+  /** Carried to the next channel start so a retry skips authorization reuse. */
+  forceOAuth?: boolean
 }): string {
   const query = new URLSearchParams()
   if (params.workspaceId) {
     query.set("workspaceId", params.workspaceId)
+  }
+  if (params.forceOAuth) {
+    query.set(FORCE_OAUTH_PARAM, "1")
   }
   if (params.error) {
     query.set(CREATE_CHANNEL_ERROR_PARAM, params.error)
@@ -159,7 +165,7 @@ export async function ensureFirstWorkspace(
  * message, never a bare 500.
  *
  * Accepts an optional `tx`: `startChannelConnect`'s plain OAuth-start
- * path (no `beforeStart` hook) passes `connectionService.startSession`'s
+ * path (no reusable authorization) passes `connectionService.startSession`'s
  * own transaction through here instead of resolving a workspace up front,
  * so this insert and the `ConnectSession` it's starting commit or roll
  * back together — a connect attempt that fails before ever reaching the

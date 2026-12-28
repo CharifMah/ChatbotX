@@ -5911,7 +5911,8 @@
       "noAccountsTitle": "لم يتم العثور على حسابات إنستغرام",
       "noAccountsDescription": "لم يتم العثور على أي حساب أعمال على إنستغرام مرتبط بصفحات فيسبوك التي تديرها. أعد ربط إنستغرام وامنح جميع الأذونات المطلوبة.",
       "alreadyConnectedNote": "هذا الحساب متصل بالفعل",
-      "tryAgain": "محاولة إعادة الاتصال"
+      "tryAgain": "محاولة إعادة الاتصال",
+      "addMorePages": "إضافة المزيد من صفحات Facebook"
     }
   },
   "coexist": {
@@ -5965,7 +5966,8 @@
       "tryAgain": "محاولة إعادة الاتصال",
       "unavailableInsufficientPermissions": "تحتاج إلى صلاحيات إدارة كاملة لهذه الصفحة لربطها.",
       "unavailableMissingAccessToken": "لم يمنح Facebook حق الوصول إلى هذه الصفحة. أعد الربط واسمح بالوصول.",
-      "unavailableGeneric": "لا يمكن ربط هذه الصفحة."
+      "unavailableGeneric": "لا يمكن ربط هذه الصفحة.",
+      "addMorePages": "إضافة المزيد من صفحات Facebook"
     },
     "title": "Facebook Messenger",
     "tabs": {

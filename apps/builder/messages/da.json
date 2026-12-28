@@ -5911,7 +5911,8 @@
       "noAccountsTitle": "Ingen Instagram-konti fundet",
       "noAccountsDescription": "Der blev ikke fundet nogen Instagram Business-konti på de Facebook-sider, du administrerer. Genopret forbindelsen til Instagram, og giv alle de ønskede tilladelser.",
       "alreadyConnectedNote": "Denne konto er allerede forbundet",
-      "tryAgain": "Prøv at forbinde igen"
+      "tryAgain": "Prøv at forbinde igen",
+      "addMorePages": "Tilføj flere sider fra Facebook"
     }
   },
   "coexist": {
@@ -5965,7 +5966,8 @@
       "tryAgain": "Try reconnecting",
       "unavailableInsufficientPermissions": "Du skal have fuld administratoradgang til denne side for at forbinde den.",
       "unavailableMissingAccessToken": "Facebook gav ikke adgang til denne side. Forbind igen, og tillad adgang.",
-      "unavailableGeneric": "Denne side kan ikke forbindes."
+      "unavailableGeneric": "Denne side kan ikke forbindes.",
+      "addMorePages": "Tilføj flere sider fra Facebook"
     },
     "title": "Facebook Messenger",
     "tabs": {

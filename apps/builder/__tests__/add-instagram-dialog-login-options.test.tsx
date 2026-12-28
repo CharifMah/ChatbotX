@@ -74,6 +74,23 @@ describe("AddInstagramDialog login options", () => {
     expect(optionHrefs()).toEqual([UNIFIED_HREF, DIRECT_HREF, FACEBOOK_HREF])
   })
 
+  test("forceOAuth reaches the Facebook option only, never the direct Instagram logins", () => {
+    render(
+      <AddInstagramDialog
+        forceOAuth
+        loginTypes={["unified", "direct"]}
+        open
+        workspaceId={WORKSPACE}
+      />,
+    )
+
+    expect(optionHrefs()).toEqual([
+      UNIFIED_HREF,
+      DIRECT_HREF,
+      `${FACEBOOK_HREF}&forceOAuth=1`,
+    ])
+  })
+
   test("the Meta Business button shows the title without its note", () => {
     render(
       <AddInstagramDialog

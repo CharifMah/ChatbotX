@@ -9,6 +9,10 @@ vi.mock("next-intl", () => ({
   useTranslations: () => (key: string) => key,
 }))
 
+const { mockCancelPickerSession } = vi.hoisted(() => ({
+  mockCancelPickerSession: vi.fn(),
+}))
+
 const { mockPush, mockConnectViaApi, mockConnectManyDialog, mockSetCoexist } =
   vi.hoisted(() => ({
     mockPush: vi.fn(),
@@ -16,6 +20,26 @@ const { mockPush, mockConnectViaApi, mockConnectManyDialog, mockSetCoexist } =
     mockConnectManyDialog: vi.fn((_props: { items: unknown[] }) => null),
     mockSetCoexist: vi.fn(),
   }))
+
+/** Marks anchors rendered by `next/link`, so a test can tell them from plain ones. */
+vi.mock("next/link", () => ({
+  default: ({
+    children,
+    href,
+    ...rest
+  }: {
+    children: React.ReactNode
+    href: string
+  }) => (
+    <a data-next-link="" href={href} {...rest}>
+      {children}
+    </a>
+  ),
+}))
+
+vi.mock("@/features/channel-connect/lib/cancel-picker-session", () => ({
+  cancelPickerSession: mockCancelPickerSession,
+}))
 
 vi.mock("next/navigation", () => ({
   useRouter: () => ({ push: mockPush }),
@@ -100,11 +124,15 @@ describe("SelectFacebookAccounts", () => {
     container.remove()
   })
 
-  function renderAccounts(items: ConnectPickerItem[]) {
+  function renderAccounts(
+    items: ConnectPickerItem[],
+    provider?: "instagram" | "instagramFacebook",
+  ) {
     act(() => {
       root.render(
         <SelectFacebookAccounts
           items={items}
+          provider={provider}
           sessionId="session-1"
           workspaceId="ws-1"
         />,
@@ -118,6 +146,70 @@ describe("SelectFacebookAccounts", () => {
     Array.from(container.querySelectorAll("button")).find((button) =>
       button.textContent?.includes("actions.continue"),
     )
+
+  test("Cancel cancels the picker's own session", () => {
+    renderAccounts([selectableItem])
+
+    act(() => {
+      Array.from(container.querySelectorAll("button"))
+        .find((button) => button.textContent?.includes("actions.cancel"))
+        ?.dispatchEvent(new MouseEvent("click", { bubbles: true }))
+    })
+
+    expect(mockCancelPickerSession).toHaveBeenCalledWith({
+      workspaceId: "ws-1",
+      sessionId: "session-1",
+    })
+  })
+
+  describe("Add more Pages button", () => {
+    const addMore = () =>
+      Array.from(container.querySelectorAll("button")).find(
+        (button) => button.textContent === "instagram.selectPage.addMorePages",
+      )
+
+    test.each([
+      ["accounts", [selectableItem, connectedItem]],
+      ["only unavailable accounts", [connectedItem]],
+      ["no accounts", []],
+    ])("Instagram via Facebook cancels the session once and opens its forced-OAuth start in the same tab with %s", (_name, items) => {
+      const assign = vi.fn()
+      const realLocation = window.location
+      Object.defineProperty(window, "location", {
+        configurable: true,
+        value: { ...realLocation, assign },
+      })
+      try {
+        renderAccounts(items, "instagramFacebook")
+
+        expect(
+          Array.from(container.querySelectorAll("a")).some((link) =>
+            link.getAttribute("href")?.includes("replacesSession"),
+          ),
+        ).toBe(false)
+        act(() => {
+          addMore()?.dispatchEvent(new MouseEvent("click", { bubbles: true }))
+        })
+
+        expect(mockCancelPickerSession).toHaveBeenCalledTimes(1)
+        expect(assign).toHaveBeenCalledTimes(1)
+        expect(assign).toHaveBeenCalledWith(
+          "/channels/instagram-facebook?workspaceId=ws-1&forceOAuth=1&replacesSession=session-1",
+        )
+      } finally {
+        Object.defineProperty(window, "location", {
+          configurable: true,
+          value: realLocation,
+        })
+      }
+    })
+
+    test("the direct Instagram login has no Facebook button", () => {
+      renderAccounts([selectableItem], "instagram")
+
+      expect(addMore()).toBeUndefined()
+    })
+  })
 
   test("renders the no-accounts alert with no checkboxes when there are zero items", () => {
     renderAccounts([])

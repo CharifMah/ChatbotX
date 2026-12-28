@@ -119,6 +119,10 @@ export function generateCapiAuthUrl({
 export type DebugTokenData = {
   scopes?: string[]
   is_valid?: boolean
+  /** The app the inspected token was issued to. */
+  app_id?: string
+  /** What kind of token it is (`USER`, `PAGE`, ...). */
+  type?: string
   /** Unix seconds; 0 when the token never expires. */
   expires_at?: number
   /** Unix seconds after which the token can no longer read user data. */
@@ -137,10 +141,13 @@ export function debugToken({
   inputToken,
   appAccessToken,
   version = DEFAULT_API_VERSION,
+  retry,
 }: {
   inputToken: string
   appAccessToken: string
   version?: string
+  /** Overrides the client's retries for this call; `0` makes it one request. */
+  retry?: number
 }): Promise<DebugTokenData> {
   const endpoint = `${version}/debug_token`
 
@@ -154,6 +161,7 @@ export function debugToken({
         headers: {
           Authorization: `Bearer ${appAccessToken}`,
         },
+        ...(retry === undefined ? {} : { retry }),
       },
     )
     return res.data ?? {}

@@ -7,6 +7,10 @@ import type { ChannelType } from "@chatbotx.io/database/partials"
 import { availableInstagramLoginTypes } from "@chatbotx.io/integration-instagram/apis/login-type"
 import { getIdFromParams } from "@chatbotx.io/utils"
 import { notFound, redirect } from "next/navigation"
+import {
+  getStartHref,
+  isForceOAuth,
+} from "@/features/channel-connect/lib/connect-start-params"
 import InboxSelectCard from "@/features/inboxes/components/inbox-select-card"
 import { CreateApiForm } from "@/features/integration-api/components/create-api-form"
 import { InstagramLoginSelect } from "@/features/integration-instagram/components/instagram-login-select"
@@ -35,7 +39,6 @@ import {
   isCreateChannelErrorCode,
 } from "@/lib/workspace/create-first-workspace"
 import { filterPreviewChannels } from "@/lib/workspace/preview-channels"
-import { withWorkspaceQuery } from "@/lib/workspace/settings-paths"
 
 export const dynamic = "force-dynamic"
 
@@ -51,6 +54,8 @@ type CreateChannelPageProps = {
     error?: string | null
     /** Set when a template's share page opened this flow. */
     fromTemplate?: string | null
+    /** `1` after a failed authorization reuse: the next start opens the consent dialog. */
+    forceOAuth?: string | null
     /** `channel=instagram-direct` only: the login picked in the Add Instagram dialog, passed on to the start route. */
     login?: string | null
   }>
@@ -65,6 +70,7 @@ export default async function CreateChannelPage(props: CreateChannelPageProps) {
     : undefined
 
   const selectedChannel = searchParams.channel
+  const forceOAuth = isForceOAuth(searchParams.forceOAuth)
 
   const userId = await getCurrentUserId()
   if (!userId) {
@@ -227,18 +233,20 @@ export default async function CreateChannelPage(props: CreateChannelPageProps) {
     isVisible("messenger") &&
     canConnectMessenger(messenger)
   ) {
-    // The Facebook SSO token reuse check needs to mint a `ConnectSession`
-    // synchronously on a hit, which a Server Component's render can't do —
-    // hand off to a Route Handler that re-checks reuse and either redirects
-    // to the Page picker (session minted) or falls back to the full OAuth
+    // Reusing an already-granted authorization (the saved grant, then the
+    // sign-in login when the provider declares one) needs to mint a
+    // `ConnectSession` synchronously on a hit, which a Server Component's
+    // render can't do — hand off to a Route Handler that either redirects to
+    // the Page picker (session minted) or falls back to the full OAuth
     // dialog. See that route's comment. In a workspace the Messenger connect
     // card comes first: Facebook login (that hand-off, only with an OAuth
     // credential) or a pasted token (which needs no OAuth credential: an
     // account may hold only its own Meta app).
-    const facebookLoginPath = withWorkspaceQuery(
-      "/channels/create/messenger",
+    const facebookLoginPath = getStartHref({
+      startPath: "/channels/create/messenger",
       workspaceId,
-    )
+      forceOAuth,
+    })
     if (workspaceId) {
       return (
         <MessengerCreate
@@ -257,6 +265,7 @@ export default async function CreateChannelPage(props: CreateChannelPageProps) {
   if (selectedChannel === "instagram" && instagram && isVisible("instagram")) {
     return (
       <InstagramLoginSelect
+        forceOAuth={forceOAuth}
         loginTypes={availableInstagramLoginTypes(instagram.config)}
         workspaceId={workspaceId}
       />
@@ -286,7 +295,13 @@ export default async function CreateChannelPage(props: CreateChannelPageProps) {
     instagramFacebook &&
     isVisible("instagram")
   ) {
-    redirect(withWorkspaceQuery("/channels/instagram-facebook", workspaceId))
+    redirect(
+      getStartHref({
+        startPath: "/channels/instagram-facebook",
+        workspaceId,
+        forceOAuth,
+      }),
+    )
   }
 
   if (selectedChannel === "threads" && threads && isVisible("threads")) {

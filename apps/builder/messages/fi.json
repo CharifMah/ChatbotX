@@ -5911,7 +5911,8 @@
       "noAccountsTitle": "Instagram-tilejä ei löytynyt",
       "noAccountsDescription": "Hallinnoimiltasi Facebook-sivuilta ei löytynyt Instagram-yritystilejä. Yhdistä Instagram uudelleen ja myönnä kaikki pyydetyt käyttöoikeudet.",
       "alreadyConnectedNote": "Tämä tili on jo yhdistetty",
-      "tryAgain": "Yritä yhdistää uudelleen"
+      "tryAgain": "Yritä yhdistää uudelleen",
+      "addMorePages": "Lisää sivuja Facebookista"
     }
   },
   "coexist": {
@@ -5965,7 +5966,8 @@
       "tryAgain": "Yritä yhdistää uudelleen",
       "unavailableInsufficientPermissions": "Tarvitset sivun täydet ylläpito-oikeudet sen yhdistämiseen.",
       "unavailableMissingAccessToken": "Facebook ei myöntänyt pääsyä tähän sivuun. Yhdistä uudelleen ja salli pääsy.",
-      "unavailableGeneric": "Tätä sivua ei voi yhdistää."
+      "unavailableGeneric": "Tätä sivua ei voi yhdistää.",
+      "addMorePages": "Lisää sivuja Facebookista"
     },
     "title": "Facebook Messenger",
     "tabs": {

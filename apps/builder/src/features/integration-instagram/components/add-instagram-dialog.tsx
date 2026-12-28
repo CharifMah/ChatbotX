@@ -14,12 +14,15 @@ import { PlusCircleIcon } from "lucide-react"
 import Link from "next/link"
 import { useTranslations } from "next-intl"
 import type { ComponentType } from "react"
+import { FORCE_OAUTH_PARAM } from "@/features/channel-connect/lib/connect-start-params"
 import { AddChannelButton } from "@/features/inboxes/components/add-channel-button"
 import { useInstagramLoginTypes } from "./instagram-login-types"
 
 type AddInstagramDialogProps = {
   canCreate?: boolean
   workspaceId?: string | null
+  /** After a failed authorization reuse: the Facebook login skips reuse. Direct Instagram logins never reuse. */
+  forceOAuth?: boolean
   defaultOpen?: boolean
   open?: boolean
   onOpenChange?: (open: boolean) => void
@@ -159,10 +162,17 @@ const loginOptionsFor = (
   FACEBOOK_PAGE_OPTION,
 ]
 
-const optionHref = (option: LoginOption, workspaceId?: string | null) => {
+const optionHref = (
+  option: LoginOption,
+  workspaceId?: string | null,
+  forceOAuth?: boolean,
+) => {
   const query = new URLSearchParams(option.query)
   if (workspaceId) {
     query.set("workspaceId", workspaceId)
+  }
+  if (forceOAuth && option.id === FACEBOOK_PAGE_OPTION.id) {
+    query.set(FORCE_OAUTH_PARAM, "1")
   }
   return `/channels/create?${query}`
 }
@@ -170,9 +180,11 @@ const optionHref = (option: LoginOption, workspaceId?: string | null) => {
 function LoginOptionCard({
   option,
   workspaceId,
+  forceOAuth,
 }: {
   option: LoginOption
   workspaceId?: string | null
+  forceOAuth?: boolean
 }) {
   const t = useTranslations()
 
@@ -194,7 +206,7 @@ function LoginOptionCard({
           variant: "secondary",
           className: "mt-auto h-auto min-h-9 w-full whitespace-normal py-2",
         })}
-        href={optionHref(option, workspaceId)}
+        href={optionHref(option, workspaceId, forceOAuth)}
       >
         {t(option.titleKey)}
       </Link>
@@ -205,9 +217,11 @@ function LoginOptionCard({
 function DialogPanel({
   loginTypes,
   workspaceId,
+  forceOAuth,
 }: {
   loginTypes: readonly InstagramLoginType[]
   workspaceId?: string | null
+  forceOAuth?: boolean
 }) {
   const t = useTranslations()
   const options = loginOptionsFor(loginTypes)
@@ -230,6 +244,7 @@ function DialogPanel({
       >
         {options.map((option) => (
           <LoginOptionCard
+            forceOAuth={forceOAuth}
             key={option.id}
             option={option}
             workspaceId={workspaceId}
@@ -243,6 +258,7 @@ function DialogPanel({
 export function AddInstagramDialog({
   canCreate = true,
   workspaceId,
+  forceOAuth,
   defaultOpen,
   open,
   onOpenChange,
@@ -252,7 +268,11 @@ export function AddInstagramDialog({
   const loginTypesFromPage = useInstagramLoginTypes()
   const loginTypes = loginTypesProp ?? loginTypesFromPage
   const panel = (
-    <DialogPanel loginTypes={loginTypes} workspaceId={workspaceId} />
+    <DialogPanel
+      forceOAuth={forceOAuth}
+      loginTypes={loginTypes}
+      workspaceId={workspaceId}
+    />
   )
 
   if (open !== undefined) {

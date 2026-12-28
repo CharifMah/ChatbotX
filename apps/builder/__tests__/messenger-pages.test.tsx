@@ -9,6 +9,10 @@ vi.mock("next-intl", () => ({
   useTranslations: () => (key: string) => key,
 }))
 
+const { mockCancelPickerSession } = vi.hoisted(() => ({
+  mockCancelPickerSession: vi.fn(),
+}))
+
 const { mockPush, mockConnectViaApi, mockConnectManyDialog, mockSetCoexist } =
   vi.hoisted(() => ({
     mockPush: vi.fn(),
@@ -16,6 +20,26 @@ const { mockPush, mockConnectViaApi, mockConnectManyDialog, mockSetCoexist } =
     mockConnectManyDialog: vi.fn((_props: { items: unknown[] }) => null),
     mockSetCoexist: vi.fn(),
   }))
+
+/** Marks anchors rendered by `next/link`, so a test can tell them from plain ones. */
+vi.mock("next/link", () => ({
+  default: ({
+    children,
+    href,
+    ...rest
+  }: {
+    children: React.ReactNode
+    href: string
+  }) => (
+    <a data-next-link="" href={href} {...rest}>
+      {children}
+    </a>
+  ),
+}))
+
+vi.mock("@/features/channel-connect/lib/cancel-picker-session", () => ({
+  cancelPickerSession: mockCancelPickerSession,
+}))
 
 vi.mock("next/navigation", () => ({
   useRouter: () => ({ push: mockPush }),
@@ -88,8 +112,28 @@ describe("MessengerPages", () => {
   let container: HTMLDivElement
   let root: Root
 
+  const mockAssign = vi.fn()
+  const realLocation = window.location
+
+  /** Clicks and returns the event, so a test can read `defaultPrevented`. */
+  const click = (element: Element | undefined, init: MouseEventInit = {}) => {
+    const event = new MouseEvent("click", {
+      bubbles: true,
+      cancelable: true,
+      ...init,
+    })
+    act(() => {
+      element?.dispatchEvent(event)
+    })
+    return event
+  }
+
   beforeEach(() => {
     vi.clearAllMocks()
+    Object.defineProperty(window, "location", {
+      configurable: true,
+      value: { ...realLocation, assign: mockAssign },
+    })
     Object.assign(globalThis, { IS_REACT_ACT_ENVIRONMENT: true })
     container = document.createElement("div")
     document.body.append(container)
@@ -97,16 +141,21 @@ describe("MessengerPages", () => {
   })
 
   afterEach(() => {
+    Object.defineProperty(window, "location", {
+      configurable: true,
+      value: realLocation,
+    })
     act(() => {
       root.unmount()
     })
     container.remove()
   })
 
-  function renderPages(items: ConnectPickerItem[]) {
+  function renderPages(items: ConnectPickerItem[], canAddMorePages = true) {
     act(() => {
       root.render(
         <MessengerPages
+          canAddMorePages={canAddMorePages}
           items={items}
           sessionId="session-1"
           workspaceId="ws-1"
@@ -170,6 +219,141 @@ describe("MessengerPages", () => {
     expect(continueButton()?.hasAttribute("disabled")).toBe(true)
   })
 
+  describe("while a connect is pending", () => {
+    const outcome = {
+      kind: "outcome",
+      outcome: {
+        sourceId: "page-selectable",
+        name: "Selectable Page",
+        status: "connected",
+        coexistEligible: false,
+      },
+    }
+    const cancelButton = () =>
+      Array.from(container.querySelectorAll("button")).find((button) =>
+        button.textContent?.includes("actions.cancel"),
+      )
+    const addMore = () =>
+      Array.from(container.querySelectorAll("button")).find(
+        (button) => button.textContent === "messenger.selectPage.addMorePages",
+      )
+
+    test("Cancel and Add more are inert until the request settles, then work again", async () => {
+      let settle: (value: unknown) => void = () => undefined
+      mockConnectViaApi.mockReturnValue(
+        new Promise((resolve) => {
+          settle = resolve
+        }),
+      )
+      renderPages([selectableItem])
+      await act(async () => {
+        checkboxes()[1]?.dispatchEvent(
+          new MouseEvent("click", { bubbles: true }),
+        )
+        await Promise.resolve()
+      })
+      await act(async () => {
+        continueButton()?.dispatchEvent(
+          new MouseEvent("click", { bubbles: true, cancelable: true }),
+        )
+        await Promise.resolve()
+      })
+
+      expect(cancelButton()?.hasAttribute("disabled")).toBe(true)
+      expect(addMore()?.hasAttribute("disabled")).toBe(true)
+      click(cancelButton())
+      click(addMore())
+      expect(mockCancelPickerSession).not.toHaveBeenCalled()
+      expect(mockPush).not.toHaveBeenCalled()
+      expect(mockAssign).not.toHaveBeenCalled()
+
+      // The connect failed: nothing was connected, so leaving works again.
+      mockConnectViaApi.mockResolvedValue(outcome)
+      await act(async () => {
+        settle({
+          kind: "outcome",
+          outcome: { ...outcome.outcome, status: "failed" },
+        })
+        await Promise.resolve()
+        await Promise.resolve()
+      })
+      expect(cancelButton()?.hasAttribute("disabled")).toBe(false)
+      expect(addMore()?.hasAttribute("disabled")).toBe(false)
+    })
+
+    test("after a cancel, Cancel can be clicked again without a second cancel, and Continue stays off", () => {
+      renderPages([selectableItem])
+
+      click(cancelButton())
+      click(cancelButton())
+
+      expect(mockCancelPickerSession).toHaveBeenCalledTimes(1)
+      expect(mockPush).toHaveBeenCalledTimes(2)
+      expect(continueButton()?.hasAttribute("disabled")).toBe(true)
+    })
+  })
+
+  describe("leaving without connecting", () => {
+    test("Cancel cancels the picker's own session, then goes back to the channel settings", () => {
+      renderPages([selectableItem])
+
+      click(
+        Array.from(container.querySelectorAll("button")).find((button) =>
+          button.textContent?.includes("actions.cancel"),
+        ),
+      )
+
+      expect(mockCancelPickerSession).toHaveBeenCalledWith({
+        workspaceId: "ws-1",
+        sessionId: "session-1",
+      })
+      expect(mockPush).toHaveBeenCalledWith(
+        "/space/ws-1/settings/channels/messenger",
+      )
+    })
+
+    const emptyLinks = [
+      ["Cancel", "actions.cancel"],
+      ["Try reconnecting", "messenger.selectPage.tryAgain"],
+    ] as const
+    const linkByText = (text: string) =>
+      Array.from(container.querySelectorAll("a")).find(
+        (link) => link.textContent === text,
+      )
+
+    test.each(
+      emptyLinks,
+    )("the empty picker's %s link cancels the session once, and a second click still navigates", (_name, text) => {
+      renderPages([])
+
+      const first = click(linkByText(text))
+      const second = click(linkByText(text))
+
+      expect(mockCancelPickerSession).toHaveBeenCalledTimes(1)
+      expect(mockCancelPickerSession).toHaveBeenCalledWith({
+        workspaceId: "ws-1",
+        sessionId: "session-1",
+      })
+      expect(first.defaultPrevented).toBe(false)
+      expect(second.defaultPrevented).toBe(false)
+    })
+
+    test.each(
+      emptyLinks,
+    )("a modified click on the empty picker's %s link opens a new tab and neither cancels nor locks this one", (_name, text) => {
+      renderPages([])
+
+      const ctrl = click(linkByText(text), { ctrlKey: true })
+      const middle = click(linkByText(text), { button: 1 })
+      expect(mockCancelPickerSession).not.toHaveBeenCalled()
+      expect(ctrl.defaultPrevented).toBe(false)
+      expect(middle.defaultPrevented).toBe(false)
+
+      click(linkByText(text))
+      expect(mockCancelPickerSession).toHaveBeenCalledTimes(1)
+    })
+  })
+
   test("empty picker retry preserves workspace ID", () => {
     renderPages([])
 
@@ -177,6 +361,38 @@ describe("MessengerPages", () => {
     expect(retryLink?.getAttribute("href")).toBe(
       "/channels/create?workspaceId=ws-1",
     )
+  })
+
+  describe("Add more Pages button", () => {
+    const addMore = () =>
+      Array.from(container.querySelectorAll("button")).find(
+        (button) => button.textContent === "messenger.selectPage.addMorePages",
+      )
+    const expectedHref =
+      "/channels/create/messenger?workspaceId=ws-1&forceOAuth=1&replacesSession=session-1"
+
+    test.each([
+      [
+        "a mix of selectable and unavailable Pages",
+        [selectableItem, disabledItem],
+      ],
+      ["only unavailable Pages", [disabledItem]],
+      ["no Pages at all", []],
+    ])("cancels the session once and opens the forced-OAuth start in the same tab for %s", (_name, items) => {
+      renderPages(items)
+
+      // No navigable URL that could cancel the session without `leave`.
+      expect(
+        Array.from(container.querySelectorAll("a")).some((link) =>
+          link.getAttribute("href")?.includes("replacesSession"),
+        ),
+      ).toBe(false)
+      click(addMore())
+
+      expect(mockCancelPickerSession).toHaveBeenCalledTimes(1)
+      expect(mockAssign).toHaveBeenCalledTimes(1)
+      expect(mockAssign).toHaveBeenCalledWith(expectedHref)
+    })
   })
 
   test("renders the no-pages alert with no checkboxes when there are zero items", () => {

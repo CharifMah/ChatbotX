@@ -36,7 +36,7 @@ import { setLocalStatementTimeout } from "@chatbotx.io/database/statement-timeou
 import type { UserModel } from "@chatbotx.io/database/types"
 import { encryptUtils } from "@chatbotx.io/encryption"
 import { withCache } from "@chatbotx.io/redis"
-import type { AuthValue } from "@chatbotx.io/sdk"
+import { type AuthValue, oauth2AuthSchema } from "@chatbotx.io/sdk"
 import { QuotaJobAction, quotaQueue } from "@chatbotx.io/worker-config"
 import { accountCredentialId } from "../account-api-token/credential-id"
 import { accountApiTokenService } from "../account-api-token/service"
@@ -126,6 +126,40 @@ class UserService extends BaseService {
         "Failed to back up connection authorization",
       )
     }
+  }
+
+  /**
+   * The user's saved OAuth2 grant for a provider, reduced to what a reuse
+   * check needs (the stored auth is a secret, invariant 26): the access token
+   * and the app it was granted to. `null` when nothing is saved or the saved
+   * auth is not an OAuth2 user grant. Only those fields are parsed: a grant
+   * written by a reconnect carries no redirect URL and still counts. Read or
+   * decrypt failures propagate: unlike the best-effort backup write, a caller
+   * must not mistake a failure for "nothing saved".
+   */
+  async findReusableAuthorization(input: {
+    userId: string
+    provider: IntegrationType
+  }) {
+    const entry = await userRepository.findConnectionAuthorization(input)
+    if (!entry) {
+      return null
+    }
+    const plaintext = await encryptUtils.decryptText(
+      entry.encryptedAuth,
+      userConnectionAuthorizationAad(input.userId, input.provider),
+    )
+    // Only the fields a reuse reads: a reconnect's grant has an empty
+    // `redirectUrl` and still qualifies.
+    const grant = oauth2AuthSchema
+      .pick({ authType: true, clientId: true, tokens: true })
+      .safeParse(JSON.parse(plaintext))
+    return grant.success
+      ? {
+          accessToken: grant.data.tokens.accessToken,
+          clientId: grant.data.clientId,
+        }
+      : null
   }
 
   /**

@@ -5957,7 +5957,8 @@
       "noAccountsTitle": "找不到 Instagram 帳戶",
       "noAccountsDescription": "在您管理的 Facebook 粉絲專頁中找不到 Instagram 商業帳戶。請重新連接 Instagram 並授予所有要求的權限。",
       "alreadyConnectedNote": "此帳戶已連接",
-      "tryAgain": "嘗試重新連接"
+      "tryAgain": "嘗試重新連接",
+      "addMorePages": "從 Facebook 新增更多頁面"
     }
   },
   "coexist": {
@@ -6011,7 +6012,8 @@
       "tryAgain": "嘗試重新連接",
       "unavailableInsufficientPermissions": "你需要擁有此頁面的完整管理員權限才能連接。",
       "unavailableMissingAccessToken": "Facebook 未授予此頁面的存取權限。請重新連接並允許存取。",
-      "unavailableGeneric": "無法連接此頁面。"
+      "unavailableGeneric": "無法連接此頁面。",
+      "addMorePages": "從 Facebook 新增更多頁面"
     },
     "title": "Facebook Messenger",
     "tabs": {

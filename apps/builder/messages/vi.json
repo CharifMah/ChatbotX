@@ -5953,7 +5953,8 @@
       "noAccountsTitle": "Không tìm thấy tài khoản Instagram",
       "noAccountsDescription": "Không tìm thấy tài khoản Instagram Doanh nghiệp nào trên các Trang Facebook bạn quản lý. Hãy kết nối lại Instagram và cấp tất cả quyền được yêu cầu.",
       "alreadyConnectedNote": "Tài khoản này đã được kết nối",
-      "tryAgain": "Kết nối lại"
+      "tryAgain": "Kết nối lại",
+      "addMorePages": "Thêm trang khác từ Facebook"
     }
   },
   "coexist": {
@@ -6007,7 +6008,8 @@
       "tryAgain": "Kết nối lại",
       "unavailableInsufficientPermissions": "Bạn cần toàn quyền quản trị trang này để kết nối.",
       "unavailableMissingAccessToken": "Facebook chưa cấp quyền truy cập trang này. Hãy kết nối lại và cho phép.",
-      "unavailableGeneric": "Không thể kết nối trang này."
+      "unavailableGeneric": "Không thể kết nối trang này.",
+      "addMorePages": "Thêm trang khác từ Facebook"
     },
     "title": "Facebook Messenger",
     "tabs": {

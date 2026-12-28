@@ -5911,7 +5911,8 @@
       "noAccountsTitle": "Keine Instagram-Konten gefunden",
       "noAccountsDescription": "Auf den von dir verwalteten Facebook-Seiten wurden keine Instagram-Unternehmenskonten gefunden. Verbinde Instagram erneut und erteile alle angeforderten Berechtigungen.",
       "alreadyConnectedNote": "Dieses Konto ist bereits verbunden",
-      "tryAgain": "Erneute Verbindung versuchen"
+      "tryAgain": "Erneute Verbindung versuchen",
+      "addMorePages": "Weitere Seiten von Facebook hinzufügen"
     }
   },
   "coexist": {
@@ -5965,7 +5966,8 @@
       "tryAgain": "Erneute Verbindung versuchen",
       "unavailableInsufficientPermissions": "Du benötigst vollen Admin-Zugriff auf diese Seite, um sie zu verbinden.",
       "unavailableMissingAccessToken": "Facebook hat keinen Zugriff auf diese Seite gewährt. Verbinde erneut und erlaube den Zugriff.",
-      "unavailableGeneric": "Diese Seite kann nicht verbunden werden."
+      "unavailableGeneric": "Diese Seite kann nicht verbunden werden.",
+      "addMorePages": "Weitere Seiten von Facebook hinzufügen"
     },
     "title": "Facebook Messenger",
     "tabs": {

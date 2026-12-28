@@ -5911,7 +5911,8 @@
       "noAccountsTitle": "No se encontraron cuentas de Instagram",
       "noAccountsDescription": "No se encontraron cuentas de empresa de Instagram en las páginas de Facebook que administras. Vuelve a conectar Instagram y concede todos los permisos solicitados.",
       "alreadyConnectedNote": "Esta cuenta ya está conectada",
-      "tryAgain": "Intenta volver a conectar"
+      "tryAgain": "Intenta volver a conectar",
+      "addMorePages": "Añadir más páginas de Facebook"
     }
   },
   "coexist": {
@@ -5965,7 +5966,8 @@
       "tryAgain": "Intenta volver a conectar",
       "unavailableInsufficientPermissions": "Necesitas acceso total de administrador a esta página para conectarla.",
       "unavailableMissingAccessToken": "Facebook no concedió acceso a esta página. Vuelve a conectar y permite el acceso.",
-      "unavailableGeneric": "Esta página no se puede conectar."
+      "unavailableGeneric": "Esta página no se puede conectar.",
+      "addMorePages": "Añadir más páginas de Facebook"
     },
     "title": "Facebook Messenger",
     "tabs": {

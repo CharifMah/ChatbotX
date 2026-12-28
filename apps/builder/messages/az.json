@@ -6649,7 +6649,8 @@
       "noAccountsTitle": "Instagram hesabı tapılmadı",
       "noAccountsDescription": "İdarə etdiyiniz Facebook səhifələrində Instagram Business hesabı tapılmadı. Instagram-ı yenidən qoşun və tələb olunan bütün icazələri verin.",
       "alreadyConnectedNote": "Bu hesab artıq qoşulub",
-      "tryAgain": "Yenidən qoşmağa cəhd et"
+      "tryAgain": "Yenidən qoşmağa cəhd et",
+      "addMorePages": "Facebook-dan daha çox səhifə əlavə edin"
     }
   },
   "coexist": {
@@ -6703,7 +6704,8 @@
       "tryAgain": "Yenidən qoşmağa cəhd et",
       "unavailableInsufficientPermissions": "Bu Səhifəni qoşmaq üçün onun tam admin girişinə ehtiyacınız var.",
       "unavailableMissingAccessToken": "Facebook bu Səhifəyə giriş icazəsi vermədi. Yenidən qoşulun və icazə verin.",
-      "unavailableGeneric": "Bu Səhifə qoşula bilməz."
+      "unavailableGeneric": "Bu Səhifə qoşula bilməz.",
+      "addMorePages": "Facebook-dan daha çox səhifə əlavə edin"
     },
     "title": "Facebook Messenger",
     "tabs": {

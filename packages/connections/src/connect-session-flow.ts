@@ -374,16 +374,25 @@ const sessionAuthorizationRecord = (
  * Lists connectable candidates for an already-obtained `auth` and
  * persists them as the session's `awaiting_selection` targets. Split out
  * of `completeAuthorization` so a provider whose credential can be
- * satisfied without a fresh OAuth round trip — Messenger's Facebook-SSO
- * token reuse (`tryReuseFacebookSsoToken`), which skips the OAuth dialog
- * entirely when the user's existing Facebook login already carries every
- * required scope — can reach `awaiting_selection` directly from an
- * app-layer-constructed `auth`, without a `code`/`nonce` to exchange.
+ * satisfied without a fresh OAuth round trip — an already-granted
+ * authorization's reuse (`tryReuseAuthorization`: the saved grant, then the
+ * sign-in login when the provider declares one), which skips the OAuth dialog
+ * when the token still passes the provider's check — can reach
+ * `awaiting_selection` directly from an app-layer-constructed `auth`, without a
+ * `code`/`nonce` to exchange.
+ *
+ * The auth is backed up to the user's saved grant unless
+ * `recordAuthorization` is `false`: a caller re-listing the grant that is
+ * already saved must not re-stamp it, or a slow listing would overwrite a
+ * newer grant another tab saved meanwhile (the newer-wins guard compares
+ * `capturedAt`).
  */
 export const listAndAttachCandidates = async (
   session: ConnectSessionModel,
   auth: AuthValue,
+  options?: { recordAuthorization?: boolean },
 ): Promise<ConnectSessionModel> => {
+  const shouldRecord = options?.recordAuthorization !== false
   const adapter = resolveAdapter(session.provider)
 
   let candidates: Awaited<
@@ -402,11 +411,13 @@ export const listAndAttachCandidates = async (
     )
     // Backed up before `failSession`/the throw: the user did authorize, so the
     // auth is kept even though no account could be listed.
-    await userService.recordConnectionAuthorization({
-      ...sessionAuthorizationRecord(session, auth),
-      phase: "candidateListingFailed",
-      connectSessionErrorCode: retryStatus ? null : "provider_error",
-    })
+    if (shouldRecord) {
+      await userService.recordConnectionAuthorization({
+        ...sessionAuthorizationRecord(session, auth),
+        phase: "candidateListingFailed",
+        connectSessionErrorCode: retryStatus ? null : "provider_error",
+      })
+    }
     if (retryStatus) {
       throw connectionProviderUnavailableException(retryStatus)
     }
@@ -424,17 +435,19 @@ export const listAndAttachCandidates = async (
   }
 
   const hasNoCandidates = candidates.length === 0
-  await userService.recordConnectionAuthorization({
-    ...sessionAuthorizationRecord(session, auth),
-    phase: hasNoCandidates
-      ? "candidateListingFailed"
-      : "candidateListingSucceeded",
-    candidateCount: candidates.length,
-    unavailableCandidateCount: candidates.filter(
-      (candidate) => candidate.unavailableReason,
-    ).length,
-    connectSessionErrorCode: hasNoCandidates ? "no_candidates" : null,
-  })
+  if (shouldRecord) {
+    await userService.recordConnectionAuthorization({
+      ...sessionAuthorizationRecord(session, auth),
+      phase: hasNoCandidates
+        ? "candidateListingFailed"
+        : "candidateListingSucceeded",
+      candidateCount: candidates.length,
+      unavailableCandidateCount: candidates.filter(
+        (candidate) => candidate.unavailableReason,
+      ).length,
+      connectSessionErrorCode: hasNoCandidates ? "no_candidates" : null,
+    })
+  }
 
   return await attachCandidates(session, candidates)
 }

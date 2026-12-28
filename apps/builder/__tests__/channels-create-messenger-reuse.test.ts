@@ -5,31 +5,31 @@ import { beforeEach, describe, expect, test, vi } from "vitest"
 
 const {
   mockConnectSessionCancel,
+  mockConnectSessionFind,
+  mockLoggerError,
   mockLoggerWarn,
-  mockConnectSessionCreate,
   mockFailSession,
   mockFindWorkspaceById,
   mockGetCurrentUserId,
-  mockListAndAttachCandidates,
   mockRedirect,
   mockRequireWorkspacePermission,
   mockResolveOAuthCredential,
   mockStartSession,
-  mockTryReuseFacebookSsoToken,
+  mockTryReuseAuthorization,
   mockUpdateReturnUrl,
   mockWorkspaceCreate,
   mockEnsureConnectTargetForOwner,
 } = vi.hoisted(() => ({
   mockConnectSessionCancel: vi.fn(),
+  mockConnectSessionFind: vi.fn(),
+  mockLoggerError: vi.fn(),
   mockLoggerWarn: vi.fn(),
-  mockConnectSessionCreate: vi.fn(),
   mockFailSession: vi.fn(),
   mockFindWorkspaceById: vi.fn(async () => ({
     id: "ws-1",
     ownerId: "owner-1",
   })),
   mockGetCurrentUserId: vi.fn(async () => "user-1"),
-  mockListAndAttachCandidates: vi.fn(),
   mockRedirect: vi.fn((path: string) => {
     const error = new Error(`redirect:${path}`)
     Object.assign(error, { digest: `NEXT_REDIRECT;replace;${path};307;` })
@@ -38,7 +38,7 @@ const {
   mockRequireWorkspacePermission: vi.fn(async () => undefined),
   mockResolveOAuthCredential: vi.fn(),
   mockStartSession: vi.fn(),
-  mockTryReuseFacebookSsoToken: vi.fn(),
+  mockTryReuseAuthorization: vi.fn(),
   mockUpdateReturnUrl: vi.fn(),
   mockWorkspaceCreate: vi.fn(async (_args?: unknown) => ({
     id: "ws-new",
@@ -90,14 +90,24 @@ vi.mock("@chatbotx.io/business", () => ({
 vi.mock("@chatbotx.io/business/connect-session", () => ({
   connectSessionService: {
     cancel: mockConnectSessionCancel,
-    create: mockConnectSessionCreate,
+    findByIdForWorkspace: mockConnectSessionFind,
     updateReturnUrl: mockUpdateReturnUrl,
   },
 }))
 
+const reuseCapability = {
+  signInProviderId: "facebook",
+  checkAccessToken: vi.fn(),
+  buildAuth: vi.fn(),
+}
+
 vi.mock("@chatbotx.io/connections", () => ({
+  // Messenger declares the capability, Instagram-via-Facebook does not in this fixture.
+  CONNECTION_REGISTRY: {
+    messenger: { provider: { reuseAuthorization: reuseCapability } },
+    instagram: { provider: {} },
+  },
   connectionService: {
-    listAndAttachCandidates: mockListAndAttachCandidates,
     startSession: mockStartSession,
   },
   // `startChannelConnect`'s error paths call `failSession` — unused by these
@@ -121,12 +131,12 @@ vi.mock("@/lib/auth/utils", () => ({
   getCurrentUserId: mockGetCurrentUserId,
 }))
 
-vi.mock("@/features/integration-messenger/libs/sso-reuse", () => ({
-  tryReuseFacebookSsoToken: mockTryReuseFacebookSsoToken,
+vi.mock("@/features/channel-connect/lib/reuse-authorization", () => ({
+  tryReuseAuthorization: mockTryReuseAuthorization,
 }))
 
 vi.mock("@/lib/log", () => ({
-  logger: { warn: mockLoggerWarn, error: vi.fn(), info: vi.fn() },
+  logger: { warn: mockLoggerWarn, error: mockLoggerError, info: vi.fn() },
 }))
 
 const { GET } = await import(
@@ -139,15 +149,19 @@ const messengerCredential = {
   version: "v23.0",
 }
 
-function requestWithWorkspaceId(workspaceId: string | null) {
+function requestWith(params: Record<string, string>) {
   const url = new URL("http://localhost/channels/create/messenger")
-  if (workspaceId) {
-    url.searchParams.set("workspaceId", workspaceId)
+  for (const [key, value] of Object.entries(params)) {
+    url.searchParams.set(key, value)
   }
   return { nextUrl: url } as unknown as Parameters<typeof GET>[0]
 }
+const requestWithWorkspaceId = (workspaceId: string | null) =>
+  requestWith(workspaceId ? { workspaceId } : {})
 
-describe("GET /channels/create/messenger — Facebook SSO token reuse", () => {
+const SELECT_PATH = "/channels/messenger/select?session=session-1"
+
+describe("GET /channels/create/messenger — authorization reuse", () => {
   beforeEach(() => {
     vi.clearAllMocks()
     mockGetCurrentUserId.mockResolvedValue("user-1")
@@ -165,15 +179,10 @@ describe("GET /channels/create/messenger — Facebook SSO token reuse", () => {
           tx: props.tx,
         }),
     )
-    mockConnectSessionCreate.mockResolvedValue({ session: { id: "session-1" } })
     mockFailSession.mockResolvedValue(undefined)
-    mockConnectSessionCancel.mockResolvedValue({ id: "session-1" })
-    mockListAndAttachCandidates.mockResolvedValue({
-      id: "session-1",
-      targets: [{ id: "page-1", name: "Page One", selectable: true }],
-    })
-    // One resolve, shared by the SSO pre-check and the OAuth fallback — no
-    // more duplicate `platformCredentialService.resolveForOwner("messenger")`.
+    mockConnectSessionCancel.mockResolvedValue({ id: "old-session" })
+    mockConnectSessionFind.mockResolvedValue(undefined)
+    mockTryReuseAuthorization.mockResolvedValue({ type: "continue" })
     mockResolveOAuthCredential.mockResolvedValue({
       credential: messengerCredential,
       callbackUrl: "https://app.example.com/integrations/messenger/callback",
@@ -188,201 +197,57 @@ describe("GET /channels/create/messenger — Facebook SSO token reuse", () => {
     mockUpdateReturnUrl.mockResolvedValue({ id: "session-2" })
   })
 
-  test("reuses a valid SSO token: attaches candidates and redirects to the Page picker session", async () => {
-    mockTryReuseFacebookSsoToken.mockResolvedValue({
-      reusable: true,
-      userToken: "long-lived-user-token",
+  test("redirects to the picker session the reuse minted, without starting OAuth", async () => {
+    mockTryReuseAuthorization.mockResolvedValue({
+      type: "redirect",
+      url: SELECT_PATH,
     })
 
     await expect(GET(requestWithWorkspaceId("ws-1"))).rejects.toThrow(
-      "redirect:/channels/messenger/select?session=session-1",
+      `redirect:${SELECT_PATH}`,
     )
 
     expect(mockRequireWorkspacePermission).toHaveBeenCalledWith(
       "ws-1",
       "superAdmin",
     )
-    expect(mockFindWorkspaceById).toHaveBeenCalledWith({ id: "ws-1" })
-    expect(mockWorkspaceCreate).not.toHaveBeenCalled()
-    expect(mockTryReuseFacebookSsoToken).toHaveBeenCalledWith({
-      userId: "user-1",
-      messengerCredential,
-    })
-    expect(mockConnectSessionCreate).toHaveBeenCalledWith({
-      workspaceId: "ws-1",
-      provider: "messenger",
-      purpose: "connect",
-      actorUserId: "user-1",
-      platformOwnerId: "owner-1",
-    })
-    expect(mockListAndAttachCandidates).toHaveBeenCalledWith(
-      { id: "session-1" },
-      {
-        authType: "oauth2",
-        clientId: "app-id",
-        clientSecret: "app-secret",
-        redirectUrl: "https://app.example.com/integrations/messenger/callback",
-        version: "v23.0",
-        tokens: { accessToken: "long-lived-user-token" },
-      },
+    expect(mockTryReuseAuthorization).toHaveBeenCalledWith(
+      expect.objectContaining({
+        provider: "messenger",
+        userId: "user-1",
+        platformOwnerId: "owner-1",
+        credential: messengerCredential,
+        callbackUrl: "https://app.example.com/integrations/messenger/callback",
+        reuseAuthorization: expect.objectContaining({
+          signInProviderId: "facebook",
+        }),
+      }),
     )
     expect(mockStartSession).not.toHaveBeenCalled()
   })
 
-  test.each([
-    [
-      "every listed page is unavailable",
-      [
-        {
-          id: "page-1",
-          name: "Page One",
-          selectable: false,
-          disabledReason: "insufficientPermissions",
-        },
-        {
-          id: "page-2",
-          name: "Page Two",
-          selectable: false,
-          disabledReason: "insufficientPermissions",
-        },
-      ],
-    ],
-    [
-      "every listed page is already connected",
-      [
-        {
-          id: "page-1",
-          name: "Page One",
-          selectable: false,
-          alreadyConnected: "this_workspace",
-        },
-      ],
-    ],
-  ])("falls back to the OAuth dialog and cancels the session when %s", async (_label, targets) => {
-    mockTryReuseFacebookSsoToken.mockResolvedValue({
-      reusable: true,
-      userToken: "long-lived-user-token",
-    })
-    mockListAndAttachCandidates.mockResolvedValue({ id: "session-1", targets })
-
+  test("hands reuse the session's own select path", async () => {
     await expect(GET(requestWithWorkspaceId("ws-1"))).rejects.toThrow(
       "redirect:https://facebook.com/oauth-dialog",
     )
 
-    expect(mockConnectSessionCancel).toHaveBeenCalledWith({
-      id: "session-1",
-      workspaceId: "ws-1",
-    })
-    expect(mockFailSession).not.toHaveBeenCalled()
-    expect(mockStartSession).toHaveBeenCalled()
+    const reuseInput: { selectPath: (sessionId: string) => string } =
+      mockTryReuseAuthorization.mock.calls[0]?.[0]
+    expect(reuseInput.selectPath("abc")).toBe(
+      "/channels/messenger/select?session=abc",
+    )
   })
 
-  test("still falls back to OAuth and logs a warning when cancelling the session fails", async () => {
-    mockTryReuseFacebookSsoToken.mockResolvedValue({
-      reusable: true,
-      userToken: "long-lived-user-token",
-    })
-    mockListAndAttachCandidates.mockResolvedValue({
-      id: "session-1",
-      targets: [{ id: "page-1", name: "Page One", selectable: false }],
-    })
-    const cancelError = new Error("cancel failed")
-    mockConnectSessionCancel.mockRejectedValue(cancelError)
-
+  test("starts a full OAuth session when there is nothing to reuse", async () => {
     await expect(GET(requestWithWorkspaceId("ws-1"))).rejects.toThrow(
       "redirect:https://facebook.com/oauth-dialog",
     )
 
-    expect(mockLoggerWarn).toHaveBeenCalledWith(
-      { err: cancelError, workspaceId: "ws-1", sessionId: "session-1" },
-      "Failed to cancel the superseded Facebook SSO reuse session",
-    )
-    expect(mockStartSession).toHaveBeenCalled()
-  })
-
-  test("still redirects to the Page picker when only some listed pages are selectable", async () => {
-    mockTryReuseFacebookSsoToken.mockResolvedValue({
-      reusable: true,
-      userToken: "long-lived-user-token",
-    })
-    mockListAndAttachCandidates.mockResolvedValue({
-      id: "session-1",
-      targets: [
-        {
-          id: "page-1",
-          name: "Page One",
-          selectable: false,
-          disabledReason: "insufficientPermissions",
-        },
-        { id: "page-2", name: "Page Two", selectable: true },
-      ],
-    })
-
-    await expect(GET(requestWithWorkspaceId("ws-1"))).rejects.toThrow(
-      "redirect:/channels/messenger/select?session=session-1",
-    )
-
-    expect(mockFailSession).not.toHaveBeenCalled()
-    expect(mockConnectSessionCancel).not.toHaveBeenCalled()
-    expect(mockStartSession).not.toHaveBeenCalled()
-  })
-
-  test("starts the SSO-reuse session in the target returned by the service", async () => {
-    const ownerId = "user-1"
-    const connectTarget = { id: "ws-new", ownerId }
-    mockEnsureConnectTargetForOwner.mockResolvedValueOnce(connectTarget)
-    mockTryReuseFacebookSsoToken.mockResolvedValue({
-      reusable: true,
-      userToken: "long-lived-user-token",
-    })
-
-    await expect(GET(requestWithWorkspaceId(null))).rejects.toThrow(
-      "redirect:/channels/messenger/select?session=session-1",
-    )
-
-    expect(mockRequireWorkspacePermission).not.toHaveBeenCalled()
-    expect(mockEnsureConnectTargetForOwner).toHaveBeenCalledWith({
-      ownerId,
-      name: "New Workspace",
-      quotaConsumption: undefined,
-      hostTenantId: "1",
-      tx: undefined,
-    })
-    const sessionInput = mockConnectSessionCreate.mock.calls[0]?.[0]
-    expect(sessionInput?.workspaceId).toBe(connectTarget.id)
-  })
-
-  test("redirects to /channels/create?error=… instead of 500 when the first workspace hits the plan limit", async () => {
-    const { workspaceLimitReachedException } = await import(
-      "@chatbotx.io/business/errors"
-    )
-    mockTryReuseFacebookSsoToken.mockResolvedValue({
-      reusable: true,
-      userToken: "long-lived-user-token",
-    })
-    mockWorkspaceCreate.mockRejectedValueOnce(workspaceLimitReachedException())
-
-    await expect(GET(requestWithWorkspaceId(null))).rejects.toThrow(
-      "redirect:/channels/create?error=workspaceLimitReached",
-    )
-
-    expect(mockConnectSessionCreate).not.toHaveBeenCalled()
-    expect(mockListAndAttachCandidates).not.toHaveBeenCalled()
-  })
-
-  test("starts a full OAuth session when there is no reusable token", async () => {
-    mockTryReuseFacebookSsoToken.mockResolvedValue({ reusable: false })
-
-    await expect(GET(requestWithWorkspaceId("ws-1"))).rejects.toThrow(
-      "redirect:https://facebook.com/oauth-dialog",
-    )
-
-    expect(mockConnectSessionCreate).not.toHaveBeenCalled()
-    expect(mockListAndAttachCandidates).not.toHaveBeenCalled()
     expect(mockResolveOAuthCredential).toHaveBeenCalledWith({
       provider: "messenger",
       ownerId: "owner-1",
     })
+    expect(mockFindWorkspaceById).toHaveBeenCalledTimes(1)
     expect(mockStartSession).toHaveBeenCalledWith({
       workspaceId: "ws-1",
       provider: "messenger",
@@ -401,14 +266,181 @@ describe("GET /channels/create/messenger — Facebook SSO token reuse", () => {
     })
   })
 
+  test("forceOAuth=1 skips reuse and opens the consent dialog", async () => {
+    await expect(
+      GET(requestWith({ workspaceId: "ws-1", forceOAuth: "1" })),
+    ).rejects.toThrow("redirect:https://facebook.com/oauth-dialog")
+
+    expect(mockTryReuseAuthorization).not.toHaveBeenCalled()
+    expect(mockStartSession).toHaveBeenCalled()
+  })
+
+  test("a provider that does not declare the capability never reaches reuse", async () => {
+    const { startChannelConnect } = await import(
+      "@/features/channel-connect/lib/start-channel-connect"
+    )
+
+    await expect(
+      startChannelConnect(requestWithWorkspaceId("ws-1"), {
+        provider: "instagram",
+        selectPath: (sessionId) => `/x?session=${sessionId}`,
+      }),
+    ).rejects.toThrow("redirect:https://facebook.com/oauth-dialog")
+
+    expect(mockTryReuseAuthorization).not.toHaveBeenCalled()
+  })
+
+  test("does not create the first workspace for reuse: it is created inside startSession", async () => {
+    await expect(GET(requestWithWorkspaceId(null))).rejects.toThrow(
+      "redirect:https://facebook.com/oauth-dialog",
+    )
+
+    expect(mockWorkspaceCreate).not.toHaveBeenCalled()
+    const startInput = mockStartSession.mock.calls[0]?.[0]
+    expect(startInput).not.toHaveProperty("workspaceId")
+    expect(startInput?.createWorkspace).toBeTypeOf("function")
+  })
+
+  test("starts the OAuth session in the workspace reuse already created", async () => {
+    const connectTarget = { id: "ws-new", ownerId: "user-1" }
+    mockEnsureConnectTargetForOwner.mockResolvedValueOnce(connectTarget)
+    mockTryReuseAuthorization.mockImplementation(
+      async (input: { resolveTargetWorkspace: () => Promise<unknown> }) => {
+        await input.resolveTargetWorkspace()
+        return { type: "continue" }
+      },
+    )
+
+    await expect(GET(requestWithWorkspaceId(null))).rejects.toThrow(
+      "redirect:https://facebook.com/oauth-dialog",
+    )
+
+    expect(mockEnsureConnectTargetForOwner).toHaveBeenCalledTimes(1)
+    expect(mockStartSession.mock.calls[0]?.[0]?.workspaceId).toBe("ws-new")
+  })
+
+  test("redirects to /channels/create?error=… instead of 500 when reuse hits the first-workspace plan limit", async () => {
+    const { workspaceLimitReachedException } = await import(
+      "@chatbotx.io/business/errors"
+    )
+    mockWorkspaceCreate.mockRejectedValueOnce(workspaceLimitReachedException())
+    mockTryReuseAuthorization.mockImplementation(
+      async (input: { resolveTargetWorkspace: () => Promise<unknown> }) => {
+        await input.resolveTargetWorkspace()
+        return { type: "continue" }
+      },
+    )
+
+    await expect(GET(requestWithWorkspaceId(null))).rejects.toThrow(
+      "redirect:/channels/create?error=workspaceLimitReached",
+    )
+
+    expect(mockStartSession).not.toHaveBeenCalled()
+  })
+
+  test("a reuse failure is logged and sent to a retry page whose next start skips reuse, never falling back to OAuth", async () => {
+    mockTryReuseAuthorization.mockRejectedValue(new Error("attach failed"))
+
+    await expect(GET(requestWithWorkspaceId("ws-1"))).rejects.toThrow(
+      "redirect:/channels/create?workspaceId=ws-1&forceOAuth=1&error=",
+    )
+
+    expect(mockLoggerError).toHaveBeenCalled()
+    expect(mockStartSession).not.toHaveBeenCalled()
+  })
+
+  describe("replacesSession", () => {
+    const ownSession = {
+      id: "old-session",
+      workspaceId: "ws-1",
+      actorUserId: "user-1",
+      provider: "messenger",
+      connectLinkId: null,
+    }
+    const replacing = () =>
+      GET(
+        requestWith({
+          workspaceId: "ws-1",
+          forceOAuth: "1",
+          replacesSession: "old-session",
+        }),
+      )
+
+    test("cancels the caller's own session of this provider, then opens the dialog", async () => {
+      mockConnectSessionFind.mockResolvedValue(ownSession)
+
+      await expect(replacing()).rejects.toThrow(
+        "redirect:https://facebook.com/oauth-dialog",
+      )
+
+      expect(mockConnectSessionFind).toHaveBeenCalledWith({
+        id: "old-session",
+        workspaceId: "ws-1",
+      })
+      expect(mockConnectSessionCancel).toHaveBeenCalledWith({
+        id: "old-session",
+        workspaceId: "ws-1",
+      })
+    })
+
+    test.each([
+      ["another user's session", { actorUserId: "user-2" }],
+      ["another provider's session", { provider: "instagram" }],
+      ["a connect-link session", { connectLinkId: "link-1" }],
+      ["a session that does not exist", undefined],
+    ])("leaves %s alone", async (_name, override) => {
+      mockConnectSessionFind.mockResolvedValue(
+        override === undefined ? undefined : { ...ownSession, ...override },
+      )
+
+      await expect(replacing()).rejects.toThrow(
+        "redirect:https://facebook.com/oauth-dialog",
+      )
+
+      expect(mockConnectSessionCancel).not.toHaveBeenCalled()
+    })
+
+    test("a start that 404s on a missing credential cancels nothing", async () => {
+      mockConnectSessionFind.mockResolvedValue(ownSession)
+      mockResolveOAuthCredential.mockResolvedValue(null)
+
+      await expect(replacing()).rejects.toThrow("not found")
+
+      expect(mockConnectSessionFind).not.toHaveBeenCalled()
+      expect(mockConnectSessionCancel).not.toHaveBeenCalled()
+    })
+
+    test("ignores the param without a workspace, so a session of another workspace is never read", async () => {
+      await expect(
+        GET(requestWith({ forceOAuth: "1", replacesSession: "old-session" })),
+      ).rejects.toThrow("redirect:https://facebook.com/oauth-dialog")
+
+      expect(mockConnectSessionFind).not.toHaveBeenCalled()
+    })
+
+    test("a failing cancel only warns and the dialog still opens", async () => {
+      mockConnectSessionFind.mockResolvedValue(ownSession)
+      const cancelError = new Error("cancel failed")
+      mockConnectSessionCancel.mockRejectedValue(cancelError)
+
+      await expect(replacing()).rejects.toThrow(
+        "redirect:https://facebook.com/oauth-dialog",
+      )
+
+      expect(mockLoggerWarn).toHaveBeenCalledWith(
+        expect.objectContaining({ err: cancelError, sessionId: "old-session" }),
+        expect.any(String),
+      )
+    })
+  })
+
   // The route must store a *relative* returnUrl — `connectSessionService
   // .updateReturnUrl`'s real `validateReturnUrl` rejects an absolute value
-  // outright, so every non-SSO connect start would 400 otherwise. The
+  // outright, so every non-reuse connect start would 400 otherwise. The
   // OAuth callback resolves the relative path against its own public origin
   // before handing it to `sanitizeReferer` (real, unmocked here), which
   // only accepts absolute URLs.
   test("stores a relative returnUrl that the callback can resolve to an absolute, allowed URL instead of an absolute value the service would reject", async () => {
-    mockTryReuseFacebookSsoToken.mockResolvedValue({ reusable: false })
     const { sanitizeReferer, FALLBACK_REDIRECT } = await import(
       "@/lib/oauth-referer"
     )
@@ -446,6 +478,6 @@ describe("GET /channels/create/messenger — Facebook SSO token reuse", () => {
       "not found",
     )
 
-    expect(mockTryReuseFacebookSsoToken).not.toHaveBeenCalled()
+    expect(mockTryReuseAuthorization).not.toHaveBeenCalled()
   })
 })

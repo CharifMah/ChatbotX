@@ -23,6 +23,7 @@ const {
   mockRequireWorkspacePermission,
   mockResolveOAuthCredential,
   mockStartSession,
+  mockTryReuseAuthorization,
   mockUpdateReturnUrl,
   mockWorkspaceCreate,
   mockEnsureConnectTargetForOwner,
@@ -43,6 +44,7 @@ const {
   mockRequireWorkspacePermission: vi.fn(async () => undefined),
   mockResolveOAuthCredential: vi.fn(),
   mockStartSession: vi.fn(),
+  mockTryReuseAuthorization: vi.fn(),
   mockUpdateReturnUrl: vi.fn(),
   mockWorkspaceCreate: vi.fn(async (_args?: unknown) => ({
     id: "ws-new",
@@ -97,7 +99,23 @@ vi.mock("@chatbotx.io/business/connect-session", () => ({
   connectSessionService: { updateReturnUrl: mockUpdateReturnUrl },
 }))
 
+const instagramFacebookReuse = {
+  checkAccessToken: vi.fn(),
+  buildAuth: vi.fn(),
+}
+
+vi.mock("@/features/channel-connect/lib/reuse-authorization", () => ({
+  tryReuseAuthorization: mockTryReuseAuthorization,
+}))
+
 vi.mock("@chatbotx.io/connections", () => ({
+  // Only Instagram via Facebook declares `reuseAuthorization`.
+  CONNECTION_REGISTRY: {
+    instagram: { provider: {} },
+    instagramFacebook: {
+      provider: { reuseAuthorization: instagramFacebookReuse },
+    },
+  },
   connectionService: { startSession: mockStartSession },
   failSession: mockFailSession,
 }))
@@ -153,6 +171,7 @@ beforeEach(() => {
     nextAction: { type: "open_url", url: "https://facebook.com/oauth-dialog" },
   })
   mockUpdateReturnUrl.mockResolvedValue({ id: "session-1" })
+  mockTryReuseAuthorization.mockResolvedValue({ type: "continue" })
 })
 
 describe.each([
@@ -399,5 +418,59 @@ describe("GET /channels/instagram ?login=", () => {
       provider: "instagram",
       instagramLoginType: undefined,
     })
+  })
+})
+
+describe("GET /channels/instagram-facebook — authorization reuse", () => {
+  test("redirects to its own picker when a granted authorization is reusable", async () => {
+    mockTryReuseAuthorization.mockResolvedValue({
+      type: "redirect",
+      url: "/channels/instagram-facebook/select?session=reused",
+    })
+    const { GET } = await import(
+      "../src/app/(no-sidebar)/channels/instagram-facebook/route"
+    )
+
+    await expect(GET(requestWithWorkspaceId("ws-1") as never)).rejects.toThrow(
+      "redirect:/channels/instagram-facebook/select?session=reused",
+    )
+
+    const reuseInput = mockTryReuseAuthorization.mock.calls[0]?.[0]
+    expect(reuseInput).toMatchObject({
+      provider: "instagramFacebook",
+      userId: "user-1",
+      reuseAuthorization: instagramFacebookReuse,
+    })
+    expect(reuseInput.selectPath("abc")).toBe(
+      "/channels/instagram-facebook/select?session=abc",
+    )
+    expect(mockStartSession).not.toHaveBeenCalled()
+  })
+
+  test("forceOAuth=1 opens the consent dialog without reuse", async () => {
+    const { GET } = await import(
+      "../src/app/(no-sidebar)/channels/instagram-facebook/route"
+    )
+    const url = new URL("http://localhost/channels/instagram-facebook")
+    url.searchParams.set("workspaceId", "ws-1")
+    url.searchParams.set("forceOAuth", "1")
+
+    await expect(GET({ nextUrl: url } as never)).rejects.toThrow(
+      "redirect:https://facebook.com/oauth-dialog",
+    )
+
+    expect(mockTryReuseAuthorization).not.toHaveBeenCalled()
+  })
+
+  test("the direct Instagram login never reaches reuse", async () => {
+    const { GET } = await import(
+      "../src/app/(no-sidebar)/channels/instagram/route"
+    )
+
+    await expect(GET(requestWithWorkspaceId("ws-1") as never)).rejects.toThrow(
+      "redirect:https://facebook.com/oauth-dialog",
+    )
+
+    expect(mockTryReuseAuthorization).not.toHaveBeenCalled()
   })
 })

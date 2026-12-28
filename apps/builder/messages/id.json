@@ -5911,7 +5911,8 @@
       "noAccountsTitle": "Tidak ada akun Instagram yang ditemukan",
       "noAccountsDescription": "Tidak ditemukan akun Bisnis Instagram di Halaman Facebook yang Anda kelola. Hubungkan kembali Instagram dan berikan semua izin yang diminta.",
       "alreadyConnectedNote": "Akun ini sudah terhubung",
-      "tryAgain": "Coba hubungkan kembali"
+      "tryAgain": "Coba hubungkan kembali",
+      "addMorePages": "Tambah Halaman lain dari Facebook"
     }
   },
   "coexist": {
@@ -5965,7 +5966,8 @@
       "tryAgain": "Coba hubungkan kembali",
       "unavailableInsufficientPermissions": "Anda memerlukan akses admin penuh ke Halaman ini untuk menghubungkannya.",
       "unavailableMissingAccessToken": "Facebook tidak memberikan akses ke Halaman ini. Hubungkan ulang dan izinkan akses.",
-      "unavailableGeneric": "Halaman ini tidak dapat dihubungkan."
+      "unavailableGeneric": "Halaman ini tidak dapat dihubungkan.",
+      "addMorePages": "Tambah Halaman lain dari Facebook"
     },
     "title": "Facebook Messenger",
     "tabs": {
