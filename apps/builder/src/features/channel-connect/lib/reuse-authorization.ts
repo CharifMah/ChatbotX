@@ -121,7 +121,8 @@ async function openPickerWithToken(
         credential: context.credential,
         callbackUrl: context.callbackUrl,
       }),
-      { recordAuthorization },
+      // This request is the signed-in actor's own, so what it saves is verified.
+      { recordAuthorization, actorVerified: true },
     )
     if (attached.targets.some((target) => target.selectable)) {
       return { type: "redirect", url: context.selectPath(session.id) }

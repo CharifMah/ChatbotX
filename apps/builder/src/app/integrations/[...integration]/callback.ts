@@ -354,6 +354,22 @@ const unexpectedConnectErrorCode = (
   return "internal_error"
 }
 
+/**
+ * Whether this browser is signed in as the person who started the session.
+ * The connect-session callback is deliberately cookie-less, so anyone who
+ * received the provider's dialog URL can finish it; only the starter's own
+ * consent may become their reusable saved grant. A connect-link session has no
+ * such user (its `actorUserId` is the agency that issued the link).
+ */
+const isSessionActorSignedIn = async (
+  session: Pick<ConnectSessionModel, "actorUserId" | "connectLinkId">,
+): Promise<boolean> => {
+  if (!session.actorUserId || session.connectLinkId) {
+    return false
+  }
+  return (await getCurrentUser())?.id === session.actorUserId
+}
+
 const runConnectSessionCallback = async ({
   url,
   session,
@@ -492,6 +508,7 @@ const runConnectSessionCallback = async ({
       code,
       callbackUrl: resolved.callbackUrl,
       credential: resolved.credential,
+      actorVerified: await isSessionActorSignedIn(session),
     })
 
     // Finish any API/MCP connect immediately when the provider returned

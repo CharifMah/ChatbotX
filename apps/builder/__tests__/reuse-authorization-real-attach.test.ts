@@ -184,7 +184,7 @@ describe("tryReuseAuthorization on the real attach path", () => {
 
       expect(mockRecordAuthorization).toHaveBeenCalledTimes(1)
       expect(mockRecordAuthorization).toHaveBeenCalledWith(
-        expect.objectContaining({ provider: "messenger" }),
+        expect.objectContaining({ provider: "messenger", verifiedActor: true }),
       )
     })
   })

@@ -133,6 +133,7 @@ describe("tryReuseAuthorization", () => {
     // The grant is already saved: listing it must not re-stamp it.
     expect(mockAttach).toHaveBeenCalledWith({ id: "session-1" }, builtAuth, {
       recordAuthorization: false,
+      actorVerified: true,
     })
   })
 
@@ -177,6 +178,7 @@ describe("tryReuseAuthorization", () => {
     // The sign-in login is not saved yet, so listing it saves it.
     expect(mockAttach).toHaveBeenCalledWith({ id: "session-1" }, builtAuth, {
       recordAuthorization: true,
+      actorVerified: true,
     })
   })
 

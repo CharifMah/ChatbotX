@@ -79,6 +79,11 @@ export type RecordConnectionAuthorizationInput = {
   candidateCount?: number | null
   unavailableCandidateCount?: number | null
   connectSessionErrorCode?: ConnectSessionErrorCode | null
+  /**
+   * The browser that produced `auth` was signed in as `userId`. Only such an
+   * entry is ever reused; omitted means not verified.
+   */
+  verifiedActor?: boolean
 }
 
 class UserService extends BaseService {
@@ -118,6 +123,7 @@ class UserService extends BaseService {
           unavailableCandidateCount: input.unavailableCandidateCount ?? null,
           connectSessionErrorCode: input.connectSessionErrorCode ?? null,
           capturedAt,
+          verifiedActor: input.verifiedActor === true,
         },
       })
     } catch (error) {
@@ -131,7 +137,8 @@ class UserService extends BaseService {
   /**
    * The user's saved OAuth2 grant for a provider, reduced to what a reuse
    * check needs (the stored auth is a secret, invariant 26): the access token
-   * and the app it was granted to. `null` when nothing is saved or the saved
+   * and the app it was granted to. `null` when nothing is saved, the entry was
+   * not verified as the user's own consent, or the saved
    * auth is not an OAuth2 user grant. Only those fields are parsed: a grant
    * written by a reconnect carries no redirect URL and still counts. Read or
    * decrypt failures propagate: unlike the best-effort backup write, a caller
@@ -142,7 +149,9 @@ class UserService extends BaseService {
     provider: IntegrationType
   }) {
     const entry = await userRepository.findConnectionAuthorization(input)
-    if (!entry) {
+    // An entry the signed-in user did not approve in their own browser (or
+    // one saved before this was recorded) is never reused.
+    if (!entry?.verifiedActor) {
       return null
     }
     const plaintext = await encryptUtils.decryptText(

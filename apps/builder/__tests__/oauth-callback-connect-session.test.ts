@@ -565,6 +565,58 @@ describe("handleCallback — ConnectSession state dispatch", () => {
       code: "code-1",
       callbackUrl: "https://broker.example.com/integrations/messenger/callback",
       credential: { clientId: "client-9", clientSecret: "secret-9" },
+      actorVerified: false,
+    })
+  })
+
+  describe("which browser finished the callback", () => {
+    // The callback needs no cookie: anyone holding the dialog URL can finish
+    // it, so only the starter's own browser may make the grant reusable.
+    const finishCallback = async (
+      sessionOverride: Record<string, unknown>,
+      signedInUserId: string | null,
+    ) => {
+      mockGetCurrentUser.mockResolvedValue(
+        signedInUserId ? { id: signedInUserId } : null,
+      )
+      mockFindByNonce.mockResolvedValueOnce({
+        id: "123",
+        provider: "messenger",
+        returnUrl: null,
+        platformOwnerId: "owner-1",
+        actorUserId: "user-1",
+        connectLinkId: null,
+        ...sessionOverride,
+      })
+      mockResolveForOwner.mockResolvedValueOnce({
+        config: { clientId: "client-9", clientSecret: "secret-9" },
+        userId: null,
+      })
+      mockCompleteAuthorization.mockResolvedValueOnce({
+        id: "123",
+        workspaceId: "ws-1",
+        status: "awaiting_selection",
+        targets: [{ id: "page-1", selectable: false }],
+      })
+      await handleCallback("messenger", buildRequest("123.abc-nonce"))
+      return mockCompleteAuthorization.mock.calls[0]?.[0].actorVerified
+    }
+
+    test("is verified when the signed-in user is the session's actor", async () => {
+      expect(await finishCallback({}, "user-1")).toBe(true)
+    })
+
+    test.each([
+      ["nobody is signed in", {}, null],
+      ["a different user is signed in", {}, "user-2"],
+      [
+        "the session is a connect link's, whose actor is the issuer",
+        { connectLinkId: "link-1" },
+        "user-1",
+      ],
+      ["the session has no actor", { actorUserId: null }, "user-1"],
+    ])("is not verified when %s", async (_name, override, signedIn) => {
+      expect(await finishCallback(override, signedIn)).toBe(false)
     })
   })
 
@@ -601,6 +653,7 @@ describe("handleCallback — ConnectSession state dispatch", () => {
       code: "code-1",
       callbackUrl: "https://chat.acme.com/integrations/messenger/callback",
       credential: { clientId: "client-9", clientSecret: "secret-9" },
+      actorVerified: false,
     })
   })
 

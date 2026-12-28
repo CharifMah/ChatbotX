@@ -3380,6 +3380,7 @@ describe("connection authorization capture", () => {
       candidateCount: 3,
       unavailableCandidateCount: 2,
       connectSessionErrorCode: null,
+      verifiedActor: false,
     })
     // The flow carries on to selection with the capture in place.
     expect(result.status).toBe("awaiting_selection")
@@ -3478,6 +3479,17 @@ describe("connection authorization capture", () => {
     )
   })
 
+  it("saves the grant as verified only when the callback says the actor's own browser finished it", async () => {
+    await connectionService.completeAuthorization({
+      ...completeInput,
+      actorVerified: true,
+    })
+
+    expect(mocks.recordAuthorization).toHaveBeenCalledWith(
+      expect.objectContaining({ verifiedActor: true }),
+    )
+  })
+
   it("does not record when the code exchange fails", async () => {
     mocks.exchangeCode.mockRejectedValue(
       new ConnectionProviderRejectedError("bad code"),
@@ -3519,6 +3531,7 @@ describe("connection authorization capture", () => {
       workspaceId: "ws-1",
       purpose: "reconnect",
       connectSessionId: "session-1",
+      verifiedActor: false,
     })
     expect(orderOf(mocks.recordAuthorization)).toBeLessThan(
       orderOf(mocks.saveAuthByForeignKey),
@@ -3650,6 +3663,59 @@ describe("connection authorization capture", () => {
         purpose: "connect",
         candidateCount: 1,
         unavailableCandidateCount: 0,
+      }),
+    )
+  })
+})
+
+describe("who approved the saved authorization", () => {
+  const session = {
+    id: "session-1",
+    workspaceId: "ws-1",
+    provider: "messenger",
+    purpose: "connect",
+    actorUserId: "user-1",
+    status: "pending",
+  }
+  const auth = {
+    authType: "oauth2",
+    clientId: "id",
+    clientSecret: "secret",
+    redirectUrl: "https://x",
+    tokens: { accessToken: "token" },
+  }
+
+  it.each([
+    [{ actorVerified: true }, true],
+    [{ actorVerified: false }, false],
+    [undefined, false],
+  ])("listAndAttachCandidates with %j saves verifiedActor %s", async (options, expected) => {
+    await connectionService.listAndAttachCandidates(
+      session as never,
+      auth as never,
+      options,
+    )
+
+    expect(mocks.recordAuthorization).toHaveBeenCalledWith(
+      expect.objectContaining({ verifiedActor: expected }),
+    )
+  })
+
+  it("a failed listing is saved with the same verdict", async () => {
+    mocks.listCandidates.mockRejectedValue(new Error("rejected"))
+
+    await expect(
+      connectionService.listAndAttachCandidates(
+        session as never,
+        auth as never,
+        { actorVerified: true },
+      ),
+    ).rejects.toBeDefined()
+
+    expect(mocks.recordAuthorization).toHaveBeenCalledWith(
+      expect.objectContaining({
+        phase: "candidateListingFailed",
+        verifiedActor: true,
       }),
     )
   })
