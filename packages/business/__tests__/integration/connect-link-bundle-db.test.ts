@@ -18,10 +18,12 @@ import {
 import {
   CONNECT_LINK_BUNDLE_COOKIE_WINDOW_SECONDS,
   CONNECT_LINK_BUNDLE_MAX_LIVE_ATTEMPTS,
+  CONNECT_LINK_BUNDLE_UNBOUND_GRACE_MS,
 } from "@chatbotx.io/database/partials"
 import {
   connectLinkBundleRepository,
   connectLinkRepository,
+  connectSessionRepository,
   userRepository,
   workspaceApiTokenRepository,
 } from "@chatbotx.io/database/repositories"
@@ -1848,6 +1850,183 @@ describe.skipIf(!databaseUrl)("connect link bundles (database)", () => {
           expect(JSON.stringify(during)).not.toContain(rotated.token)
           expect(after).toBeUndefined()
         })
+      })
+    })
+  })
+
+  describe("slots of a standing link", () => {
+    const SLOT_CAP = CONNECT_LINK_BUNDLE_MAX_LIVE_ATTEMPTS
+    const MINUTE_MS = 60_000
+
+    /** A Connect click whose OAuth session was started and bound, as the hosted page does. */
+    const clickWithSession = async (seeded: {
+      workspaceId: string
+      token: string
+    }) => {
+      const attempt = await connectLinkBundleService.createAttempt({
+        token: seeded.token,
+        provider: "messenger",
+      })
+      if (attempt.kind !== "created") {
+        throw new Error("a fresh click must mint a new attempt")
+      }
+      const sessionId = await insertSession(
+        seeded.workspaceId,
+        attempt.link.id,
+        new Date(Date.now() + 10 * MINUTE_MS),
+      )
+      expect(
+        await connectLinkService.bindSession({
+          id: attempt.link.id,
+          sessionId,
+        }),
+      ).toBe(true)
+      return { linkId: attempt.link.id, sessionId }
+    }
+
+    const insertSession = async (
+      workspaceId: string,
+      linkId: string,
+      expiresAt: Date,
+    ) => {
+      const sessionId = createId()
+      await db.insert(connectSessionModel).values({
+        id: sessionId,
+        workspaceId,
+        provider: "messenger",
+        purpose: "connect",
+        connectLinkId: linkId,
+        stateNonceHash: `nonce-${sessionId}`,
+        status: "pending",
+        nextAction: { type: "open_url", url: "https://provider.example/oauth" },
+        expiresAt,
+      })
+      return sessionId
+    }
+
+    const click = (token: string) =>
+      connectLinkBundleService.createAttempt({
+        token,
+        provider: "messenger",
+      })
+
+    const abandonSessions = (workspaceId: string) =>
+      db
+        .update(connectSessionModel)
+        .set({ expiresAt: new Date(Date.now() - MINUTE_MS) })
+        .where(eq(connectSessionModel.workspaceId, workspaceId))
+
+    test("10 abandoned attempts then a new click succeeds, with and without the expiry sweep", async () => {
+      const seeded = await seedBundle()
+      for (let index = 0; index < SLOT_CAP; index += 1) {
+        await clickWithSession(seeded)
+      }
+      await expect(click(seeded.token)).rejects.toMatchObject({
+        httpStatusCode: 429,
+      })
+
+      // The visitors left: sessions are past their deadline, children still claimable, nothing swept.
+      await abandonSessions(seeded.workspaceId)
+      await expect(click(seeded.token)).resolves.toMatchObject({
+        kind: "created",
+      })
+
+      // The sweep flips them to expired; the count does not change.
+      await connectSessionRepository.expireDue({
+        before: new Date(),
+        statuses: ["pending", "authorized", "awaiting_selection"],
+      })
+      await expect(click(seeded.token)).resolves.toMatchObject({
+        kind: "created",
+      })
+    })
+
+    test("10 live sessions still turn the 11th click away", async () => {
+      const seeded = await seedBundle()
+      for (let index = 0; index < SLOT_CAP; index += 1) {
+        await clickWithSession(seeded)
+      }
+      await expect(click(seeded.token)).rejects.toMatchObject({
+        httpStatusCode: 429,
+      })
+    })
+
+    test("a child with no session holds its slot for the grace period only", async () => {
+      const seeded = await seedBundle()
+      await Promise.all(
+        Array.from({ length: SLOT_CAP }, () => click(seeded.token)),
+      )
+      await expect(click(seeded.token)).rejects.toMatchObject({
+        httpStatusCode: 429,
+      })
+
+      await db
+        .update(connectLinkModel)
+        .set({
+          createdAt: new Date(
+            Date.now() - CONNECT_LINK_BUNDLE_UNBOUND_GRACE_MS - 1000,
+          ),
+        })
+        .where(eq(connectLinkModel.bundleId, seeded.bundle.id))
+      await expect(click(seeded.token)).resolves.toMatchObject({
+        kind: "created",
+      })
+    })
+
+    test("a child older than the grace cannot be bound afterwards, and a fresh one still can", async () => {
+      const seeded = await seedBundle()
+      const late = await click(seeded.token)
+      const fresh = await click(seeded.token)
+      await db
+        .update(connectLinkModel)
+        .set({
+          createdAt: new Date(
+            Date.now() - CONNECT_LINK_BUNDLE_UNBOUND_GRACE_MS - 1000,
+          ),
+        })
+        .where(eq(connectLinkModel.id, late.link.id))
+
+      const lateSession = await insertSession(
+        seeded.workspaceId,
+        late.link.id,
+        new Date(Date.now() + 10 * MINUTE_MS),
+      )
+      const freshSession = await insertSession(
+        seeded.workspaceId,
+        fresh.link.id,
+        new Date(Date.now() + 10 * MINUTE_MS),
+      )
+
+      expect(
+        await connectLinkService.bindSession({
+          id: late.link.id,
+          sessionId: lateSession,
+        }),
+      ).toBe(false)
+      expect(
+        await connectLinkService.bindSession({
+          id: fresh.link.id,
+          sessionId: freshSession,
+        }),
+      ).toBe(true)
+    })
+
+    test("a bound session that ended frees the slot whatever its status", async () => {
+      const seeded = await seedBundle()
+      const attempts: { sessionId: string }[] = []
+      for (let index = 0; index < SLOT_CAP; index += 1) {
+        attempts.push(await clickWithSession(seeded))
+      }
+      await db
+        .update(connectSessionModel)
+        .set({ status: "failed", consumedAt: new Date() })
+        .where(eq(connectSessionModel.id, attempts[0].sessionId))
+
+      await expect(click(seeded.token)).resolves.toMatchObject({
+        kind: "created",
+      })
+      await expect(click(seeded.token)).rejects.toMatchObject({
+        httpStatusCode: 429,
       })
     })
   })

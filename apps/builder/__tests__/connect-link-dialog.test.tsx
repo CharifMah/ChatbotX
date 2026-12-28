@@ -537,7 +537,7 @@ describe("link detail", () => {
     ).toBe("https://app.test/connect-link/cbx_clb_secret")
     expect(text()).toContain("Never")
     expect(isTicked(checkbox("Facebook Messenger"))).toBe(true)
-    expect(isTicked(checkbox("Instagram personal account"))).toBe(true)
+    expect(isTicked(checkbox("Instagram"))).toBe(true)
     expect(isTicked(checkbox("TikTok"))).toBe(false)
   })
 
@@ -690,7 +690,7 @@ describe("link detail", () => {
       messages.connectLinkDialog.errorStale,
     )
     expect(api.get).toHaveBeenCalled()
-    expect(isTicked(checkbox("Instagram personal account"))).toBe(false)
+    expect(isTicked(checkbox("Instagram"))).toBe(false)
     expect(isDisabled(checkbox("Facebook Messenger"))).toBe(true)
   })
 

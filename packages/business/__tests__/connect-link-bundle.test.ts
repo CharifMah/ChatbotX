@@ -28,7 +28,7 @@ const { transaction, tx, repository, connectLink, audit } = vi.hoisted(() => {
       revoke: vi.fn(),
       touchOpened: vi.fn(),
       countConnectedAccounts: vi.fn(),
-      countLiveChildren: vi.fn(),
+      countOccupiedChildren: vi.fn(),
       findChildByAttemptHash: vi.fn(),
       revokeUnfinishedChildren: vi.fn(),
       list: vi.fn(),
@@ -481,7 +481,7 @@ describe("createAttempt", () => {
     repository.findByTokenHash.mockResolvedValue(found)
     repository.lockIssuersForKeyShare.mockResolvedValue(true)
     repository.lockByTokenHash.mockResolvedValue(found)
-    repository.countLiveChildren.mockResolvedValue(0)
+    repository.countOccupiedChildren.mockResolvedValue(0)
     repository.findChildByAttemptHash.mockResolvedValue(undefined)
     connectLink.createBundleChild.mockImplementation(async (values) => ({
       link: { id: "c1", ...values },
@@ -569,7 +569,7 @@ describe("createAttempt", () => {
   })
 
   test("the tenth live attempt is allowed, the eleventh is a 429", async () => {
-    repository.countLiveChildren.mockResolvedValue(9)
+    repository.countOccupiedChildren.mockResolvedValue(9)
     await expect(
       connectLinkBundleService.createAttempt({
         token: TOKEN,
@@ -577,7 +577,7 @@ describe("createAttempt", () => {
       }),
     ).resolves.toMatchObject({ kind: "created" })
 
-    repository.countLiveChildren.mockResolvedValue(10)
+    repository.countOccupiedChildren.mockResolvedValue(10)
     await expect(
       connectLinkBundleService.createAttempt({
         token: TOKEN,
@@ -646,7 +646,7 @@ describe("createAttempt", () => {
 
     expect(attempt).toEqual({ kind: "replayed", link: existing })
     expect(connectLink.createBundleChild).not.toHaveBeenCalled()
-    expect(repository.countLiveChildren).not.toHaveBeenCalled()
+    expect(repository.countOccupiedChildren).not.toHaveBeenCalled()
   })
 
   test("an attempt token replayed for another channel is rejected, never handed the first child", async () => {

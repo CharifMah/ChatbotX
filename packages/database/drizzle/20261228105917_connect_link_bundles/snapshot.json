@@ -120,8 +120,9 @@
       "reads": [
         "n|tbl|public.ConnectLink",
         "n|sch|public",
+        "n|col|public.ConnectLink.workspaceId",
         "n|col|public.ConnectLink.bundleId",
-        "n|col|public.ConnectLink.provider"
+        "n|col|public.ConnectLink.expiresAt"
       ]
     },
     {
@@ -998,6 +999,13 @@
         "nameExplicit": true,
         "columns": [
           {
+            "value": "workspaceId",
+            "isExpression": false,
+            "asc": true,
+            "nullsFirst": false,
+            "opclass": null
+          },
+          {
             "value": "bundleId",
             "isExpression": false,
             "asc": true,
@@ -1005,7 +1013,7 @@
             "opclass": null
           },
           {
-            "value": "provider",
+            "value": "expiresAt",
             "isExpression": false,
             "asc": true,
             "nullsFirst": false,
@@ -1013,7 +1021,7 @@
           }
         ],
         "isUnique": false,
-        "where": "\"bundleId\" IS NOT NULL AND \"consumedAt\" IS NULL AND \"revokedAt\" IS NULL",
+        "where": "\"bundleId\" IS NOT NULL AND \"consumedAt\" IS NULL AND \"revokedAt\" IS NULL AND \"expiredRecordedAt\" IS NULL",
         "with": "",
         "method": "btree",
         "entityType": "indexes"

@@ -9973,7 +9973,6 @@
     "addAnother": "別のアカウントを追加",
     "accountsLabel": "連携済みのアカウント",
     "moreAccounts": "+{count}",
-    "providerInstagram": "Instagram 個人アカウント",
     "providerInstagramFacebook": "Instagram（Facebook 経由）",
     "nothingToConnectTitle": "今は連携できるものがありません",
     "nothingToConnectDescription": "このリンクのチャネルは現在どれも連携できません。リンクを送った方にお問い合わせください。",

@@ -5,6 +5,7 @@ import {
   db,
   desc,
   eq,
+  exists,
   getTableColumns,
   inArray,
   isNotNull,
@@ -17,10 +18,15 @@ import {
 } from "../../client"
 import {
   CONNECT_LINK_BUNDLE_COOKIE_WINDOW_SECONDS,
+  CONNECT_LINK_BUNDLE_MAX_LIVE_ATTEMPTS,
   CONNECT_LINK_BUNDLE_OPENED_THROTTLE_SECONDS,
+  CONNECT_LINK_BUNDLE_UNBOUND_GRACE_MS,
   type ConnectLinkBundleStatus,
 } from "../../partials/connect-link"
-import { ACTIVE_CONNECTION_STATUSES } from "../../partials/connection"
+import {
+  ACTIVE_CONNECT_SESSION_STATUSES,
+  ACTIVE_CONNECTION_STATUSES,
+} from "../../partials/connection"
 import type { IntegrationType } from "../../partials/integration"
 import {
   accountApiTokenModel,
@@ -28,6 +34,7 @@ import {
   connectLinkBundleAccountModel,
   connectLinkBundleModel,
   connectLinkModel,
+  connectSessionModel,
   userModel,
   workspaceApiTokenModel,
 } from "../../schema"
@@ -43,6 +50,7 @@ import {
   bundleColumns,
   type ConnectLinkBundleRow,
   NOW_SQL,
+  STATEMENT_NOW_SQL,
   unfinishedChildren,
 } from "./shared"
 
@@ -504,16 +512,58 @@ export const connectLinkBundleRepository = {
     return rows.length > 0
   },
 
-  /** Unexpired, unfinished children: what the live-attempt cap counts. */
-  async countLiveChildren(
+  /**
+   * The slots a bundle's visitors occupy, counted up to the cap: unfinished
+   * children that either have no session yet and are inside the start-up grace,
+   * or whose bound session is still in flight and unexpired. A child that
+   * outlives its abandoned session holds nothing. Call under `lockById`.
+   */
+  async countOccupiedChildren(
     input: { workspaceId: string; bundleId: string },
     tx: DatabaseClient,
   ): Promise<number> {
-    const [row] = await tx
-      .select({ count: sql<number>`count(*)`.mapWith(Number) })
+    const asOf = STATEMENT_NOW_SQL()
+    const rows = await tx
+      .select({ id: connectLinkModel.id })
       .from(connectLinkModel)
-      .where(unfinishedChildren(input))
-    return row?.count ?? 0
+      .where(
+        and(
+          eq(connectLinkModel.workspaceId, input.workspaceId),
+          eq(connectLinkModel.bundleId, input.bundleId),
+          isNull(connectLinkModel.consumedAt),
+          isNull(connectLinkModel.revokedAt),
+          isNull(connectLinkModel.expiredRecordedAt),
+          sql`${connectLinkModel.expiresAt} > ${asOf}`,
+          or(
+            and(
+              isNull(connectLinkModel.activeSessionId),
+              sql`${connectLinkModel.createdAt} > ${asOf} - make_interval(secs => ${CONNECT_LINK_BUNDLE_UNBOUND_GRACE_MS / 1000})`,
+            ),
+            exists(
+              tx
+                .select({ one: sql`1` })
+                .from(connectSessionModel)
+                .where(
+                  and(
+                    eq(connectSessionModel.connectLinkId, connectLinkModel.id),
+                    eq(
+                      connectSessionModel.workspaceId,
+                      connectLinkModel.workspaceId,
+                    ),
+                    sql`${connectSessionModel.id}::text = ${connectLinkModel.activeSessionId}`,
+                    inArray(
+                      connectSessionModel.status,
+                      ACTIVE_CONNECT_SESSION_STATUSES,
+                    ),
+                    sql`${connectSessionModel.expiresAt} > ${asOf}`,
+                  ),
+                ),
+            ),
+          ),
+        ),
+      )
+      .limit(CONNECT_LINK_BUNDLE_MAX_LIVE_ATTEMPTS)
+    return rows.length
   },
 
   async findChildByAttemptHash(
@@ -531,7 +581,8 @@ export const connectLinkBundleRepository = {
   /**
    * Revokes the bundle's unfinished children (only `providers` when given),
    * including ones mid-OAuth, and cancels their bound sessions. Call under
-   * `lockById`. The set is bounded by the live-attempt cap.
+   * `lockById`. The set is every unfinished child of the bundle: bounded by
+   * the child lifetime and the start rate limits, not by the slot cap.
    */
   async revokeUnfinishedChildren(
     input: {

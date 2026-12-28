@@ -134,15 +134,17 @@ export const connectLinkModel = pgTable(
         table.bundleId.asc().nullsLast(),
       )
       .where(sql`${table.bundleId} IS NOT NULL`),
-    // Counting a bundle's live attempts and revoking them on untick / turn off.
+    // Counting a bundle's occupied slots and revoking its unfinished children
+    // on untick / turn off: a range on `expiresAt` skips the expired ones.
     index("ConnectLink_bundle_unfinished_idx")
       .using(
         "btree",
+        table.workspaceId.asc().nullsLast(),
         table.bundleId.asc().nullsLast(),
-        table.provider.asc().nullsLast(),
+        table.expiresAt.asc().nullsLast(),
       )
       .where(
-        sql`${table.bundleId} IS NOT NULL AND ${table.consumedAt} IS NULL AND ${table.revokedAt} IS NULL`,
+        sql`${table.bundleId} IS NOT NULL AND ${table.consumedAt} IS NULL AND ${table.revokedAt} IS NULL AND ${table.expiredRecordedAt} IS NULL`,
       ),
     uniqueIndex("ConnectLink_bundleId_attemptTokenHash_key")
       .using(

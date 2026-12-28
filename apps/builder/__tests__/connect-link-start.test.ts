@@ -246,6 +246,32 @@ describe("startConnectLinkSession", () => {
     expect(mocks.startSession).toHaveBeenCalled()
   })
 
+  test("an attempt of a standing link whose session ended starts nothing and keeps its binding", async () => {
+    mocks.findByToken.mockResolvedValue(
+      link({ bundleId: "b1", status: "in_progress", activeSessionId: "s0" }),
+    )
+    mocks.findSession.mockResolvedValue({ id: "s0", status: "expired" })
+    await expect(startConnectLinkSession("t")).rejects.toThrow(
+      "connectLinkUnavailable",
+    )
+    expect(mocks.releaseSession).not.toHaveBeenCalled()
+    expect(mocks.startSession).not.toHaveBeenCalled()
+  })
+
+  test("an attempt of a standing link whose session is still in flight resumes it", async () => {
+    mocks.findByToken.mockResolvedValue(
+      link({ bundleId: "b1", status: "in_progress", activeSessionId: "s0" }),
+    )
+    mocks.findSession.mockResolvedValue({
+      id: "s0",
+      status: "pending",
+      nextAction: { type: "open_url", url: "https://provider.example/old" },
+    })
+    const result = await startConnectLinkSession("t")
+    expect(result.redirectTo).toBe("https://provider.example/old")
+    expect(mocks.startSession).not.toHaveBeenCalled()
+  })
+
   test("a reconnect link reconnects its stored target", async () => {
     mocks.findByToken.mockResolvedValue(
       link({ purpose: "reconnect", reconnectConnectionId: "conn-9" }),

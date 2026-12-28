@@ -29,7 +29,7 @@ CREATE TABLE "ConnectLinkBundle" (
 ALTER TABLE "ConnectLink" ADD COLUMN "bundleId" bigint;--> statement-breakpoint
 ALTER TABLE "ConnectLink" ADD COLUMN "bundleAttemptTokenHash" text;--> statement-breakpoint
 CREATE INDEX "ConnectLink_workspaceId_bundleId_idx" ON "ConnectLink" ("workspaceId","bundleId") WHERE "bundleId" IS NOT NULL;--> statement-breakpoint
-CREATE INDEX "ConnectLink_bundle_unfinished_idx" ON "ConnectLink" ("bundleId","provider") WHERE "bundleId" IS NOT NULL AND "consumedAt" IS NULL AND "revokedAt" IS NULL;--> statement-breakpoint
+CREATE INDEX "ConnectLink_bundle_unfinished_idx" ON "ConnectLink" ("workspaceId","bundleId","expiresAt") WHERE "bundleId" IS NOT NULL AND "consumedAt" IS NULL AND "revokedAt" IS NULL AND "expiredRecordedAt" IS NULL;--> statement-breakpoint
 CREATE UNIQUE INDEX "ConnectLink_bundleId_attemptTokenHash_key" ON "ConnectLink" ("bundleId","bundleAttemptTokenHash") WHERE "bundleAttemptTokenHash" IS NOT NULL;--> statement-breakpoint
 CREATE UNIQUE INDEX "ConnectLinkBundleAccount_bundle_connection_key" ON "ConnectLinkBundleAccount" ("workspaceId","bundleId","connectionId");--> statement-breakpoint
 CREATE INDEX "ConnectLinkBundleAccount_bundle_id_idx" ON "ConnectLinkBundleAccount" ("workspaceId","bundleId","id" DESC NULLS LAST);--> statement-breakpoint

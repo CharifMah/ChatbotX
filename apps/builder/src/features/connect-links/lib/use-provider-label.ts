@@ -4,9 +4,8 @@ import { providerLabel } from "./provider-label"
 
 /** Channels whose name is a description, not just a brand, so it is translated. */
 const DESCRIBED_LABEL_KEYS: Partial<
-  Record<IntegrationType, "providerInstagram" | "providerInstagramFacebook">
+  Record<IntegrationType, "providerInstagramFacebook">
 > = {
-  instagram: "providerInstagram",
   instagramFacebook: "providerInstagramFacebook",
 }
 

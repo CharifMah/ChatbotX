@@ -102,6 +102,11 @@ export const startSessionForLink = async (
             : continuePath,
       }
     }
+    // An attempt of a standing link has one session: once it ended, the visitor
+    // starts a fresh attempt (it no longer holds a slot, so it must not run).
+    if (link.bundleId) {
+      throw connectLinkUnavailableException()
+    }
     await connectLinkService.releaseSession({
       id: link.id,
       sessionId: link.activeSessionId,

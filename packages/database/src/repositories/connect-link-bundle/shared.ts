@@ -29,6 +29,13 @@ export const NOW_SQL = () => sql`clock_timestamp()`
 export const activeBundle = (at: SQL = NOW_SQL()) =>
   sql`${connectLinkBundleModel.revokedAt} IS NULL AND (${connectLinkBundleModel.expiresAt} IS NULL OR ${connectLinkBundleModel.expiresAt} > ${at})`
 
+/**
+ * `statement_timestamp()` is stable within a statement, so `expiresAt > it` is an
+ * index range on `ConnectLink_bundle_unfinished_idx`; `clock_timestamp()` in
+ * `claimableLink` is volatile and is only the exact check on the rows found.
+ */
+export const STATEMENT_NOW_SQL = () => sql`statement_timestamp()`
+
 export const unfinishedChildren = (input: {
   workspaceId: string
   bundleId: string
@@ -37,6 +44,7 @@ export const unfinishedChildren = (input: {
   and(
     eq(connectLinkModel.workspaceId, input.workspaceId),
     eq(connectLinkModel.bundleId, input.bundleId),
+    sql`${connectLinkModel.expiresAt} > ${STATEMENT_NOW_SQL()}`,
     claimableLink(),
     input.providers
       ? inArray(connectLinkModel.provider, input.providers)

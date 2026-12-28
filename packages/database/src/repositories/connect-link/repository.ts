@@ -6,9 +6,11 @@ import {
   eq,
   isNull,
   lt,
+  or,
   type SQL,
   sql,
 } from "../../client"
+import { CONNECT_LINK_BUNDLE_UNBOUND_GRACE_MS } from "../../partials/connect-link"
 import { connectLinkModel } from "../../schema"
 import type { ConnectLinkModel } from "../../types"
 
@@ -135,7 +137,9 @@ export const connectLinkRepository = {
 
   /**
    * Atomically binds a session to the link. Succeeds only while the link is
-   * claimable and has no active session.
+   * claimable and has no active session. An attempt of a standing link must be
+   * bound within the start-up grace of its creation: past it, it no longer
+   * counts against the link's slots, so it must not become a live session.
    */
   async bindSession(
     input: {
@@ -156,6 +160,10 @@ export const connectLinkRepository = {
           eq(connectLinkModel.id, input.id),
           claimableLink(),
           isNull(connectLinkModel.activeSessionId),
+          or(
+            isNull(connectLinkModel.bundleId),
+            sql`${connectLinkModel.createdAt} > clock_timestamp() - make_interval(secs => ${CONNECT_LINK_BUNDLE_UNBOUND_GRACE_MS / 1000})`,
+          ),
         ),
       )
       .returning()
@@ -219,7 +227,7 @@ export const connectLinkRepository = {
     return row
   },
 
-  /** Links past their deadline whose expiry has not been recorded yet. */
+  /** Legacy links past their deadline whose expiry has not been recorded yet. */
   async listExpiredUnrecorded(
     input: { limit: number },
     tx: DatabaseClient = db,
@@ -229,6 +237,8 @@ export const connectLinkRepository = {
       .from(connectLinkModel)
       .where(
         and(
+          // Attempts of a standing link have no callback to owe.
+          isNull(connectLinkModel.bundleId),
           isNull(connectLinkModel.expiredRecordedAt),
           isNull(connectLinkModel.consumedAt),
           isNull(connectLinkModel.revokedAt),
@@ -253,6 +263,7 @@ export const connectLinkRepository = {
       .where(
         and(
           eq(connectLinkModel.id, input.id),
+          isNull(connectLinkModel.bundleId),
           isNull(connectLinkModel.expiredRecordedAt),
           isNull(connectLinkModel.consumedAt),
           isNull(connectLinkModel.revokedAt),

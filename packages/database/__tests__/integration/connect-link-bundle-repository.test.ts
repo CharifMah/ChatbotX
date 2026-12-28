@@ -767,8 +767,142 @@ describe.skipIf(!databaseUrl)(
           await connectLinkBundleRepository.revokeUnfinishedChildren(base, tx)
 
           await expect(
-            connectLinkBundleRepository.countLiveChildren(base, tx),
+            connectLinkBundleRepository.countOccupiedChildren(base, tx),
           ).resolves.toBe(0)
+        }))
+    })
+
+    describe("countOccupiedChildren", () => {
+      const seedSession = async (
+        tx: DatabaseClient,
+        input: {
+          workspaceId: string
+          linkId: string
+          status?: "pending" | "authorized" | "awaiting_selection" | "failed"
+          expiresAt?: Date
+        },
+      ) => {
+        const [session] = await tx
+          .insert(schema.connectSessionModel)
+          .values({
+            workspaceId: input.workspaceId,
+            provider: "messenger",
+            purpose: "connect",
+            connectLinkId: input.linkId,
+            stateNonceHash: `n-${Math.random()}`,
+            status: input.status ?? "pending",
+            consumedAt: input.status === "failed" ? PAST : undefined,
+            expiresAt: input.expiresAt ?? FUTURE,
+          })
+          .returning({ id: schema.connectSessionModel.id })
+        return session.id
+      }
+      const GRACE_AGO = new Date(Date.now() - 3 * 60 * 1000)
+
+      test("counts a recent unbound child and each child bound to an in-flight, unexpired session, and nothing else", () =>
+        run(async (tx) => {
+          const { workspaceId } = await seedWorkspace(tx)
+          const bundle = await seedBundle(tx, workspaceId)
+          const base = { workspaceId, bundleId: bundle.id }
+          const bound = async (
+            session: Omit<
+              Parameters<typeof seedSession>[1],
+              "workspaceId" | "linkId"
+            >,
+          ) => {
+            const child = await seedChild(tx, base)
+            const sessionId = await seedSession(tx, {
+              workspaceId,
+              linkId: child.id,
+              ...session,
+            })
+            await tx
+              .update(schema.connectLinkModel)
+              .set({ activeSessionId: sessionId })
+              .where(eq(schema.connectLinkModel.id, child.id))
+          }
+          await seedChild(tx, base) // unbound, just created: counts
+          await bound({ status: "pending" })
+          await bound({ status: "authorized" })
+          await bound({ status: "awaiting_selection" })
+          // None of these hold a slot:
+          await seedChild(tx, { ...base, overrides: { createdAt: GRACE_AGO } })
+          await bound({ status: "pending", expiresAt: PAST })
+          await bound({ status: "failed" })
+          await seedChild(tx, { ...base, overrides: { revokedAt: PAST } })
+          await seedChild(tx, {
+            ...base,
+            overrides: { consumedAt: PAST, resultConnectionId: "conn-1" },
+          })
+          await seedChild(tx, { ...base, overrides: { expiresAt: PAST } })
+          await seedChild(tx, {
+            ...base,
+            overrides: { expiredRecordedAt: PAST },
+          })
+
+          await expect(
+            connectLinkBundleRepository.countOccupiedChildren(base, tx),
+          ).resolves.toBe(4)
+        }))
+
+      test("a session of another link bound by id does not count, and the count stops at the cap", () =>
+        run(async (tx) => {
+          const { workspaceId } = await seedWorkspace(tx)
+          const bundle = await seedBundle(tx, workspaceId)
+          const base = { workspaceId, bundleId: bundle.id }
+          const stranger = await seedChild(tx, base)
+          const strangerSession = await seedSession(tx, {
+            workspaceId,
+            linkId: stranger.id,
+          })
+          const orphan = await seedChild(tx, {
+            ...base,
+            overrides: {
+              createdAt: GRACE_AGO,
+              activeSessionId: strangerSession,
+            },
+          })
+          expect(orphan.activeSessionId).toBe(strangerSession)
+          await tx
+            .update(schema.connectLinkModel)
+            .set({ createdAt: GRACE_AGO })
+            .where(eq(schema.connectLinkModel.id, stranger.id))
+
+          await expect(
+            connectLinkBundleRepository.countOccupiedChildren(base, tx),
+          ).resolves.toBe(0)
+
+          for (let index = 0; index < 12; index += 1) {
+            await seedChild(tx, base)
+          }
+          await expect(
+            connectLinkBundleRepository.countOccupiedChildren(base, tx),
+          ).resolves.toBe(10)
+        }))
+    })
+
+    describe("expiry of attempts", () => {
+      test("the legacy expiry scan and recordExpiry leave the attempts of a standing link alone", () =>
+        run(async (tx) => {
+          const { workspaceId } = await seedWorkspace(tx)
+          const bundle = await seedBundle(tx, workspaceId)
+          const child = await seedChild(tx, {
+            workspaceId,
+            bundleId: bundle.id,
+            overrides: { expiresAt: PAST },
+          })
+
+          const ids = (
+            await connectLinkRepository.listExpiredUnrecorded(
+              { limit: 100_000 },
+              tx,
+            )
+          ).map((row) => row.id)
+
+          expect(ids).not.toContain(child.id)
+          await expect(
+            connectLinkRepository.recordExpiry({ id: child.id }, tx),
+          ).resolves.toBe(false)
         }))
     })
 

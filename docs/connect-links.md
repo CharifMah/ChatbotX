@@ -183,8 +183,11 @@ versus `cbx_cl_` (one-off); a legacy link never takes this path.
   attempt, or whose attempt was revoked or expired (an untick, "New link"), shows
   "Start again". A connected attempt goes back to the link's page. The link's
   address is derived from the cookie's attempt, never from the id in the URL.
-- **Outcomes** come back as `?error=` on the link's page: `busy` (cap of live
-  attempts), `providerUnavailable` (channel unticked), `rateLimited`, `startAgain`,
+- **Outcomes** come back as `?error=` on the link's page: `busy` (cap of 10 occupied
+  slots: an attempt holds one while its session is in flight and unexpired, or for
+  2 minutes while it has no session; a visitor who left frees the slot when the
+  session expires. An attempt has one session: once it ended, a replay is
+  `startAgain`, and an attempt older than the 2 minutes can no longer be bound), `providerUnavailable` (channel unticked), `rateLimited`, `startAgain`,
   `unavailable`, `startFailed`.
 - **"Last opened".** After hydration the page POSTs `{ token }` to
   `/connect-link/opened` (body, never the URL): IP and per-link limits first, then

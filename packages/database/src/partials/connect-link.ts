@@ -32,8 +32,13 @@ export type ConnectLinkBundleStatus = z.infer<typeof connectLinkBundleStatuses>
 export const CONNECT_LINK_BUNDLE_NAME_MAX_LENGTH = 80
 /** Active (not turned off, not expired) standing links one workspace may have; finished ones do not count. */
 export const CONNECT_LINK_BUNDLE_MAX_ACTIVE_PER_WORKSPACE = 100
-/** Unexpired, unfinished child links a bundle may have at once. */
+/** Slots a bundle's visitors may occupy at once: children with a live session (or just created). */
 export const CONNECT_LINK_BUNDLE_MAX_LIVE_ATTEMPTS = 10
+/**
+ * A child with no session yet still holds a slot for this long: the time the
+ * server needs to start its session. Past it, the child cannot be bound either.
+ */
+export const CONNECT_LINK_BUNDLE_UNBOUND_GRACE_MS = 2 * 60 * 1000
 /** A child link only needs to outlive one OAuth round trip. */
 export const CONNECT_LINK_BUNDLE_CHILD_TTL_MS = 60 * 60 * 1000
 /** Max-age of the browser cookie that binds an OAuth round trip to the browser (set again on each start). */

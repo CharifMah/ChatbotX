@@ -151,7 +151,7 @@ export class ConnectLinkBundleHostedService extends BaseService {
 
   /**
    * A Connect click for one channel: mints a single-use child link under the
-   * bundle lock, so concurrent clicks cannot exceed the live-attempt cap. The
+   * bundle lock, so concurrent clicks cannot exceed the cap on occupied slots (an attempt whose visitor left stops occupying one when its session expires). The
    * caller starts the OAuth session with the returned child and calls
    * `releaseAttempt` if that fails. `attemptToken` (one per card on the page)
    * makes a double submit return the same child; it is bound to its provider.
@@ -237,7 +237,7 @@ export class ConnectLinkBundleHostedService extends BaseService {
         // Attribution must survive: a link whose issuer was deleted is not usable.
         throw connectLinkUnavailableException()
       }
-      const live = await connectLinkBundleRepository.countLiveChildren(
+      const live = await connectLinkBundleRepository.countOccupiedChildren(
         { workspaceId: bundle.workspaceId, bundleId: bundle.id },
         tx,
       )
