@@ -129,8 +129,15 @@ describe("lead detail sheet", () => {
         </QueryClientProvider>,
       )
     })
+    // Wait for the lead itself, not a fixed delay: a busy runner may take longer than any sleep.
     await act(async () => {
-      await new Promise((resolve) => setTimeout(resolve, 50))
+      await vi.waitFor(
+        () =>
+          expect(document.body.textContent).toContain(
+            messages.ads.leads.sheet.history,
+          ),
+        { timeout: 5000 },
+      )
     })
   }
 
