@@ -6,6 +6,7 @@ import {
 } from "@chatbotx.io/business"
 import "@chatbotx.io/business/audit"
 import { connectSessionService } from "@chatbotx.io/business/connect-session"
+import { ChatbotXException } from "@chatbotx.io/business/errors"
 import {
   CONNECTION_REGISTRY,
   connectionService,
@@ -57,13 +58,8 @@ export type StartChannelConnectOptions = {
 const startFailureRedirect = (
   workspaceId: string | undefined,
   err?: unknown,
-  options?: { forceOAuth?: boolean },
 ): string =>
-  createChannelPath({
-    error: startFailureErrorCode(err),
-    workspaceId,
-    forceOAuth: options?.forceOAuth,
-  })
+  createChannelPath({ error: startFailureErrorCode(err), workspaceId })
 
 /**
  * Cancels the picker session "Add more" came from, so it stops counting toward
@@ -190,20 +186,15 @@ export async function startChannelConnect(
     } catch (err) {
       // A plan-limit redirect from `createFirstWorkspace` keeps propagating.
       unstable_rethrow(err)
-      logger.error(
-        { err, provider: options.provider, workspaceId },
-        "Reusing an authorization failed for a channel connect",
-      )
-      const createdWorkspace = await targetWorkspacePromise?.catch(
-        () => undefined,
-      )
-      // A failure that repeats (an undecryptable saved grant, a rejected
-      // listing) must not lock the person out of "Add": the retry skips reuse.
-      redirect(
-        startFailureRedirect(workspaceId ?? createdWorkspace?.id, err, {
-          forceOAuth: true,
-        }),
-      )
+      // Reuse is only a shortcut: whatever fails, the normal start below runs.
+      const logContext = { err, provider: options.provider, workspaceId }
+      const message =
+        "Reusing an authorization failed; starting the provider dialog instead"
+      if (err instanceof ChatbotXException) {
+        logger.warn(logContext, message)
+      } else {
+        logger.error(logContext, message)
+      }
     }
   }
 

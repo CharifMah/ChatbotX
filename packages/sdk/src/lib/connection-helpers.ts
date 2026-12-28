@@ -324,16 +324,20 @@ type CheckReusableMetaTokenInput = {
   accessToken: string
   credential: { clientId: string; clientSecret: string; version: string }
   requiredScopes: readonly string[]
-  /** The integration's own `GET /debug_token`; it is called with `retry: 0`, so one check is one request. */
+  /** The integration's own `GET /debug_token`; one check is one request (`retry: 0`) that gives up after `timeout` ms. */
   debugToken: (input: {
     inputToken: string
     appAccessToken: string
     version: string
     retry: 0
+    timeout: number
   }) => Promise<ReusableMetaTokenData>
   /** The integration's own reading of a Graph failure that says "try again later" (a rate limit code on a 400). */
   isTemporaryFailure: (error: unknown) => boolean
 }
+
+/** A hung Meta answer must not stall "Add"; a timeout is `unavailable`, so the dialog opens instead. */
+const REUSE_CHECK_TIMEOUT_MS = 5000
 
 /**
  * One `debug_token` call deciding whether a Meta user token the person already
@@ -356,6 +360,7 @@ export const checkReusableMetaToken = async (
       appAccessToken: toAppAccessToken(credential),
       version: credential.version,
       retry: 0,
+      timeout: REUSE_CHECK_TIMEOUT_MS,
     })
   } catch (error) {
     return isGraphUnavailableFailure(error) || input.isTemporaryFailure(error)

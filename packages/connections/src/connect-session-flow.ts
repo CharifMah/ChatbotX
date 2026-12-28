@@ -282,11 +282,11 @@ export const completeAuthorization = async (input: {
       encryptedAuthorizationSchema,
       `connect-session:${session.id}:authorization`,
     )
-    // Never verified: this auth was exchanged by an earlier callback, which may
-    // have been another person's browser (the callback needs no cookie). The
-    // signed-in browser replaying it did not approve this grant, so it must not
-    // become that user's reusable one.
+    // Not recorded: the earlier callback already saved this grant, and this
+    // replay may be another person's browser (the callback needs no cookie),
+    // so it must not overwrite that backup with an unverified copy.
     return await listAndAttachCandidates(session, auth, {
+      recordAuthorization: false,
       verifiedActor: false,
     })
   }

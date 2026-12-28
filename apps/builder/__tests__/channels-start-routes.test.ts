@@ -516,18 +516,52 @@ describe.each(reusingRoutes)("GET $startPath — authorization reuse", ({
     expect(mockStartSession).not.toHaveBeenCalled()
   })
 
-  test("a reuse failure is logged and sent to a retry page whose next start skips reuse, never falling back to OAuth", async () => {
+  test("a provider outage while reusing is warned and the start continues to the consent dialog", async () => {
+    const { connectionProviderUnavailableException } = await import(
+      "@chatbotx.io/business/errors"
+    )
+    mockTryReuseAuthorization.mockRejectedValue(
+      connectionProviderUnavailableException(503),
+    )
+    const { GET } = await import(routePath)
+
+    await expect(
+      GET(requestWithWorkspaceId(startPath, "ws-1")),
+    ).rejects.toThrow(`redirect:${OAUTH_DIALOG}`)
+
+    expect(mockLoggerWarn).toHaveBeenCalledTimes(1)
+    expect(mockLoggerError).not.toHaveBeenCalled()
+    expect(mockStartSession).toHaveBeenCalledTimes(1)
+  })
+
+  test("an unexpected reuse error is logged as an error and the start continues to the consent dialog", async () => {
     mockTryReuseAuthorization.mockRejectedValue(new Error("attach failed"))
     const { GET } = await import(routePath)
 
     await expect(
       GET(requestWithWorkspaceId(startPath, "ws-1")),
-    ).rejects.toThrow(
-      "redirect:/channels/create?workspaceId=ws-1&forceOAuth=1&error=",
-    )
+    ).rejects.toThrow(`redirect:${OAUTH_DIALOG}`)
 
-    expect(mockLoggerError).toHaveBeenCalled()
+    expect(mockLoggerError).toHaveBeenCalledTimes(1)
+    expect(mockStartSession).toHaveBeenCalledTimes(1)
+  })
+
+  test("a workspace that cannot be resolved for reuse ends on the error page without creating another workspace", async () => {
+    mockFindWorkspaceById.mockRejectedValue(new Error("db down"))
+    mockTryReuseAuthorization.mockImplementation(
+      async (input: { resolveTargetWorkspace: () => Promise<unknown> }) => {
+        await input.resolveTargetWorkspace()
+        return { type: "continue" }
+      },
+    )
+    const { GET } = await import(routePath)
+
+    await expect(
+      GET(requestWithWorkspaceId(startPath, "ws-1")),
+    ).rejects.toThrow("redirect:/channels/create?workspaceId=ws-1&error=")
+
     expect(mockStartSession).not.toHaveBeenCalled()
+    expect(mockWorkspaceCreate).not.toHaveBeenCalled()
   })
 
   describe("replacesSession", () => {

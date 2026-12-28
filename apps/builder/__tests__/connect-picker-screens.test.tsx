@@ -558,9 +558,12 @@ describe.each(pickers)("$name", (picker) => {
 
       await vi.waitFor(() => {
         expect(continueButton()?.hasAttribute("disabled")).toBe(true)
+        expect(addMore()?.hasAttribute("disabled")).toBe(true)
       })
       click(continueButton())
+      click(addMore())
       expect(mockConnectViaApi).not.toHaveBeenCalled()
+      expect(mockAssign).toHaveBeenCalledTimes(1)
     })
   })
 })

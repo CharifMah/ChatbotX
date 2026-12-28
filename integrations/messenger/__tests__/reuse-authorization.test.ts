@@ -88,6 +88,30 @@ describe("Messenger reuseAuthorization wiring", () => {
     expect(fetchMock).toHaveBeenCalledTimes(1)
   })
 
+  test("a Graph call that hangs is unavailable after the short reuse timeout, not the client's 30s", async () => {
+    vi.useFakeTimers()
+    try {
+      vi.stubGlobal(
+        "fetch",
+        vi.fn(
+          (request: Request) =>
+            new Promise<Response>((_resolve, reject) => {
+              request.signal.addEventListener("abort", () =>
+                reject(request.signal.reason),
+              )
+            }),
+        ),
+      )
+      const result = check()
+
+      await vi.advanceTimersByTimeAsync(5000)
+
+      await expect(result).resolves.toBe("unavailable")
+    } finally {
+      vi.useRealTimers()
+    }
+  })
+
   test("builds the user-level auth the picker lists accounts from", () => {
     expect(
       reuse.buildAuth({

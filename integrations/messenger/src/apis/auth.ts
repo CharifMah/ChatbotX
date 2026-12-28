@@ -515,12 +515,15 @@ export function debugToken({
   appAccessToken,
   version = DEFAULT_API_VERSION,
   retry,
+  timeout,
 }: {
   inputToken: string
   appAccessToken: string
   version?: string
   /** Overrides the client's retries for this call; `0` makes it one request. */
   retry?: number
+  /** Overrides the client's timeout for this call (ms). */
+  timeout?: number
 }): Promise<DebugTokenData> {
   const endpoint = `${version}/debug_token`
 
@@ -535,6 +538,7 @@ export function debugToken({
           Authorization: `Bearer ${appAccessToken}`,
         },
         ...(retry === undefined ? {} : { retry }),
+        ...(timeout === undefined ? {} : { timeout }),
       },
     )
     return res.data ?? {}

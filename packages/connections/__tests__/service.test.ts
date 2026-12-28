@@ -3491,7 +3491,7 @@ describe("connection authorization capture", () => {
     )
   })
 
-  it("never verifies a replayed callback: the stored auth was exchanged by an earlier one, possibly another person's browser", async () => {
+  it("never records or verifies a replayed callback: the first callback already saved the grant, and the replay may be another person's browser", async () => {
     mocks.findByNonce.mockResolvedValue({
       id: "session-1",
       workspaceId: "ws-1",
@@ -3510,10 +3510,7 @@ describe("connection authorization capture", () => {
     })
 
     expect(mocks.exchangeCode).not.toHaveBeenCalled()
-    expect(mocks.recordAuthorization).toHaveBeenCalledTimes(1)
-    expect(mocks.recordAuthorization).toHaveBeenCalledWith(
-      expect.objectContaining({ verifiedActor: false }),
-    )
+    expect(mocks.recordAuthorization).not.toHaveBeenCalled()
   })
 
   it("does not record when the code exchange fails", async () => {
