@@ -27,6 +27,16 @@ import { realDatabaseUrl } from "./database-url"
 const databaseUrl = realDatabaseUrl()
 
 /** Sessions of other workspaces that are unexpired and in flight: what a plain EXISTS would hash. */
+// Bulk rows take ids from a block below the generator's first possible id (its
+// timestamp field starts at 2004-02-01 and is far past 1e12 / 2^14 ms today), so
+// ids minted by test files running in parallel can never land inside a range.
+let bulkIdCursor = 1_000_000_000_000
+const reserveBulkIds = (count: number): string => {
+  const base = bulkIdCursor
+  bulkIdCursor += count + 1
+  return String(base)
+}
+
 const NOISE_SESSIONS = 300_000
 /** Attempts of another workspace's standing link that are past their deadline, unrecorded. */
 const NOISE_CHILDREN = 100_000
@@ -114,8 +124,8 @@ describe.skipIf(!databaseUrl)("connect link query plans", () => {
   }
 
   const seedAbandonedAttempts = async () => {
-    const linkBase = createId()
-    const sessionBase = createId()
+    const linkBase = reserveBulkIds(ABANDONED_ATTEMPTS)
+    const sessionBase = reserveBulkIds(ABANDONED_ATTEMPTS)
     await client.query(
       `INSERT INTO "ConnectLink"
          ("id", "workspaceId", "bundleId", "provider", "purpose", "tokenHash", "tokenPrefix",
@@ -143,7 +153,7 @@ describe.skipIf(!databaseUrl)("connect link query plans", () => {
        SELECT $1::bigint + g, $2::bigint, 'messenger', 'connect', 'noise-' || ($1::bigint + g), 'pending',
               now() + interval '10 minutes'
        FROM generate_series(1, $3) g`,
-      [createId(), other.workspaceId, NOISE_SESSIONS],
+      [reserveBulkIds(NOISE_SESSIONS), other.workspaceId, NOISE_SESSIONS],
     )
     await client.query(
       `INSERT INTO "ConnectLink"
@@ -151,7 +161,12 @@ describe.skipIf(!databaseUrl)("connect link query plans", () => {
        SELECT $1::bigint + g, $2::bigint, $3::bigint, 'messenger', 'connect', 'noise-link-' || ($1::bigint + g),
               'cbx_cl_plan', now() - interval '1 hour' - (g || ' seconds')::interval
        FROM generate_series(1, $4) g`,
-      [createId(), other.workspaceId, other.bundleId, NOISE_CHILDREN],
+      [
+        reserveBulkIds(NOISE_CHILDREN),
+        other.workspaceId,
+        other.bundleId,
+        NOISE_CHILDREN,
+      ],
     )
     await client.query(
       `INSERT INTO "ConnectLink"
@@ -159,7 +174,7 @@ describe.skipIf(!databaseUrl)("connect link query plans", () => {
        SELECT $1::bigint + g, $2::bigint, 'messenger', 'connect', 'legacy-link-' || ($1::bigint + g),
               'cbx_cl_plan', now() - interval '1 minute' - (g || ' seconds')::interval
        FROM generate_series(1, $3) g`,
-      [createId(), other.workspaceId, LEGACY_EXPIRED],
+      [reserveBulkIds(LEGACY_EXPIRED), other.workspaceId, LEGACY_EXPIRED],
     )
   }
 
