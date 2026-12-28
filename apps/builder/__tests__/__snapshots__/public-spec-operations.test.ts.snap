@@ -34,6 +34,11 @@ exports[`public API spec — operation naming guard > operation list (operationI
   },
   {
     "method": "POST",
+    "operationId": "ads.archiveLeadForm",
+    "path": "/v1/ads/lead-forms/{formId}/archive",
+  },
+  {
+    "method": "POST",
     "operationId": "ads.batchCreateRules",
     "path": "/v1/ads/conversion-rules/batch",
   },
@@ -69,6 +74,16 @@ exports[`public API spec — operation naming guard > operation list (operationI
   },
   {
     "method": "POST",
+    "operationId": "ads.createLeadForm",
+    "path": "/v1/ads/lead-forms",
+  },
+  {
+    "method": "POST",
+    "operationId": "ads.createLeadFormTestLead",
+    "path": "/v1/ads/lead-forms/{formId}/test-lead",
+  },
+  {
+    "method": "POST",
     "operationId": "ads.createLeadFromContact",
     "path": "/v1/ads/leads/from-contact",
   },
@@ -101,6 +116,11 @@ exports[`public API spec — operation naming guard > operation list (operationI
     "method": "DELETE",
     "operationId": "ads.deleteCostEntry",
     "path": "/v1/ads/cost-entries/{id}",
+  },
+  {
+    "method": "POST",
+    "operationId": "ads.deleteLeadFormTestLead",
+    "path": "/v1/ads/lead-forms/{formId}/test-lead/{leadId}/delete",
   },
   {
     "method": "DELETE",
@@ -249,6 +269,16 @@ exports[`public API spec — operation naming guard > operation list (operationI
   },
   {
     "method": "GET",
+    "operationId": "ads.getLeadForm",
+    "path": "/v1/ads/lead-forms/{formId}",
+  },
+  {
+    "method": "GET",
+    "operationId": "ads.getLeadFormTestLead",
+    "path": "/v1/ads/lead-forms/{formId}/test-lead",
+  },
+  {
+    "method": "GET",
     "operationId": "ads.getRule",
     "path": "/v1/ads/conversion-rules/{id}",
   },
@@ -316,6 +346,11 @@ exports[`public API spec — operation naming guard > operation list (operationI
     "method": "GET",
     "operationId": "ads.listCustomAudiences",
     "path": "/v1/ads/custom-audiences",
+  },
+  {
+    "method": "GET",
+    "operationId": "ads.listLeadForms",
+    "path": "/v1/ads/lead-forms",
   },
   {
     "method": "GET",

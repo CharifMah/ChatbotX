@@ -5174,7 +5174,8 @@
         "aria": "Potansiyel müşteri bölümleri",
         "leads": "Potansiyel müşteriler",
         "automations": "Otomasyonlar",
-        "google": "Google potansiyel müşteri formları"
+        "google": "Google potansiyel müşteri formları",
+        "forms": "Formlar"
       },
       "filters": {
         "network": "Ağ",
@@ -5185,7 +5186,8 @@
         "formPlaceholder": "Tüm formlar",
         "from": "Gönderim başlangıcı",
         "to": "Gönderim bitişi",
-        "clear": "Filtreleri temizle"
+        "clear": "Filtreleri temizle",
+        "test": "Yalnızca test potansiyel müşterileri"
       },
       "network": {
         "meta": "Meta",
@@ -5290,7 +5292,18 @@
         "notFound": "Bu potansiyel müşteri bulunamadı.",
         "googleNotConnected": "Önce bir Google Ads hesabı bağlayın, sonra formları ayarlayın.",
         "endpointExists": "Bu Google Ads hesabının zaten bir form adresi var.",
-        "endpointNotFound": "Form adresi bulunamadı."
+        "endpointNotFound": "Form adresi bulunamadı.",
+        "formsPageNotFound": "Bu Facebook Sayfası bu çalışma alanına bağlı değil.",
+        "formNotFound": "Bu potansiyel müşteri formu Sayfada bulunamadı.",
+        "formsReconnect": "Meta buna izin vermedi. Sayfayı potansiyel müşteri reklamı izinleriyle yeniden bağlayın ve bağlayan kişinin Sayfa için reklam verebildiğinden emin olun.",
+        "formsTermsNotAccepted": "Sayfa, Meta'nın potansiyel müşteri reklamı koşullarını kabul etmedi. Bir Sayfa yöneticisi koşulları kabul etmeli, sonra tekrar deneyin.",
+        "formsRateLimited": "Meta bu Sayfa için istekleri sınırlıyor. Birkaç dakika sonra tekrar deneyin.",
+        "formsUnavailable": "Meta yanıt vermedi. Tekrar deneyin.",
+        "formInvalid": "Meta formu doldurulduğu haliyle reddetti. Soruları ve gizlilik politikası bağlantısını kontrol edin.",
+        "formNameExists": "Sayfada bu adda bir form zaten var. Başka bir ad seçin ya da önce o formu arşivleyin.",
+        "formCreateUnconfirmed": "Meta formun oluşturulup oluşturulmadığını doğrulamadı. Tekrar denemeden önce listeyi yenileyin.",
+        "testLeadExists": "Bu formda zaten bir test potansiyel müşterisi var. Meta form başına bir tanesine izin verir: önce eskisini silin.",
+        "testLeadNotFound": "Bu, bu formun test potansiyel müşterisi değil."
       },
       "google": {
         "title": "Google potansiyel müşteri formları",
@@ -5329,6 +5342,70 @@
           "title": "Bu adres silinsin mi?",
           "description": "Google Ads artık buraya kayıt gönderemez. Daha önce alınanlar kalır. Google kopyasını 30 gün saklar ve yeniden denemez.",
           "confirm": "Adresi sil"
+        }
+      },
+      "forms": {
+        "intro": "Bağlı Facebook Sayfalarınızın hızlı formları. Bunlardan gelen potansiyel müşteriler Potansiyel müşteriler sekmesine düşer.",
+        "refresh": "Yenile",
+        "createButton": "Form oluştur",
+        "noPages": "Potansiyel müşteri formlarını görmek ve oluşturmak için bir Facebook Sayfası bağlayın.",
+        "loadError": {
+          "title": "Formlar yüklenemedi",
+          "body": "Bağlantınızı kontrol edin ve tekrar deneyin."
+        },
+        "leadsCount": "{count, plural, one {# potansiyel müşteri} other {# potansiyel müşteri}}",
+        "created": "Oluşturulma: {date}",
+        "status": {
+          "active": "Etkin",
+          "archived": "Arşivlendi",
+          "draft": "Taslak",
+          "deleted": "Silindi"
+        },
+        "archive": {
+          "button": "Arşivle",
+          "title": "\"{name}\" arşivlensin mi?",
+          "description": "Artık yeni reklamlarda kullanılamaz. Potansiyel müşterileri kalır. Meta formları silmez.",
+          "confirm": "Formu arşivle",
+          "done": "Form arşivlendi."
+        },
+        "testLead": {
+          "button": "Test potansiyel müşterisi gönder",
+          "sent": "Test potansiyel müşterisi gönderildi. Kısa süre içinde Potansiyel müşteriler'de Test etiketiyle görünür.",
+          "view": "Test potansiyel müşterilerini gör",
+          "exists": {
+            "title": "Bu formda zaten bir test potansiyel müşterisi var",
+            "description": "Meta form başına bir test potansiyel müşterisine izin verir. Eskisi silinip yenisi gönderilsin mi?",
+            "confirm": "Sil ve yenisini gönder"
+          }
+        },
+        "create": {
+          "title": "Potansiyel müşteri formu oluştur",
+          "stepQuestions": "Adım 1/2: ne sormak istiyorsunuz?",
+          "stepAfter": "Adım 2/2: gizlilik politikası ve teşekkür mesajı.",
+          "page": "Sayfa",
+          "name": "Form adı",
+          "namePlaceholder": "İlkbahar kampanyası",
+          "questionType": {
+            "FULL_NAME": "Ad soyad",
+            "FIRST_NAME": "Ad",
+            "LAST_NAME": "Soyad",
+            "EMAIL": "E-posta",
+            "PHONE": "Telefon numarası",
+            "CUSTOM": "Kendi sorunuz"
+          },
+          "customLabel": "Soru",
+          "customOptions": "Seçilecek yanıtlar (her satıra bir tane, yazılı yanıt için boş bırakın)",
+          "removeQuestion": "{number}. soruyu kaldır",
+          "privacyUrl": "Gizlilik politikası bağlantısı",
+          "linkText": "Bağlantı metni",
+          "defaultLinkText": "Gizlilik politikası",
+          "thankYouTitle": "Teşekkür başlığı",
+          "defaultThankYouTitle": "Teşekkürler, her şey hazır.",
+          "thankYouBody": "Teşekkür mesajı (isteğe bağlı)",
+          "next": "İleri",
+          "back": "Geri",
+          "submit": "Formu oluştur",
+          "done": "Form oluşturuldu."
         }
       }
     }

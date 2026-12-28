@@ -5,6 +5,7 @@ import { getTranslations } from "next-intl/server"
 import type { SearchParams } from "nuqs/server"
 import { Suspense } from "react"
 import { AdsPageHeader } from "@/features/ads/components/ads-page-header"
+import { AdsLeadForms } from "@/features/ads/components/leads/ads-lead-forms"
 import { AdsLeadsGoogleSetup } from "@/features/ads/components/leads/ads-leads-google-setup"
 import { AdsLeadsTabs } from "@/features/ads/components/leads/ads-leads-tabs"
 import { AdsLeadsView } from "@/features/ads/components/leads/ads-leads-view"
@@ -42,7 +43,7 @@ export default async function AdsLeadsPage(props: {
 
   const t = await getTranslations()
   const searchParams = await props.searchParams
-  // Lead data opens the leads; the Google address is managed with `ads`, as its API is.
+  // Lead data opens the leads; the forms and the Google address are managed with `ads`, as their APIs are.
   const tabs: AdsLeadsTab[] = ADS_LEADS_TABS.filter((tab) => {
     if (tab === "leads") {
       return canUseLeadData
@@ -66,6 +67,9 @@ export default async function AdsLeadsPage(props: {
       ) : null}
       {activeTab === "leads" ? (
         <AdsLeadsView canErase={isSuperAdmin} workspaceId={workspaceId} />
+      ) : null}
+      {activeTab === "forms" ? (
+        <AdsLeadForms workspaceId={workspaceId} />
       ) : null}
       {activeTab === "google" ? (
         <AdsLeadsGoogleSetup workspaceId={workspaceId} />

@@ -8,6 +8,7 @@ import {
   ADS_LEAD_FEATURES_FLOOR,
   ADS_LEAD_GOOGLE_FLOOR,
   ADS_LEAD_PROTOCOL,
+  ADS_LEAD_TEST_LEAD_FLOOR,
 } from "./protocol"
 
 /**
@@ -50,5 +51,12 @@ export const ensureLeadFeaturesFloor = async (): Promise<void> => {
 export const ensureGoogleLeadFloor = async (): Promise<void> => {
   await db.transaction((tx) =>
     adsLeadRolloutRepository.advanceCapabilities(tx, ADS_LEAD_GOOGLE_FLOOR),
+  )
+}
+
+/** Raises the floors before the first test lead is created, so no older worker processes one as a real lead (same rules as `ensureLeadFeaturesFloor`). */
+export const ensureTestLeadFloor = async (): Promise<void> => {
+  await db.transaction((tx) =>
+    adsLeadRolloutRepository.advanceCapabilities(tx, ADS_LEAD_TEST_LEAD_FLOOR),
   )
 }

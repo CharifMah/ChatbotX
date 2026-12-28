@@ -1092,7 +1092,8 @@
         "aria": "潜在客户分区",
         "leads": "潜在客户",
         "automations": "自动化",
-        "google": "Google 潜在客户表单"
+        "google": "Google 潜在客户表单",
+        "forms": "表单"
       },
       "filters": {
         "network": "网络",
@@ -1103,7 +1104,8 @@
         "formPlaceholder": "任何表单",
         "from": "提交起始",
         "to": "提交截止",
-        "clear": "清除筛选"
+        "clear": "清除筛选",
+        "test": "仅测试潜在客户"
       },
       "network": {
         "meta": "Meta",
@@ -1208,7 +1210,18 @@
         "notFound": "未找到该潜在客户。",
         "googleNotConnected": "请先连接 Google Ads 账号，再设置表单。",
         "endpointExists": "此 Google Ads 账号已有潜在客户表单地址。",
-        "endpointNotFound": "未找到该潜在客户表单地址。"
+        "endpointNotFound": "未找到该潜在客户表单地址。",
+        "formsPageNotFound": "该 Facebook 公共主页未连接到此工作区。",
+        "formNotFound": "在该公共主页上找不到此潜在客户表单。",
+        "formsReconnect": "Meta 未允许此操作。请使用潜在客户广告权限重新连接公共主页，并确认连接它的人可以为该公共主页投放广告。",
+        "formsTermsNotAccepted": "该公共主页尚未接受 Meta 的潜在客户广告条款。需由公共主页管理员接受后再重试。",
+        "formsRateLimited": "Meta 正在限制此公共主页的请求。请几分钟后重试。",
+        "formsUnavailable": "Meta 没有响应。请重试。",
+        "formInvalid": "Meta 拒绝了当前填写的表单。请检查问题和隐私政策链接。",
+        "formNameExists": "公共主页上已有同名表单。请换一个名称，或先将该表单归档。",
+        "formCreateUnconfirmed": "Meta 未确认是否已创建。请先刷新列表再重试。",
+        "testLeadExists": "此表单已有一个测试潜在客户。Meta 每个表单只允许一个：请先删除旧的。",
+        "testLeadNotFound": "这不是此表单的测试潜在客户。"
       },
       "google": {
         "title": "Google 潜在客户表单",
@@ -1247,6 +1260,70 @@
           "title": "要删除此地址吗？",
           "description": "Google Ads 将无法再向此处投递线索。已收到的线索会保留。Google 会保留副本 30 天，不会重试。",
           "confirm": "删除地址"
+        }
+      },
+      "forms": {
+        "intro": "已连接的 Facebook 公共主页的即时表单。其潜在客户会出现在“潜在客户”标签页。",
+        "refresh": "刷新",
+        "createButton": "创建表单",
+        "noPages": "连接 Facebook 公共主页，即可查看并创建其潜在客户表单。",
+        "loadError": {
+          "title": "无法加载表单",
+          "body": "请检查网络连接后重试。"
+        },
+        "leadsCount": "{count, plural, one {# 个潜在客户} other {# 个潜在客户}}",
+        "created": "创建于 {date}",
+        "status": {
+          "active": "启用中",
+          "archived": "已归档",
+          "draft": "草稿",
+          "deleted": "已删除"
+        },
+        "archive": {
+          "button": "归档",
+          "title": "归档“{name}”？",
+          "description": "归档后将无法用于新广告。其潜在客户会保留。Meta 不会删除表单。",
+          "confirm": "归档表单",
+          "done": "表单已归档。"
+        },
+        "testLead": {
+          "button": "发送测试潜在客户",
+          "sent": "测试潜在客户已发送。稍后会显示在“潜在客户”中，并带有“测试”标签。",
+          "view": "查看测试潜在客户",
+          "exists": {
+            "title": "此表单已有测试潜在客户",
+            "description": "Meta 每个表单只允许一个测试潜在客户。要删除旧的并发送新的吗？",
+            "confirm": "删除并发送新的"
+          }
+        },
+        "create": {
+          "title": "创建潜在客户表单",
+          "stepQuestions": "第 1 步，共 2 步：你想问什么？",
+          "stepAfter": "第 2 步，共 2 步：隐私政策和感谢消息。",
+          "page": "公共主页",
+          "name": "表单名称",
+          "namePlaceholder": "春季优惠",
+          "questionType": {
+            "FULL_NAME": "全名",
+            "FIRST_NAME": "名字",
+            "LAST_NAME": "姓氏",
+            "EMAIL": "电子邮件",
+            "PHONE": "电话号码",
+            "CUSTOM": "自定义问题"
+          },
+          "customLabel": "问题",
+          "customOptions": "可选答案（每行一个，留空则为自由输入）",
+          "removeQuestion": "删除问题 {number}",
+          "privacyUrl": "隐私政策链接",
+          "linkText": "链接文字",
+          "defaultLinkText": "隐私政策",
+          "thankYouTitle": "感谢标题",
+          "defaultThankYouTitle": "谢谢，已全部完成。",
+          "thankYouBody": "感谢消息（可选）",
+          "next": "下一步",
+          "back": "返回",
+          "submit": "创建表单",
+          "done": "表单已创建。"
         }
       }
     }

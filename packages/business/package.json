@@ -36,6 +36,8 @@
     "./ads-lead/receipt-processing": "./src/ads-lead/receipt-processing.ts",
     "./ads-lead/rollout": "./src/ads-lead/rollout.ts",
     "./ads-lead/schema": "./src/ads-lead/schema.ts",
+    "./ads-lead/lead-forms-cache": "./src/ads-lead/lead-forms-cache.ts",
+    "./ads-lead/test-lead-intent": "./src/ads-lead/test-lead-intent.ts",
     "./ads-lead/trigger-match": "./src/ads-lead/trigger-match.ts",
     "./ads-lead/receipt-scope": "./src/ads-lead/receipt-scope.ts",
     "./ads-lead/webhook-endpoint": "./src/ads-lead/webhook-endpoint.ts",

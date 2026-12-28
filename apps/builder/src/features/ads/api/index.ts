@@ -25,6 +25,7 @@ import {
 } from "../schema/referral-stats"
 import { adsEntityManagementAPI } from "./entity-management"
 import { adsExportAuthenticatedAPI } from "./export"
+import { adsLeadFormsAPI } from "./lead-forms"
 import { adsLeadsAPI } from "./leads"
 import { adsReportingAuthenticatedAPI } from "./reporting"
 import { adsSyncAPI } from "./sync"
@@ -39,6 +40,7 @@ export const adsAPI = {
   ...adsTrackingLinksAPI,
   ...adsSyncAPI,
   ...adsLeadsAPI,
+  ...adsLeadFormsAPI,
 
   listRules: authorizedAPI
     .route({

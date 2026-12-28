@@ -4927,7 +4927,8 @@
         "aria": "Sezioni dei lead",
         "leads": "Lead",
         "automations": "Automazioni",
-        "google": "Moduli lead di Google"
+        "google": "Moduli lead di Google",
+        "forms": "Moduli"
       },
       "filters": {
         "network": "Rete",
@@ -4938,7 +4939,8 @@
         "formPlaceholder": "Qualsiasi modulo",
         "from": "Inviato dal",
         "to": "Inviato fino al",
-        "clear": "Cancella filtri"
+        "clear": "Cancella filtri",
+        "test": "Solo lead di test"
       },
       "network": {
         "meta": "Meta",
@@ -5043,7 +5045,18 @@
         "notFound": "Questo lead non è stato trovato.",
         "googleNotConnected": "Collega prima un account Google Ads, poi configura i moduli.",
         "endpointExists": "Questo account Google Ads ha già un indirizzo per i moduli lead.",
-        "endpointNotFound": "Indirizzo dei moduli lead non trovato."
+        "endpointNotFound": "Indirizzo dei moduli lead non trovato.",
+        "formsPageNotFound": "Quella Pagina Facebook non è collegata a questo spazio di lavoro.",
+        "formNotFound": "Questo modulo lead non è stato trovato sulla Pagina.",
+        "formsReconnect": "Meta non lo ha consentito. Ricollega la Pagina con le autorizzazioni per gli annunci lead e verifica che chi l'ha collegata possa fare pubblicità per la Pagina.",
+        "formsTermsNotAccepted": "La Pagina non ha accettato i termini di Meta per gli annunci lead. Un amministratore della Pagina deve accettarli, poi riprova.",
+        "formsRateLimited": "Meta sta limitando le richieste per questa Pagina. Riprova tra qualche minuto.",
+        "formsUnavailable": "Meta non ha risposto. Riprova.",
+        "formInvalid": "Meta ha rifiutato il modulo così com'è compilato. Controlla le domande e il link all'informativa sulla privacy.",
+        "formNameExists": "Esiste già un modulo con questo nome sulla Pagina. Scegli un altro nome o archivia prima quel modulo.",
+        "formCreateUnconfirmed": "Meta non ha confermato se il modulo è stato creato. Aggiorna l'elenco prima di riprovare.",
+        "testLeadExists": "Questo modulo ha già un lead di test. Meta ne consente uno per modulo: elimina prima quello vecchio.",
+        "testLeadNotFound": "Questo non è un lead di test di questo modulo."
       },
       "google": {
         "title": "Moduli lead di Google",
@@ -5082,6 +5095,70 @@
           "title": "Eliminare questo indirizzo?",
           "description": "Google Ads non potrà più consegnare lead qui. I lead già ricevuti restano. Google conserva la sua copia per 30 giorni e non riprova.",
           "confirm": "Elimina indirizzo"
+        }
+      },
+      "forms": {
+        "intro": "I moduli istantanei delle tue Pagine Facebook collegate. I loro lead arrivano nella scheda Lead.",
+        "refresh": "Aggiorna",
+        "createButton": "Crea modulo",
+        "noPages": "Collega una Pagina Facebook per vedere e creare i suoi moduli lead.",
+        "loadError": {
+          "title": "Impossibile caricare i moduli",
+          "body": "Controlla la connessione e riprova."
+        },
+        "leadsCount": "{count, plural, one {# lead} other {# lead}}",
+        "created": "Creato il {date}",
+        "status": {
+          "active": "Attivo",
+          "archived": "Archiviato",
+          "draft": "Bozza",
+          "deleted": "Eliminato"
+        },
+        "archive": {
+          "button": "Archivia",
+          "title": "Archiviare \"{name}\"?",
+          "description": "Non potrà più essere usato in nuovi annunci. I suoi lead restano. Meta non elimina i moduli.",
+          "confirm": "Archivia modulo",
+          "done": "Modulo archiviato."
+        },
+        "testLead": {
+          "button": "Invia un lead di test",
+          "sent": "Lead di test inviato. Comparirà tra poco in Lead, con l'etichetta Test.",
+          "view": "Vedi i lead di test",
+          "exists": {
+            "title": "Questo modulo ha già un lead di test",
+            "description": "Meta consente un lead di test per modulo. Eliminare quello vecchio e inviarne uno nuovo?",
+            "confirm": "Elimina e invia un nuovo lead"
+          }
+        },
+        "create": {
+          "title": "Crea un modulo lead",
+          "stepQuestions": "Passaggio 1 di 2: cosa vuoi chiedere?",
+          "stepAfter": "Passaggio 2 di 2: informativa sulla privacy e messaggio di ringraziamento.",
+          "page": "Pagina",
+          "name": "Nome del modulo",
+          "namePlaceholder": "Offerta di primavera",
+          "questionType": {
+            "FULL_NAME": "Nome e cognome",
+            "FIRST_NAME": "Nome",
+            "LAST_NAME": "Cognome",
+            "EMAIL": "Email",
+            "PHONE": "Numero di telefono",
+            "CUSTOM": "La tua domanda"
+          },
+          "customLabel": "Domanda",
+          "customOptions": "Risposte tra cui scegliere (una per riga, lascia vuoto per una risposta scritta)",
+          "removeQuestion": "Rimuovi la domanda {number}",
+          "privacyUrl": "Link all'informativa sulla privacy",
+          "linkText": "Testo del link",
+          "defaultLinkText": "Informativa sulla privacy",
+          "thankYouTitle": "Titolo di ringraziamento",
+          "defaultThankYouTitle": "Grazie, è tutto a posto.",
+          "thankYouBody": "Messaggio di ringraziamento (facoltativo)",
+          "next": "Avanti",
+          "back": "Indietro",
+          "submit": "Crea modulo",
+          "done": "Modulo creato."
         }
       }
     }

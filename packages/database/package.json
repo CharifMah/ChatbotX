@@ -80,6 +80,7 @@
     "./repositories/ai-file-embedding-id": "./src/repositories/ai-file-embedding/embedding-id.ts",
     "./repositories/ads-ad-ownership": "./src/repositories/ads-ad-ownership/index.ts",
     "./repositories/ads-lead": "./src/repositories/ads-lead/index.ts",
+    "./repositories/ads-lead/test-intent": "./src/repositories/ads-lead/test-intent.ts",
     "./repositories/ads-lead/webhook-endpoint": "./src/repositories/ads-lead/webhook-endpoint.ts",
     "./repositories/ads-settings": "./src/repositories/ads-settings/index.ts",
     "./repositories/ads-tracking-link": "./src/repositories/ads-tracking-link/index.ts",

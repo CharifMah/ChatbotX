@@ -101,6 +101,67 @@ export const adsLeadErrors = {
     status: 404,
     message: "Lead form address not found in this workspace",
   },
+  formsPageNotFound: {
+    code: "adsLeadFormsPageNotFound",
+    status: 404,
+    message: "That Page is not connected to this workspace",
+  },
+  formNotFound: {
+    code: "adsLeadFormNotFound",
+    status: 404,
+    message: "Lead form not found on this Page",
+  },
+  formsReconnect: {
+    code: "adsLeadFormsReconnect",
+    status: 403,
+    message:
+      "Meta did not allow this. Reconnect the Page with the lead ads permissions (Ads > Leads), and make sure the person who connected it can advertise for the Page",
+  },
+  formsTermsNotAccepted: {
+    code: "adsLeadFormsTermsNotAccepted",
+    status: 409,
+    message:
+      "The Page has not accepted Meta's lead ads terms. Accept them as a Page admin, then try again",
+  },
+  formsRateLimited: {
+    code: "adsLeadFormsRateLimited",
+    status: 429,
+    message:
+      "Meta is limiting requests for this Page; try again in a few minutes",
+  },
+  formsUnavailable: {
+    code: "adsLeadFormsUnavailable",
+    status: 502,
+    message: "Meta did not answer; try again",
+  },
+  formInvalid: {
+    code: "adsLeadFormInvalid",
+    status: 422,
+    message: "Meta refused the form as sent",
+  },
+  formNameExists: {
+    code: "adsLeadFormNameExists",
+    status: 409,
+    message:
+      "A form with this name already exists on the Page; choose another name or archive that form first",
+  },
+  formCreateUnconfirmed: {
+    code: "adsLeadFormCreateUnconfirmed",
+    status: 502,
+    message:
+      "Meta did not confirm whether this was made. Check the list before creating it again",
+  },
+  testLeadExists: {
+    code: "adsLeadTestLeadExists",
+    status: 409,
+    message:
+      "This form already has a test lead (Meta allows one per form). Delete the old one first, then send a new one",
+  },
+  testLeadNotFound: {
+    code: "adsLeadTestLeadNotFound",
+    status: 404,
+    message: "That is not a test lead of this form",
+  },
 } as const
 
 export const adsLeadException = (

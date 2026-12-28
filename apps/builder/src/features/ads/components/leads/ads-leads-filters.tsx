@@ -3,6 +3,7 @@
 import { adsLeadStatuses } from "@chatbotx.io/database/partials"
 import { Button } from "@chatbotx.io/ui/components/ui/button"
 import { Input } from "@chatbotx.io/ui/components/ui/input"
+import { Switch } from "@chatbotx.io/ui/components/ui/switch"
 import { useTranslations } from "next-intl"
 import { useId, useMemo } from "react"
 import { FilterSelect } from "@/components/filter-select"
@@ -19,6 +20,7 @@ export function AdsLeadsFilters({ filters }: { filters: Filters }) {
   const formId = useId()
   const fromId = useId()
   const toId = useId()
+  const testId = useId()
   const { params, setParams, activeCount } = filters
   const networkOptions = useMemo(
     () => [
@@ -104,6 +106,16 @@ export function AdsLeadsFilters({ filters }: { filters: Filters }) {
           value={params.to ?? ""}
         />
       </div>
+      <div className="flex min-h-8 items-center gap-2">
+        <Switch
+          checked={params.test === true}
+          id={testId}
+          onCheckedChange={(checked) => setParams({ test: checked || null })}
+        />
+        <label className="text-sm" htmlFor={testId}>
+          {t("ads.leads.filters.test")}
+        </label>
+      </div>
       {activeCount > 0 ? (
         <Button
           onClick={() =>
@@ -113,6 +125,7 @@ export function AdsLeadsFilters({ filters }: { filters: Filters }) {
               formId: null,
               from: null,
               to: null,
+              test: null,
             })
           }
           size="sm"

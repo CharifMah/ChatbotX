@@ -1724,7 +1724,8 @@
         "aria": "Secțiuni Lead-uri",
         "leads": "Lead-uri",
         "automations": "Automatizări",
-        "google": "Formulare de lead Google"
+        "google": "Formulare de lead Google",
+        "forms": "Formulare"
       },
       "filters": {
         "network": "Rețea",
@@ -1735,7 +1736,8 @@
         "formPlaceholder": "Orice formular",
         "from": "Trimis de la",
         "to": "Trimis până la",
-        "clear": "Șterge filtrele"
+        "clear": "Șterge filtrele",
+        "test": "Doar lead-uri de test"
       },
       "network": {
         "meta": "Meta",
@@ -1840,7 +1842,18 @@
         "notFound": "Acest lead nu a fost găsit.",
         "googleNotConnected": "Conectează mai întâi un cont Google Ads, apoi configurează formularele.",
         "endpointExists": "Acest cont Google Ads are deja o adresă pentru formulare.",
-        "endpointNotFound": "Adresa pentru formulare nu a fost găsită."
+        "endpointNotFound": "Adresa pentru formulare nu a fost găsită.",
+        "formsPageNotFound": "Pagina de Facebook respectivă nu este conectată la acest spațiu de lucru.",
+        "formNotFound": "Acest formular de lead nu a fost găsit pe Pagină.",
+        "formsReconnect": "Meta nu a permis acest lucru. Reconectează Pagina cu permisiunile pentru reclame de lead și asigură-te că persoana care a conectat-o poate face reclame pentru Pagină.",
+        "formsTermsNotAccepted": "Pagina nu a acceptat termenii Meta pentru reclamele de lead. Un administrator al Paginii trebuie să îi accepte, apoi încearcă din nou.",
+        "formsRateLimited": "Meta limitează cererile pentru această Pagină. Încearcă din nou peste câteva minute.",
+        "formsUnavailable": "Meta nu a răspuns. Încearcă din nou.",
+        "formInvalid": "Meta a refuzat formularul așa cum este completat. Verifică întrebările și linkul către politica de confidențialitate.",
+        "formNameExists": "Pe Pagină există deja un formular cu acest nume. Alege alt nume sau arhivează mai întâi acel formular.",
+        "formCreateUnconfirmed": "Meta nu a confirmat dacă formularul a fost creat. Reîmprospătează lista înainte de a încerca din nou.",
+        "testLeadExists": "Acest formular are deja un lead de test. Meta permite unul per formular: șterge-l mai întâi pe cel vechi.",
+        "testLeadNotFound": "Acesta nu este un lead de test al acestui formular."
       },
       "google": {
         "title": "Formulare de lead Google",
@@ -1879,6 +1892,70 @@
           "title": "Ștergi această adresă?",
           "description": "Google Ads nu mai poate livra lead-uri aici. Lead-urile deja primite rămân. Google își păstrează copia 30 de zile și nu mai încearcă.",
           "confirm": "Șterge adresa"
+        }
+      },
+      "forms": {
+        "intro": "Formularele instant ale Paginilor de Facebook conectate. Lead-urile din ele ajung în fila Lead-uri.",
+        "refresh": "Reîmprospătează",
+        "createButton": "Creează formular",
+        "noPages": "Conectează o Pagină de Facebook pentru a-i vedea și crea formularele de lead.",
+        "loadError": {
+          "title": "Formularele nu au putut fi încărcate",
+          "body": "Verifică conexiunea și încearcă din nou."
+        },
+        "leadsCount": "{count, plural, one {# lead} other {# lead-uri}}",
+        "created": "Creat la {date}",
+        "status": {
+          "active": "Activ",
+          "archived": "Arhivat",
+          "draft": "Ciornă",
+          "deleted": "Șters"
+        },
+        "archive": {
+          "button": "Arhivează",
+          "title": "Arhivezi \"{name}\"?",
+          "description": "Nu va mai putea fi folosit în reclame noi. Lead-urile rămân. Meta nu șterge formulare.",
+          "confirm": "Arhivează formularul",
+          "done": "Formular arhivat."
+        },
+        "testLead": {
+          "button": "Trimite un lead de test",
+          "sent": "Lead de test trimis. Apare în curând în Lead-uri, cu eticheta Test.",
+          "view": "Vezi lead-urile de test",
+          "exists": {
+            "title": "Acest formular are deja un lead de test",
+            "description": "Meta permite un singur lead de test per formular. Ștergi lead-ul vechi și trimiți unul nou?",
+            "confirm": "Șterge și trimite unul nou"
+          }
+        },
+        "create": {
+          "title": "Creează un formular de lead",
+          "stepQuestions": "Pasul 1 din 2: ce vrei să întrebi?",
+          "stepAfter": "Pasul 2 din 2: politica de confidențialitate și mesajul de mulțumire.",
+          "page": "Pagină",
+          "name": "Numele formularului",
+          "namePlaceholder": "Ofertă de primăvară",
+          "questionType": {
+            "FULL_NAME": "Nume complet",
+            "FIRST_NAME": "Prenume",
+            "LAST_NAME": "Nume de familie",
+            "EMAIL": "E-mail",
+            "PHONE": "Număr de telefon",
+            "CUSTOM": "Propria întrebare"
+          },
+          "customLabel": "Întrebare",
+          "customOptions": "Răspunsuri de ales (unul pe rând, lasă gol pentru răspuns scris)",
+          "removeQuestion": "Elimină întrebarea {number}",
+          "privacyUrl": "Link către politica de confidențialitate",
+          "linkText": "Text link",
+          "defaultLinkText": "Politica de confidențialitate",
+          "thankYouTitle": "Titlul mesajului de mulțumire",
+          "defaultThankYouTitle": "Mulțumim, totul e gata.",
+          "thankYouBody": "Mesaj de mulțumire (opțional)",
+          "next": "Înainte",
+          "back": "Înapoi",
+          "submit": "Creează formularul",
+          "done": "Formular creat."
         }
       }
     }

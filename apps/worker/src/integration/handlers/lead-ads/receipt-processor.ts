@@ -24,6 +24,7 @@ import {
   getLead,
   type LeadFieldDatum,
 } from "@chatbotx.io/integration-messenger/apis/leadgen"
+import { classifyLeadFormError } from "@chatbotx.io/integration-messenger/apis/leadgen-forms"
 import type { MessengerAuthValue } from "@chatbotx.io/integration-messenger/schema"
 import type { IncomingContact } from "@chatbotx.io/sdk"
 import { UnrecoverableError } from "bullmq"
@@ -39,6 +40,10 @@ import {
 } from "./lead-fields"
 import { assertStampMatchesBinding } from "./receipt"
 import { runGoogleReceipt } from "./receipt-google"
+import {
+  classifyMetaTestLeadByIntent,
+  verifyMetaTestLead,
+} from "./receipt-test-lead"
 
 const LEASE_RENEW_INTERVAL_MS = 60_000
 /** After this many failed mappings (about three days with the backoff) a lead that still lacks a field is kept as it is: the data is never lost, but a field that can never be applied must not hold a drain forever. */
@@ -139,6 +144,71 @@ const resolvePage = async (lease: ReceiptLease): Promise<Page | null> => {
   return page
 }
 
+/** A test lead is kept (answers, history, the Test tag) with no contact, mapping, counter, event or trigger. */
+const finishTestLead = async (props: {
+  lease: ReceiptLease
+  formName?: string
+}): Promise<void> => {
+  const testLease = await adsLeadReceiptService.markTest(props.lease)
+  await adsLeadReceiptService.complete(testLease, {
+    matchedAutomationId: null,
+    formName: props.formName,
+  })
+}
+
+/**
+ * A test lead we asked for. The answers are kept when Meta still has the lead; a test lead the
+ * customer already deleted is finished without them, so the receipt does not retry a lead that is gone.
+ */
+const runKnownTestLead = async (props: {
+  lease: ReceiptLease
+  route: NonNullable<ReceiptLease["route"]>
+  auth: MessengerAuthValue
+  formId: string | null
+}): Promise<void> => {
+  const { route, auth, formId } = props
+  // Marked before any Graph read, so a read that has to retry never leaves a test among the real leads.
+  const lease = await adsLeadReceiptService.markTest(props.lease)
+  const { accessToken } = auth.tokens
+  const { version } = auth.metadata
+  try {
+    const lead = await getLead(lease.leadgenId, accessToken, version)
+    const createdAt = lead.created_time ? new Date(lead.created_time) : null
+    await adsLeadReceiptService.storeFetched(lease, {
+      answers: lead.field_data ?? [],
+      submittedAt:
+        createdAt && !Number.isNaN(createdAt.getTime()) ? createdAt : null,
+    })
+  } catch (error) {
+    // Only a lead Meta says is gone (the customer deleted the test lead) is finished without
+    // its answers; a throttled or failing read retries so the answers are not lost.
+    if (
+      error instanceof AdsLeadLeaseLostError ||
+      classifyLeadFormError(
+        error as Parameters<typeof classifyLeadFormError>[0],
+      ).kind !== "notFound"
+    ) {
+      throw error
+    }
+    logger.info(
+      { err: error, leadId: lease.id },
+      "a deleted test lead is finished without its answers",
+    )
+  }
+  const formName = formId
+    ? await resolveFormName({
+        pageId: route.integrationIdentifier,
+        formId,
+        accessToken,
+        version,
+      })
+    : undefined
+  await adsLeadReceiptService.complete(lease, {
+    matchedAutomationId: null,
+    formName,
+  })
+}
+
 const runMetaReceipt = async (lease: ReceiptLease): Promise<void> => {
   const page = await resolvePage(lease)
   const route = lease.route
@@ -148,6 +218,19 @@ const runMetaReceipt = async (lease: ReceiptLease): Promise<void> => {
   const { inbox, integrationRow } = page
   const auth = integrationRow.auth as MessengerAuthValue
   const formId = lease.formId ?? route.formId
+
+  const byIntent = lease.isTest
+    ? "test"
+    : await classifyMetaTestLeadByIntent({ lease, formId })
+  if (byIntent === "pending") {
+    // The create request of a test lead we made has not answered yet: decide on the next attempt.
+    await adsLeadReceiptService.markRetryable(lease, "testPending")
+    return
+  }
+  if (byIntent === "test") {
+    await runKnownTestLead({ lease, route, auth, formId })
+    return
+  }
 
   const lead = await getLead(
     lease.leadgenId,
@@ -175,6 +258,11 @@ const runMetaReceipt = async (lease: ReceiptLease): Promise<void> => {
       createdAt && !Number.isNaN(createdAt.getTime()) ? createdAt : null,
     formName,
   })
+
+  if ((await verifyMetaTestLead({ lease, formId, auth })) === "test") {
+    await finishTestLead({ lease, formName })
+    return
+  }
 
   const inboxUrl = findValue(fieldData, "inbox_url")
   const psid = inboxUrl ? extractPsidFromInboxUrl(inboxUrl) : undefined

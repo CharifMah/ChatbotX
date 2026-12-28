@@ -5912,7 +5912,8 @@
         "aria": "Leads sections",
         "leads": "Leads",
         "automations": "Automations",
-        "google": "Google lead forms"
+        "google": "Google lead forms",
+        "forms": "Forms"
       },
       "filters": {
         "network": "Network",
@@ -5923,7 +5924,8 @@
         "formPlaceholder": "Any form",
         "from": "Submitted from",
         "to": "Submitted until",
-        "clear": "Clear filters"
+        "clear": "Clear filters",
+        "test": "Test leads only"
       },
       "network": {
         "meta": "Meta",
@@ -6028,7 +6030,18 @@
         "notFound": "This lead was not found.",
         "googleNotConnected": "Connect a Google Ads account first, then set up lead forms.",
         "endpointExists": "This Google Ads account already has a lead form address.",
-        "endpointNotFound": "This lead form address was not found."
+        "endpointNotFound": "This lead form address was not found.",
+        "formsPageNotFound": "That Facebook Page is not connected to this workspace.",
+        "formNotFound": "This lead form was not found on the Page.",
+        "formsReconnect": "Meta did not allow this. Reconnect the Page with the lead ads permissions, and make sure the person who connected it can advertise for the Page.",
+        "formsTermsNotAccepted": "The Page has not accepted Meta's lead ads terms. A Page admin must accept them, then try again.",
+        "formsRateLimited": "Meta is limiting requests for this Page. Try again in a few minutes.",
+        "formsUnavailable": "Meta did not answer. Try again.",
+        "formInvalid": "Meta refused the form as filled in. Check the questions and the privacy policy link.",
+        "formNameExists": "A form with this name already exists on the Page. Choose another name or archive that form first.",
+        "formCreateUnconfirmed": "Meta did not confirm whether this was made. Refresh the list before trying again.",
+        "testLeadExists": "This form already has a test lead. Meta allows one per form: delete the old one first.",
+        "testLeadNotFound": "That is not a test lead of this form."
       },
       "google": {
         "title": "Google lead forms",
@@ -6067,6 +6080,70 @@
           "title": "Delete this address?",
           "description": "Google Ads can no longer deliver leads here. Leads already received stay. Google keeps its copy of a lead for 30 days and does not try again.",
           "confirm": "Delete address"
+        }
+      },
+      "forms": {
+        "intro": "The instant forms of your connected Facebook Pages. Leads from them arrive in the Leads tab.",
+        "refresh": "Refresh",
+        "createButton": "Create form",
+        "noPages": "Connect a Facebook Page to see and make its lead forms.",
+        "loadError": {
+          "title": "Could not load the forms",
+          "body": "Check your connection and try again."
+        },
+        "leadsCount": "{count, plural, one {# lead} other {# leads}}",
+        "created": "Created {date}",
+        "status": {
+          "active": "Active",
+          "archived": "Archived",
+          "draft": "Draft",
+          "deleted": "Deleted"
+        },
+        "archive": {
+          "button": "Archive",
+          "title": "Archive \"{name}\"?",
+          "description": "It can no longer be used in new ads. Its leads stay. Meta does not delete forms.",
+          "confirm": "Archive form",
+          "done": "Form archived."
+        },
+        "testLead": {
+          "button": "Send a test lead",
+          "sent": "Test lead sent. It shows in Leads in a moment, tagged Test.",
+          "view": "See test leads",
+          "exists": {
+            "title": "This form already has a test lead",
+            "description": "Meta allows one test lead per form. Delete the old one and send a new one?",
+            "confirm": "Delete and send a new one"
+          }
+        },
+        "create": {
+          "title": "Create a lead form",
+          "stepQuestions": "Step 1 of 2: what do you want to ask?",
+          "stepAfter": "Step 2 of 2: privacy policy and thank-you message.",
+          "page": "Page",
+          "name": "Form name",
+          "namePlaceholder": "Spring offer",
+          "questionType": {
+            "FULL_NAME": "Full name",
+            "FIRST_NAME": "First name",
+            "LAST_NAME": "Last name",
+            "EMAIL": "Email",
+            "PHONE": "Phone number",
+            "CUSTOM": "Your own question"
+          },
+          "customLabel": "Question",
+          "customOptions": "Answers to choose from (one per line, leave empty for a typed answer)",
+          "removeQuestion": "Remove question {number}",
+          "privacyUrl": "Privacy policy link",
+          "linkText": "Link text",
+          "defaultLinkText": "Privacy policy",
+          "thankYouTitle": "Thank-you title",
+          "defaultThankYouTitle": "Thanks, you're all set.",
+          "thankYouBody": "Thank-you message (optional)",
+          "next": "Next",
+          "back": "Back",
+          "submit": "Create form",
+          "done": "Form created."
         }
       }
     }

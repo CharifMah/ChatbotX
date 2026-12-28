@@ -5,6 +5,7 @@ import type { AdsLeadsTab } from "../../schema/ads-leads-search-params"
 const LABEL_KEY = {
   leads: "ads.leads.tabs.leads",
   automations: "ads.leads.tabs.automations",
+  forms: "ads.leads.tabs.forms",
   google: "ads.leads.tabs.google",
 } as const satisfies Record<AdsLeadsTab, string>
 

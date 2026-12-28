@@ -402,6 +402,22 @@ export const adsLeadReceiptService = {
     })
   },
 
+  /**
+   * The lead is a test lead: kept (answers, history, the Test tag) but with no side effect. Returns
+   * the lease to finish with, which now carries the test flag so `complete` writes no event.
+   */
+  async markTest(lease: ReceiptLease): Promise<ReceiptLease> {
+    requireOneRow(
+      await db.execute<Record<string, unknown>>(sql`
+        UPDATE "FacebookLeadAdsLead"
+        SET "isTest" = true, "testStatus" = 'test', "updatedAt" = now()
+        WHERE ${heldBy(lease)}
+        RETURNING "id"
+      `),
+    )
+    return { ...lease, isTest: true }
+  },
+
   /** A field mapping failed: the lead waits and is tried again (the failing field is named). */
   async markPartial(lease: ReceiptLease, fieldKey: string): Promise<void> {
     requireOneRow(

@@ -103,3 +103,72 @@ export const changeLeadWebhookEndpointErrors = {
     "capabilityRefused",
   ]),
 }
+
+const leadFormsMetaErrors = [
+  "formsPageNotFound",
+  "formsReconnect",
+  "formsRateLimited",
+  "formsUnavailable",
+] as const
+
+export const listLeadFormsErrors = {
+  ...possibleErrorsOnListingResource,
+  ...declareBusinessErrors(adsLeadErrors, leadFormsMetaErrors),
+}
+
+export const getLeadFormErrors = {
+  ...possibleErrorsOnFindingResource,
+  ...declareBusinessErrors(adsLeadErrors, [
+    ...leadFormsMetaErrors,
+    "formNotFound",
+  ]),
+}
+
+export const createLeadFormErrors = {
+  ...possibleErrorsOnMutatingResource,
+  ...declareBusinessErrors(adsLeadErrors, [
+    ...leadFormsMetaErrors,
+    "formsTermsNotAccepted",
+    "formInvalid",
+    "formNameExists",
+    "formCreateUnconfirmed",
+  ]),
+}
+
+export const archiveLeadFormErrors = {
+  ...possibleErrorsOnMutatingResource,
+  ...declareBusinessErrors(adsLeadErrors, [
+    ...leadFormsMetaErrors,
+    "formNotFound",
+  ]),
+}
+
+export const createTestLeadErrors = {
+  ...possibleErrorsOnMutatingResource,
+  ...declareBusinessErrors(adsLeadErrors, [
+    ...leadFormsMetaErrors,
+    "formNotFound",
+    "formsTermsNotAccepted",
+    "formInvalid",
+    "testLeadExists",
+    "formCreateUnconfirmed",
+    "receiptsNotEnabled",
+  ]),
+}
+
+export const getTestLeadErrors = {
+  ...possibleErrorsOnFindingResource,
+  ...declareBusinessErrors(adsLeadErrors, [
+    ...leadFormsMetaErrors,
+    "formNotFound",
+  ]),
+}
+
+export const deleteTestLeadErrors = {
+  ...possibleErrorsOnMutatingResource,
+  ...declareBusinessErrors(adsLeadErrors, [
+    ...leadFormsMetaErrors,
+    "formNotFound",
+    "testLeadNotFound",
+  ]),
+}

@@ -3245,7 +3245,8 @@
         "aria": "Leads-avsnitt",
         "leads": "Leads",
         "automations": "Automatiseringar",
-        "google": "Googles leadformulär"
+        "google": "Googles leadformulär",
+        "forms": "Formulär"
       },
       "filters": {
         "network": "Nätverk",
@@ -3256,7 +3257,8 @@
         "formPlaceholder": "Alla formulär",
         "from": "Skickad från",
         "to": "Skickad till",
-        "clear": "Rensa filter"
+        "clear": "Rensa filter",
+        "test": "Endast testleads"
       },
       "network": {
         "meta": "Meta",
@@ -3361,7 +3363,18 @@
         "notFound": "Den här leaden hittades inte.",
         "googleNotConnected": "Anslut först ett Google Ads-konto och ställ sedan in formulären.",
         "endpointExists": "Det här Google Ads-kontot har redan en adress för leadformulär.",
-        "endpointNotFound": "Adressen för leadformulär hittades inte."
+        "endpointNotFound": "Adressen för leadformulär hittades inte.",
+        "formsPageNotFound": "Den Facebook-sidan är inte ansluten till den här arbetsytan.",
+        "formNotFound": "Det här leadformuläret hittades inte på sidan.",
+        "formsReconnect": "Meta tillät det inte. Anslut sidan igen med behörigheterna för leadannonser och kontrollera att personen som anslöt den får annonsera för sidan.",
+        "formsTermsNotAccepted": "Sidan har inte godkänt Metas villkor för leadannonser. En sidadministratör måste godkänna dem, försök sedan igen.",
+        "formsRateLimited": "Meta begränsar förfrågningar för den här sidan. Försök igen om några minuter.",
+        "formsUnavailable": "Meta svarade inte. Försök igen.",
+        "formInvalid": "Meta avvisade formuläret som det är ifyllt. Kontrollera frågorna och länken till integritetspolicyn.",
+        "formNameExists": "Det finns redan ett formulär med det här namnet på sidan. Välj ett annat namn eller arkivera det formuläret först.",
+        "formCreateUnconfirmed": "Meta bekräftade inte om formuläret skapades. Uppdatera listan innan du försöker igen.",
+        "testLeadExists": "Det här formuläret har redan en testlead. Meta tillåter en per formulär: ta bort den gamla först.",
+        "testLeadNotFound": "Det är inte en testlead från det här formuläret."
       },
       "google": {
         "title": "Googles leadformulär",
@@ -3400,6 +3413,70 @@
           "title": "Ta bort den här adressen?",
           "description": "Google Ads kan inte längre leverera leads hit. Redan mottagna leads finns kvar. Google sparar sin kopia i 30 dagar och försöker inte igen.",
           "confirm": "Ta bort adress"
+        }
+      },
+      "forms": {
+        "intro": "Direktformulären för dina anslutna Facebook-sidor. Leads från dem hamnar på fliken Leads.",
+        "refresh": "Uppdatera",
+        "createButton": "Skapa formulär",
+        "noPages": "Anslut en Facebook-sida för att se och skapa dess leadformulär.",
+        "loadError": {
+          "title": "Det gick inte att läsa in formulären",
+          "body": "Kontrollera din anslutning och försök igen."
+        },
+        "leadsCount": "{count, plural, one {# lead} other {# leads}}",
+        "created": "Skapat {date}",
+        "status": {
+          "active": "Aktivt",
+          "archived": "Arkiverat",
+          "draft": "Utkast",
+          "deleted": "Borttaget"
+        },
+        "archive": {
+          "button": "Arkivera",
+          "title": "Arkivera \"{name}\"?",
+          "description": "Det kan inte längre användas i nya annonser. Dess leads finns kvar. Meta tar inte bort formulär.",
+          "confirm": "Arkivera formulär",
+          "done": "Formuläret arkiverades."
+        },
+        "testLead": {
+          "button": "Skicka en testlead",
+          "sent": "Testlead skickad. Den visas strax under Leads, märkt Test.",
+          "view": "Visa testleads",
+          "exists": {
+            "title": "Det här formuläret har redan en testlead",
+            "description": "Meta tillåter en testlead per formulär. Ta bort den gamla och skicka en ny?",
+            "confirm": "Ta bort och skicka en ny"
+          }
+        },
+        "create": {
+          "title": "Skapa ett leadformulär",
+          "stepQuestions": "Steg 1 av 2: vad vill du fråga?",
+          "stepAfter": "Steg 2 av 2: integritetspolicy och tackmeddelande.",
+          "page": "Sida",
+          "name": "Formulärnamn",
+          "namePlaceholder": "Vårerbjudande",
+          "questionType": {
+            "FULL_NAME": "Fullständigt namn",
+            "FIRST_NAME": "Förnamn",
+            "LAST_NAME": "Efternamn",
+            "EMAIL": "E-post",
+            "PHONE": "Telefonnummer",
+            "CUSTOM": "Din egen fråga"
+          },
+          "customLabel": "Fråga",
+          "customOptions": "Svar att välja mellan (ett per rad, lämna tomt för ett skrivet svar)",
+          "removeQuestion": "Ta bort fråga {number}",
+          "privacyUrl": "Länk till integritetspolicy",
+          "linkText": "Länktext",
+          "defaultLinkText": "Integritetspolicy",
+          "thankYouTitle": "Rubrik för tackmeddelande",
+          "defaultThankYouTitle": "Tack, du är klar.",
+          "thankYouBody": "Tackmeddelande (valfritt)",
+          "next": "Nästa",
+          "back": "Tillbaka",
+          "submit": "Skapa formulär",
+          "done": "Formuläret skapades."
         }
       }
     }

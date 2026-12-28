@@ -4927,7 +4927,8 @@
         "aria": "Sections des prospects",
         "leads": "Prospects",
         "automations": "Automatisations",
-        "google": "Formulaires de prospects Google"
+        "google": "Formulaires de prospects Google",
+        "forms": "Formulaires"
       },
       "filters": {
         "network": "Réseau",
@@ -4938,7 +4939,8 @@
         "formPlaceholder": "Tous les formulaires",
         "from": "Envoyé depuis le",
         "to": "Envoyé jusqu'au",
-        "clear": "Effacer les filtres"
+        "clear": "Effacer les filtres",
+        "test": "Prospects de test uniquement"
       },
       "network": {
         "meta": "Meta",
@@ -5043,7 +5045,18 @@
         "notFound": "Ce prospect est introuvable.",
         "googleNotConnected": "Connectez d'abord un compte Google Ads, puis configurez les formulaires.",
         "endpointExists": "Ce compte Google Ads a déjà une adresse de formulaire de prospects.",
-        "endpointNotFound": "Cette adresse de formulaire de prospects est introuvable."
+        "endpointNotFound": "Cette adresse de formulaire de prospects est introuvable.",
+        "formsPageNotFound": "Cette Page Facebook n'est pas connectée à cet espace de travail.",
+        "formNotFound": "Ce formulaire de prospects est introuvable sur la Page.",
+        "formsReconnect": "Meta ne l'a pas autorisé. Reconnectez la Page avec les autorisations des publicités pour prospects, et vérifiez que la personne qui l'a connectée peut faire de la publicité pour la Page.",
+        "formsTermsNotAccepted": "La Page n'a pas accepté les conditions des publicités pour prospects de Meta. Un administrateur de la Page doit les accepter, puis réessayez.",
+        "formsRateLimited": "Meta limite les requêtes pour cette Page. Réessayez dans quelques minutes.",
+        "formsUnavailable": "Meta n'a pas répondu. Réessayez.",
+        "formInvalid": "Meta a refusé le formulaire tel qu'il est rempli. Vérifiez les questions et le lien de la politique de confidentialité.",
+        "formNameExists": "Un formulaire portant ce nom existe déjà sur la Page. Choisissez un autre nom ou archivez d'abord ce formulaire.",
+        "formCreateUnconfirmed": "Meta n'a pas confirmé si le formulaire a été créé. Actualisez la liste avant de réessayer.",
+        "testLeadExists": "Ce formulaire a déjà un prospect de test. Meta n'en autorise qu'un par formulaire : supprimez d'abord l'ancien.",
+        "testLeadNotFound": "Ce n'est pas un prospect de test de ce formulaire."
       },
       "google": {
         "title": "Formulaires de prospects Google",
@@ -5082,6 +5095,70 @@
           "title": "Supprimer cette adresse ?",
           "description": "Google Ads ne pourra plus livrer de prospects ici. Les prospects déjà reçus restent. Google garde sa copie 30 jours et ne réessaie pas.",
           "confirm": "Supprimer l'adresse"
+        }
+      },
+      "forms": {
+        "intro": "Les formulaires instantanés de vos Pages Facebook connectées. Leurs prospects arrivent dans l'onglet Prospects.",
+        "refresh": "Actualiser",
+        "createButton": "Créer un formulaire",
+        "noPages": "Connectez une Page Facebook pour voir et créer ses formulaires de prospects.",
+        "loadError": {
+          "title": "Impossible de charger les formulaires",
+          "body": "Vérifiez votre connexion et réessayez."
+        },
+        "leadsCount": "{count, plural, one {# prospect} other {# prospects}}",
+        "created": "Créé le {date}",
+        "status": {
+          "active": "Actif",
+          "archived": "Archivé",
+          "draft": "Brouillon",
+          "deleted": "Supprimé"
+        },
+        "archive": {
+          "button": "Archiver",
+          "title": "Archiver « {name} » ?",
+          "description": "Il ne pourra plus être utilisé dans de nouvelles publicités. Ses prospects sont conservés. Meta ne supprime pas les formulaires.",
+          "confirm": "Archiver le formulaire",
+          "done": "Formulaire archivé."
+        },
+        "testLead": {
+          "button": "Envoyer un prospect de test",
+          "sent": "Prospect de test envoyé. Il apparaît dans Prospects dans un instant, avec l'étiquette Test.",
+          "view": "Voir les prospects de test",
+          "exists": {
+            "title": "Ce formulaire a déjà un prospect de test",
+            "description": "Meta autorise un prospect de test par formulaire. Supprimer l'ancien et en envoyer un nouveau ?",
+            "confirm": "Supprimer et en envoyer un nouveau"
+          }
+        },
+        "create": {
+          "title": "Créer un formulaire de prospects",
+          "stepQuestions": "Étape 1 sur 2 : que voulez-vous demander ?",
+          "stepAfter": "Étape 2 sur 2 : politique de confidentialité et message de remerciement.",
+          "page": "Page",
+          "name": "Nom du formulaire",
+          "namePlaceholder": "Offre de printemps",
+          "questionType": {
+            "FULL_NAME": "Nom complet",
+            "FIRST_NAME": "Prénom",
+            "LAST_NAME": "Nom de famille",
+            "EMAIL": "E-mail",
+            "PHONE": "Numéro de téléphone",
+            "CUSTOM": "Votre propre question"
+          },
+          "customLabel": "Question",
+          "customOptions": "Réponses au choix (une par ligne, laissez vide pour une réponse saisie)",
+          "removeQuestion": "Supprimer la question {number}",
+          "privacyUrl": "Lien de la politique de confidentialité",
+          "linkText": "Texte du lien",
+          "defaultLinkText": "Politique de confidentialité",
+          "thankYouTitle": "Titre de remerciement",
+          "defaultThankYouTitle": "Merci, tout est prêt.",
+          "thankYouBody": "Message de remerciement (facultatif)",
+          "next": "Suivant",
+          "back": "Retour",
+          "submit": "Créer le formulaire",
+          "done": "Formulaire créé."
         }
       }
     }

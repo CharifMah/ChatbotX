@@ -4927,7 +4927,8 @@
         "aria": "Afsnit om leads",
         "leads": "Leads",
         "automations": "Automatiseringer",
-        "google": "Googles leadformularer"
+        "google": "Googles leadformularer",
+        "forms": "Formularer"
       },
       "filters": {
         "network": "Netværk",
@@ -4938,7 +4939,8 @@
         "formPlaceholder": "Alle formularer",
         "from": "Indsendt fra",
         "to": "Indsendt til",
-        "clear": "Ryd filtre"
+        "clear": "Ryd filtre",
+        "test": "Kun test-leads"
       },
       "network": {
         "meta": "Meta",
@@ -5043,7 +5045,18 @@
         "notFound": "Dette lead blev ikke fundet.",
         "googleNotConnected": "Tilslut først en Google Ads-konto, og opsæt derefter formularerne.",
         "endpointExists": "Denne Google Ads-konto har allerede en adresse til leadformularer.",
-        "endpointNotFound": "Adressen til leadformularer blev ikke fundet."
+        "endpointNotFound": "Adressen til leadformularer blev ikke fundet.",
+        "formsPageNotFound": "Den Facebook-side er ikke forbundet til dette arbejdsområde.",
+        "formNotFound": "Denne leadformular blev ikke fundet på siden.",
+        "formsReconnect": "Meta tillod det ikke. Forbind siden igen med tilladelserne til leadannoncer, og sørg for, at den person, der forbandt den, må annoncere for siden.",
+        "formsTermsNotAccepted": "Siden har ikke accepteret Metas vilkår for leadannoncer. En sideadministrator skal acceptere dem, og så kan du prøve igen.",
+        "formsRateLimited": "Meta begrænser forespørgsler for denne side. Prøv igen om nogle minutter.",
+        "formsUnavailable": "Meta svarede ikke. Prøv igen.",
+        "formInvalid": "Meta afviste formularen, som den er udfyldt. Tjek spørgsmålene og linket til privatlivspolitikken.",
+        "formNameExists": "Der findes allerede en formular med dette navn på siden. Vælg et andet navn, eller arkivér først den formular.",
+        "formCreateUnconfirmed": "Meta bekræftede ikke, om formularen blev oprettet. Opdater listen, før du prøver igen.",
+        "testLeadExists": "Denne formular har allerede en test-lead. Meta tillader én pr. formular: slet den gamle først.",
+        "testLeadNotFound": "Det er ikke en test-lead fra denne formular."
       },
       "google": {
         "title": "Googles leadformularer",
@@ -5082,6 +5095,70 @@
           "title": "Slet denne adresse?",
           "description": "Google Ads kan ikke længere levere leads hertil. Allerede modtagne leads bliver. Google gemmer sin kopi i 30 dage og prøver ikke igen.",
           "confirm": "Slet adresse"
+        }
+      },
+      "forms": {
+        "intro": "De øjeblikkelige formularer fra dine forbundne Facebook-sider. Leads fra dem kommer ind under fanen Leads.",
+        "refresh": "Opdater",
+        "createButton": "Opret formular",
+        "noPages": "Forbind en Facebook-side for at se og oprette dens leadformularer.",
+        "loadError": {
+          "title": "Formularerne kunne ikke indlæses",
+          "body": "Tjek din forbindelse, og prøv igen."
+        },
+        "leadsCount": "{count, plural, one {# lead} other {# leads}}",
+        "created": "Oprettet {date}",
+        "status": {
+          "active": "Aktiv",
+          "archived": "Arkiveret",
+          "draft": "Kladde",
+          "deleted": "Slettet"
+        },
+        "archive": {
+          "button": "Arkivér",
+          "title": "Arkivér \"{name}\"?",
+          "description": "Den kan ikke længere bruges i nye annoncer. Dens leads bevares. Meta sletter ikke formularer.",
+          "confirm": "Arkivér formular",
+          "done": "Formular arkiveret."
+        },
+        "testLead": {
+          "button": "Send en test-lead",
+          "sent": "Test-lead sendt. Den vises om et øjeblik under Leads med mærket Test.",
+          "view": "Se test-leads",
+          "exists": {
+            "title": "Denne formular har allerede en test-lead",
+            "description": "Meta tillader én test-lead pr. formular. Slet den gamle og send en ny?",
+            "confirm": "Slet og send en ny"
+          }
+        },
+        "create": {
+          "title": "Opret en leadformular",
+          "stepQuestions": "Trin 1 af 2: hvad vil du spørge om?",
+          "stepAfter": "Trin 2 af 2: privatlivspolitik og tak-besked.",
+          "page": "Side",
+          "name": "Formularnavn",
+          "namePlaceholder": "Forårstilbud",
+          "questionType": {
+            "FULL_NAME": "Fulde navn",
+            "FIRST_NAME": "Fornavn",
+            "LAST_NAME": "Efternavn",
+            "EMAIL": "E-mail",
+            "PHONE": "Telefonnummer",
+            "CUSTOM": "Dit eget spørgsmål"
+          },
+          "customLabel": "Spørgsmål",
+          "customOptions": "Svar at vælge imellem (ét pr. linje, lad stå tomt for et skrevet svar)",
+          "removeQuestion": "Fjern spørgsmål {number}",
+          "privacyUrl": "Link til privatlivspolitik",
+          "linkText": "Linktekst",
+          "defaultLinkText": "Privatlivspolitik",
+          "thankYouTitle": "Titel på tak-besked",
+          "defaultThankYouTitle": "Tak, du er klar.",
+          "thankYouBody": "Tak-besked (valgfri)",
+          "next": "Næste",
+          "back": "Tilbage",
+          "submit": "Opret formular",
+          "done": "Formular oprettet."
         }
       }
     }

@@ -44,6 +44,18 @@ vi.mock("@chatbotx.io/integration-messenger/apis/leadgen", () => ({
   getLeadAdAttribution: graph.getLeadAdAttribution,
 }))
 
+// The form's own test-lead list (a lead with no ad is checked against it).
+const forms = vi.hoisted(() => ({ listTestLeads: vi.fn() }))
+vi.mock(
+  "@chatbotx.io/integration-messenger/apis/leadgen-forms",
+  async (importOriginal) => ({
+    ...(await importOriginal<
+      typeof import("@chatbotx.io/integration-messenger/apis/leadgen-forms")
+    >()),
+    listTestLeads: forms.listTestLeads,
+  }),
+)
+
 const eventMocks = vi.hoisted(() => ({ emitLeadReceived: vi.fn() }))
 vi.mock("@chatbotx.io/events", async (importOriginal) => ({
   ...(await importOriginal<typeof import("@chatbotx.io/events")>()),
@@ -167,16 +179,22 @@ describe.skipIf(!hasThrowawayDatabase())(
       graph.getLeadgenFormName.mockReset()
       graph.getLeadAdAttribution.mockReset()
       graph.getLeadAdAttribution.mockRejectedValue(new Error("graph #100"))
+      forms.listTestLeads.mockReset()
+      forms.listTestLeads.mockResolvedValue([])
       eventMocks.emitLeadReceived.mockReset()
       eventMocks.emitLeadReceived.mockResolvedValue(undefined)
       await setMode("receipts")
     })
 
-    const accept = async (world: World, leadgenId: string) => {
+    const accept = async (
+      world: World,
+      leadgenId: string,
+      extra: { adgroupId?: string } = {},
+    ) => {
       const { acceptLeadgenReceipt } = await import(
         "../../src/integration/handlers/lead-ads/receipt"
       )
-      await acceptLeadgenReceipt(stamped(world, leadgenId))
+      await acceptLeadgenReceipt({ ...stamped(world, leadgenId), ...extra })
       const [row] = await rowsOf(
         sql`SELECT "id"::text AS "id" FROM "FacebookLeadAdsLead" WHERE "leadgenId" = ${leadgenId} AND "state" <> 'legacy'`,
       )
@@ -652,6 +670,265 @@ describe.skipIf(!hasThrowawayDatabase())(
 
       expect((await leadOf("9009"))?.state).toBe("ready")
       expect((await leadOf("9010"))?.state).toBe("received")
+    })
+
+    describe("test leads", () => {
+      const noSideEffects = async (
+        world: World,
+        id: string,
+        automationId: string,
+      ) => {
+        expect(eventMocks.emitLeadReceived).not.toHaveBeenCalled()
+        expect(
+          await rowsOf(
+            sql`SELECT 1 FROM "AdsLeadEvent" WHERE "leadId" = ${id}::bigint`,
+          ),
+        ).toHaveLength(0)
+        expect(await counterOf(automationId)).toBe(0)
+        expect(
+          await rowsOf(
+            sql`SELECT 1 FROM "AdsLeadIdentity" WHERE "workspaceId" = ${world.workspaceId}::bigint`,
+          ),
+        ).toHaveLength(0)
+      }
+      const recordIntent = async (
+        world: World,
+        leadgenId: string | null,
+        formKey = "8001",
+      ) => {
+        await db.execute(sql`
+          INSERT INTO "AdsLeadTestIntent" ("id", "workspaceId", "network", "formKey", "leadgenId", "resolvedAt")
+          VALUES (${createId()}::bigint, ${world.workspaceId}::bigint, 'meta', ${formKey}, ${leadgenId}, ${leadgenId ? sql`now()` : null})
+        `)
+      }
+
+      test("a test lead we asked for is kept with its answers and no contact, counter, event or trigger", async () => {
+        const world = await buildWorld()
+        const automationId = await seedAutomation(world, [])
+        await recordIntent(world, "9901")
+        graph.getLead.mockResolvedValue(leadResponse(world.psid))
+        const id = await accept(world, "9901")
+
+        await process(id)
+
+        expect(await leadOf("9901")).toMatchObject({
+          state: "ready",
+          isTest: true,
+          testStatus: "test",
+          contactId: null,
+        })
+        expect((await leadOf("9901"))?.answers).toEqual(
+          leadResponse(world.psid).field_data,
+        )
+        await noSideEffects(world, id, automationId)
+      })
+
+      test("a webhook that beats the create answer waits, and is a test once the answer is recorded", async () => {
+        const world = await buildWorld()
+        const automationId = await seedAutomation(world, [])
+        await recordIntent(world, null)
+        graph.getLead.mockResolvedValue(leadResponse(world.psid))
+        const id = await accept(world, "9902")
+
+        await process(id)
+        expect(await leadOf("9902")).toMatchObject({
+          state: "failed",
+          failureClass: "retryable",
+          failureReason: "testPending",
+        })
+        await noSideEffects(world, id, automationId)
+
+        await db.execute(
+          sql`UPDATE "AdsLeadTestIntent" SET "leadgenId" = '9902', "resolvedAt" = now() WHERE "workspaceId" = ${world.workspaceId}::bigint`,
+        )
+        await makeDue(id)
+        await process(id)
+
+        expect(await leadOf("9902")).toMatchObject({
+          state: "ready",
+          isTest: true,
+        })
+        await noSideEffects(world, id, automationId)
+      })
+
+      test("a lead with an ad is never held back or taken for a test", async () => {
+        const world = await buildWorld()
+        await seedAutomation(world, [])
+        await recordIntent(world, null)
+        graph.getLead.mockResolvedValue(leadResponse(world.psid))
+        const id = await accept(world, "9903", { adgroupId: "5551" })
+
+        await process(id)
+
+        expect(await leadOf("9903")).toMatchObject({
+          state: "ready",
+          isTest: false,
+          contactId: world.contact.contactId,
+        })
+        expect(forms.listTestLeads).not.toHaveBeenCalled()
+      })
+
+      test("a test made in Meta's Testing Tool is verified on the form's test-lead list", async () => {
+        const world = await buildWorld()
+        const automationId = await seedAutomation(world, [])
+        graph.getLead.mockResolvedValue(leadResponse(world.psid))
+        forms.listTestLeads.mockResolvedValue([{ id: "9904" }])
+        const id = await accept(world, "9904")
+
+        await process(id)
+
+        expect(forms.listTestLeads).toHaveBeenCalledWith(
+          "8001",
+          expect.any(String),
+          expect.any(String),
+        )
+        expect(await leadOf("9904")).toMatchObject({
+          state: "ready",
+          isTest: true,
+        })
+        await noSideEffects(world, id, automationId)
+      })
+
+      test("an organic lead with no ad that is not on the test list is a real lead", async () => {
+        const world = await buildWorld()
+        await seedAutomation(world, [])
+        graph.getLead.mockResolvedValue(leadResponse(world.psid))
+        forms.listTestLeads.mockResolvedValue([{ id: "something-else" }])
+        const id = await accept(world, "9905")
+
+        await process(id)
+
+        expect(await leadOf("9905")).toMatchObject({
+          state: "ready",
+          isTest: false,
+          contactId: world.contact.contactId,
+        })
+      })
+
+      test.each([
+        ["throttled", { code: 80_005, httpStatusCode: 400 }],
+        ["refused for permission", { code: 200, httpStatusCode: 403 }],
+        ["failing", { code: 2, httpStatusCode: 500 }],
+      ])("a test-lead list that is %s retries the lead and takes no side effect", async (_label, failure) => {
+        const world = await buildWorld()
+        const automationId = await seedAutomation(world, [])
+        graph.getLead.mockResolvedValue(leadResponse(world.psid))
+        forms.listTestLeads.mockRejectedValueOnce(
+          Object.assign(new Error("graph"), failure),
+        )
+        const id = await accept(world, `99${failure.code}`)
+
+        await process(id)
+
+        expect(await leadOf(`99${failure.code}`)).toMatchObject({
+          state: "failed",
+          failureClass: "retryable",
+        })
+        await noSideEffects(world, id, automationId)
+      })
+
+      test("a refused list that does not say it is unsupported retries instead of keeping the lead as real", async () => {
+        const world = await buildWorld()
+        const automationId = await seedAutomation(world, [])
+        graph.getLead.mockResolvedValue(leadResponse(world.psid))
+        forms.listTestLeads.mockRejectedValue(
+          Object.assign(new Error("(#100) Invalid parameter"), {
+            code: 100,
+            httpStatusCode: 400,
+          }),
+        )
+        const id = await accept(world, "9908")
+
+        await process(id)
+
+        expect(await leadOf("9908")).toMatchObject({
+          state: "failed",
+          failureClass: "retryable",
+        })
+        await noSideEffects(world, id, automationId)
+      })
+
+      test("a throttled read of a known test lead retries, keeping its answers for later", async () => {
+        const world = await buildWorld()
+        const automationId = await seedAutomation(world, [])
+        await recordIntent(world, "9909")
+        graph.getLead.mockRejectedValueOnce(
+          Object.assign(new Error("throttled"), {
+            code: 80_005,
+            httpStatusCode: 400,
+          }),
+        )
+        const id = await accept(world, "9909")
+
+        await process(id)
+
+        // Already a test while it waits, so it never shows among the real leads.
+        expect(await leadOf("9909")).toMatchObject({
+          state: "failed",
+          failureClass: "retryable",
+          isTest: true,
+        })
+        await noSideEffects(world, id, automationId)
+      })
+
+      test("a test deleted and remembered while the test-lead list was being read is still a test", async () => {
+        const world = await buildWorld()
+        const automationId = await seedAutomation(world, [])
+        graph.getLead.mockResolvedValue(leadResponse(world.psid))
+        forms.listTestLeads.mockImplementation(async () => {
+          await recordIntent(world, "9910")
+          return []
+        })
+        const id = await accept(world, "9910")
+
+        await process(id)
+
+        expect(await leadOf("9910")).toMatchObject({
+          state: "ready",
+          isTest: true,
+        })
+        await noSideEffects(world, id, automationId)
+      })
+
+      test("a list the edge does not support keeps the lead as a real lead", async () => {
+        const world = await buildWorld()
+        await seedAutomation(world, [])
+        graph.getLead.mockResolvedValue(leadResponse(world.psid))
+        forms.listTestLeads.mockRejectedValue(
+          Object.assign(new Error("Unsupported get request"), {
+            code: 100,
+            httpStatusCode: 400,
+          }),
+        )
+        const id = await accept(world, "9906")
+
+        await process(id)
+
+        expect(await leadOf("9906")).toMatchObject({
+          state: "ready",
+          isTest: false,
+        })
+      })
+
+      test("a test lead deleted at Meta before it was read is still finished as a test", async () => {
+        const world = await buildWorld()
+        const automationId = await seedAutomation(world, [])
+        await recordIntent(world, "9907")
+        graph.getLead.mockRejectedValue(
+          Object.assign(new Error("(#803) object does not exist"), {
+            code: 803,
+          }),
+        )
+        const id = await accept(world, "9907")
+
+        await process(id)
+
+        expect(await leadOf("9907")).toMatchObject({
+          state: "ready",
+          isTest: true,
+        })
+        await noSideEffects(world, id, automationId)
+      })
     })
   },
 )

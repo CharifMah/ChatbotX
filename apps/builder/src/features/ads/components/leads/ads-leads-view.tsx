@@ -13,6 +13,7 @@ import {
   useInfiniteQuery,
 } from "@tanstack/react-query"
 import { useTranslations } from "next-intl"
+import { useState } from "react"
 import { orpc } from "@/lib/orpc/query"
 import { useAdsLeadFilters } from "../../hooks/use-ads-lead-filters"
 import { useAdsLeadMutations } from "../../hooks/use-ads-lead-mutations"
@@ -24,6 +25,8 @@ import { AdsLeadsList } from "./ads-leads-list"
 import type { AdsLeadSummary } from "./types"
 
 const PAGE_SIZE = 25
+const TEST_LEAD_POLL_MS = 3000
+const TEST_LEAD_WAIT_MS = 60_000
 const SKELETON_KEYS = ["a", "b", "c", "d"] as const
 
 type LeadsQuery = UseInfiniteQueryResult<
@@ -117,6 +120,7 @@ export function AdsLeadsView({
   const scope = useAdsLeadFilters()
   const mutations = useAdsLeadMutations(workspaceId)
   const { filters, params, setParams } = scope
+  const [openedAt] = useState(() => Date.now())
   const query = useInfiniteQuery(
     orpc.adsAPI.listLeads.infiniteOptions({
       input: (cursor: string | undefined) => ({
@@ -128,6 +132,13 @@ export function AdsLeadsView({
       initialPageParam: undefined,
       getNextPageParam: (page) => page.nextCursor ?? undefined,
       retry: shouldRetryLeadRead,
+      // A test lead that was just sent arrives through the webhook a few seconds later.
+      refetchInterval: (current) =>
+        params.test &&
+        current.state.data?.pages.every((page) => page.items.length === 0) &&
+        Date.now() - openedAt < TEST_LEAD_WAIT_MS
+          ? TEST_LEAD_POLL_MS
+          : false,
     }),
   )
   const leads = query.data?.pages.flatMap((page) => page.items) ?? []

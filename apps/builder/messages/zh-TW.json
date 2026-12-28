@@ -5530,7 +5530,8 @@
         "aria": "潛在客戶分區",
         "leads": "潛在客戶",
         "automations": "自動化",
-        "google": "Google 潛在客戶表單"
+        "google": "Google 潛在客戶表單",
+        "forms": "表單"
       },
       "filters": {
         "network": "網路",
@@ -5541,7 +5542,8 @@
         "formPlaceholder": "任何表單",
         "from": "提交起始",
         "to": "提交截止",
-        "clear": "清除篩選"
+        "clear": "清除篩選",
+        "test": "僅限測試潛在客戶"
       },
       "network": {
         "meta": "Meta",
@@ -5646,7 +5648,18 @@
         "notFound": "找不到該潛在客戶。",
         "googleNotConnected": "請先連結 Google Ads 帳戶，再設定表單。",
         "endpointExists": "此 Google Ads 帳戶已有潛在客戶表單網址。",
-        "endpointNotFound": "找不到此潛在客戶表單網址。"
+        "endpointNotFound": "找不到此潛在客戶表單網址。",
+        "formsPageNotFound": "該 Facebook 粉絲專頁未連結到此工作區。",
+        "formNotFound": "在該粉絲專頁上找不到此潛在客戶表單。",
+        "formsReconnect": "Meta 未允許此操作。請以潛在客戶廣告權限重新連結粉絲專頁，並確認連結的人可以為該粉絲專頁刊登廣告。",
+        "formsTermsNotAccepted": "該粉絲專頁尚未接受 Meta 的潛在客戶廣告條款。需由粉絲專頁管理員接受後再重試。",
+        "formsRateLimited": "Meta 正在限制此粉絲專頁的請求。請幾分鐘後重試。",
+        "formsUnavailable": "Meta 沒有回應。請重試。",
+        "formInvalid": "Meta 拒絕了目前填寫的表單。請檢查問題和隱私權政策連結。",
+        "formNameExists": "粉絲專頁上已有同名表單。請換一個名稱，或先將該表單封存。",
+        "formCreateUnconfirmed": "Meta 未確認是否已建立。請先重新整理清單再重試。",
+        "testLeadExists": "此表單已有一個測試潛在客戶。Meta 每個表單只允許一個：請先刪除舊的。",
+        "testLeadNotFound": "這不是此表單的測試潛在客戶。"
       },
       "google": {
         "title": "Google 潛在客戶表單",
@@ -5685,6 +5698,70 @@
           "title": "要刪除此網址嗎？",
           "description": "Google Ads 將無法再傳送名單到此處。已收到的名單會保留。Google 會保留副本 30 天，不會重試。",
           "confirm": "刪除網址"
+        }
+      },
+      "forms": {
+        "intro": "已連結的 Facebook 粉絲專頁的即時表單。其潛在客戶會出現在「潛在客戶」分頁。",
+        "refresh": "重新整理",
+        "createButton": "建立表單",
+        "noPages": "連結 Facebook 粉絲專頁，即可查看並建立其潛在客戶表單。",
+        "loadError": {
+          "title": "無法載入表單",
+          "body": "請檢查網路連線後重試。"
+        },
+        "leadsCount": "{count, plural, one {# 位潛在客戶} other {# 位潛在客戶}}",
+        "created": "建立於 {date}",
+        "status": {
+          "active": "啟用中",
+          "archived": "已封存",
+          "draft": "草稿",
+          "deleted": "已刪除"
+        },
+        "archive": {
+          "button": "封存",
+          "title": "封存「{name}」？",
+          "description": "封存後將無法用於新廣告。其潛在客戶會保留。Meta 不會刪除表單。",
+          "confirm": "封存表單",
+          "done": "表單已封存。"
+        },
+        "testLead": {
+          "button": "傳送測試潛在客戶",
+          "sent": "測試潛在客戶已傳送。稍後會顯示在「潛在客戶」中，並附有「測試」標籤。",
+          "view": "查看測試潛在客戶",
+          "exists": {
+            "title": "此表單已有測試潛在客戶",
+            "description": "Meta 每個表單只允許一個測試潛在客戶。要刪除舊的並傳送新的嗎？",
+            "confirm": "刪除並傳送新的"
+          }
+        },
+        "create": {
+          "title": "建立潛在客戶表單",
+          "stepQuestions": "第 1 步，共 2 步：你想問什麼？",
+          "stepAfter": "第 2 步，共 2 步：隱私權政策和感謝訊息。",
+          "page": "粉絲專頁",
+          "name": "表單名稱",
+          "namePlaceholder": "春季優惠",
+          "questionType": {
+            "FULL_NAME": "全名",
+            "FIRST_NAME": "名字",
+            "LAST_NAME": "姓氏",
+            "EMAIL": "電子郵件",
+            "PHONE": "電話號碼",
+            "CUSTOM": "自訂問題"
+          },
+          "customLabel": "問題",
+          "customOptions": "可選答案（每行一個，留空則為自由輸入）",
+          "removeQuestion": "移除問題 {number}",
+          "privacyUrl": "隱私權政策連結",
+          "linkText": "連結文字",
+          "defaultLinkText": "隱私權政策",
+          "thankYouTitle": "感謝標題",
+          "defaultThankYouTitle": "謝謝，已全部完成。",
+          "thankYouBody": "感謝訊息（選填）",
+          "next": "下一步",
+          "back": "返回",
+          "submit": "建立表單",
+          "done": "表單已建立。"
         }
       }
     }

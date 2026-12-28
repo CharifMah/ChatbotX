@@ -5174,7 +5174,8 @@
         "aria": "Secciones de clientes potenciales",
         "leads": "Clientes potenciales",
         "automations": "Automatizaciones",
-        "google": "Formularios de clientes potenciales de Google"
+        "google": "Formularios de clientes potenciales de Google",
+        "forms": "Formularios"
       },
       "filters": {
         "network": "Red",
@@ -5185,7 +5186,8 @@
         "formPlaceholder": "Cualquier formulario",
         "from": "Enviado desde",
         "to": "Enviado hasta",
-        "clear": "Borrar filtros"
+        "clear": "Borrar filtros",
+        "test": "Solo clientes potenciales de prueba"
       },
       "network": {
         "meta": "Meta",
@@ -5290,7 +5292,18 @@
         "notFound": "No se encontró este cliente potencial.",
         "googleNotConnected": "Primero conecta una cuenta de Google Ads y luego configura los formularios.",
         "endpointExists": "Esta cuenta de Google Ads ya tiene una dirección de formularios.",
-        "endpointNotFound": "No se encontró esta dirección de formularios."
+        "endpointNotFound": "No se encontró esta dirección de formularios.",
+        "formsPageNotFound": "Esa Página de Facebook no está conectada a este espacio de trabajo.",
+        "formNotFound": "No se encontró este formulario de clientes potenciales en la Página.",
+        "formsReconnect": "Meta no lo permitió. Vuelve a conectar la Página con los permisos de anuncios para clientes potenciales y comprueba que quien la conectó pueda anunciar en la Página.",
+        "formsTermsNotAccepted": "La Página no ha aceptado las condiciones de anuncios para clientes potenciales de Meta. Un administrador de la Página debe aceptarlas; después inténtalo de nuevo.",
+        "formsRateLimited": "Meta está limitando las solicitudes de esta Página. Inténtalo de nuevo en unos minutos.",
+        "formsUnavailable": "Meta no respondió. Inténtalo de nuevo.",
+        "formInvalid": "Meta rechazó el formulario tal como está. Revisa las preguntas y el enlace de la política de privacidad.",
+        "formNameExists": "Ya existe un formulario con este nombre en la Página. Elige otro nombre o archiva primero ese formulario.",
+        "formCreateUnconfirmed": "Meta no confirmó si se creó. Actualiza la lista antes de intentarlo de nuevo.",
+        "testLeadExists": "Este formulario ya tiene un cliente potencial de prueba. Meta permite uno por formulario: elimina primero el anterior.",
+        "testLeadNotFound": "Ese no es un cliente potencial de prueba de este formulario."
       },
       "google": {
         "title": "Formularios de clientes potenciales de Google",
@@ -5329,6 +5342,70 @@
           "title": "¿Eliminar esta dirección?",
           "description": "Google Ads ya no podrá entregar clientes aquí. Los ya recibidos se conservan. Google guarda su copia 30 días y no reintenta.",
           "confirm": "Eliminar dirección"
+        }
+      },
+      "forms": {
+        "intro": "Los formularios instantáneos de tus Páginas de Facebook conectadas. Sus clientes potenciales llegan a la pestaña Clientes potenciales.",
+        "refresh": "Actualizar",
+        "createButton": "Crear formulario",
+        "noPages": "Conecta una Página de Facebook para ver y crear sus formularios de clientes potenciales.",
+        "loadError": {
+          "title": "No se pudieron cargar los formularios",
+          "body": "Comprueba tu conexión e inténtalo de nuevo."
+        },
+        "leadsCount": "{count, plural, one {# cliente potencial} other {# clientes potenciales}}",
+        "created": "Creado el {date}",
+        "status": {
+          "active": "Activo",
+          "archived": "Archivado",
+          "draft": "Borrador",
+          "deleted": "Eliminado"
+        },
+        "archive": {
+          "button": "Archivar",
+          "title": "¿Archivar \"{name}\"?",
+          "description": "Ya no se podrá usar en anuncios nuevos. Sus clientes potenciales se conservan. Meta no elimina formularios.",
+          "confirm": "Archivar formulario",
+          "done": "Formulario archivado."
+        },
+        "testLead": {
+          "button": "Enviar un cliente potencial de prueba",
+          "sent": "Cliente potencial de prueba enviado. En un momento aparecerá en Clientes potenciales, con la etiqueta Prueba.",
+          "view": "Ver clientes potenciales de prueba",
+          "exists": {
+            "title": "Este formulario ya tiene un cliente potencial de prueba",
+            "description": "Meta permite un cliente potencial de prueba por formulario. ¿Eliminar el anterior y enviar uno nuevo?",
+            "confirm": "Eliminar y enviar uno nuevo"
+          }
+        },
+        "create": {
+          "title": "Crear un formulario de clientes potenciales",
+          "stepQuestions": "Paso 1 de 2: ¿qué quieres preguntar?",
+          "stepAfter": "Paso 2 de 2: política de privacidad y mensaje de agradecimiento.",
+          "page": "Página",
+          "name": "Nombre del formulario",
+          "namePlaceholder": "Oferta de primavera",
+          "questionType": {
+            "FULL_NAME": "Nombre completo",
+            "FIRST_NAME": "Nombre",
+            "LAST_NAME": "Apellido",
+            "EMAIL": "Correo electrónico",
+            "PHONE": "Número de teléfono",
+            "CUSTOM": "Tu propia pregunta"
+          },
+          "customLabel": "Pregunta",
+          "customOptions": "Respuestas para elegir (una por línea; déjalo vacío para una respuesta escrita)",
+          "removeQuestion": "Quitar la pregunta {number}",
+          "privacyUrl": "Enlace de la política de privacidad",
+          "linkText": "Texto del enlace",
+          "defaultLinkText": "Política de privacidad",
+          "thankYouTitle": "Título de agradecimiento",
+          "defaultThankYouTitle": "Gracias, todo listo.",
+          "thankYouBody": "Mensaje de agradecimiento (opcional)",
+          "next": "Siguiente",
+          "back": "Atrás",
+          "submit": "Crear formulario",
+          "done": "Formulario creado."
         }
       }
     }

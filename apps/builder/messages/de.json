@@ -4927,7 +4927,8 @@
         "aria": "Lead-Bereiche",
         "leads": "Leads",
         "automations": "Automatisierungen",
-        "google": "Google-Lead-Formulare"
+        "google": "Google-Lead-Formulare",
+        "forms": "Formulare"
       },
       "filters": {
         "network": "Netzwerk",
@@ -4938,7 +4939,8 @@
         "formPlaceholder": "Beliebiges Formular",
         "from": "Eingereicht ab",
         "to": "Eingereicht bis",
-        "clear": "Filter zurücksetzen"
+        "clear": "Filter zurücksetzen",
+        "test": "Nur Test-Leads"
       },
       "network": {
         "meta": "Meta",
@@ -5043,7 +5045,18 @@
         "notFound": "Dieser Lead wurde nicht gefunden.",
         "googleNotConnected": "Verbinden Sie zuerst ein Google-Ads-Konto und richten Sie dann Lead-Formulare ein.",
         "endpointExists": "Dieses Google-Ads-Konto hat bereits eine Adresse für Lead-Formulare.",
-        "endpointNotFound": "Diese Adresse für Lead-Formulare wurde nicht gefunden."
+        "endpointNotFound": "Diese Adresse für Lead-Formulare wurde nicht gefunden.",
+        "formsPageNotFound": "Diese Facebook-Seite ist nicht mit diesem Workspace verbunden.",
+        "formNotFound": "Dieses Lead-Formular wurde auf der Seite nicht gefunden.",
+        "formsReconnect": "Meta hat das nicht erlaubt. Verbinden Sie die Seite erneut mit den Berechtigungen für Lead-Anzeigen und stellen Sie sicher, dass die Person, die sie verbunden hat, für die Seite werben darf.",
+        "formsTermsNotAccepted": "Die Seite hat die Lead-Anzeigen-Bedingungen von Meta nicht akzeptiert. Ein Seitenadmin muss sie akzeptieren, dann versuchen Sie es erneut.",
+        "formsRateLimited": "Meta begrenzt die Anfragen für diese Seite. Versuchen Sie es in einigen Minuten erneut.",
+        "formsUnavailable": "Meta hat nicht geantwortet. Versuchen Sie es erneut.",
+        "formInvalid": "Meta hat das Formular in dieser Form abgelehnt. Prüfen Sie die Fragen und den Link zur Datenschutzerklärung.",
+        "formNameExists": "Auf der Seite gibt es bereits ein Formular mit diesem Namen. Wählen Sie einen anderen Namen oder archivieren Sie zuerst dieses Formular.",
+        "formCreateUnconfirmed": "Meta hat nicht bestätigt, ob das Formular erstellt wurde. Aktualisieren Sie die Liste, bevor Sie es erneut versuchen.",
+        "testLeadExists": "Dieses Formular hat bereits einen Test-Lead. Meta erlaubt einen pro Formular: Löschen Sie zuerst den alten.",
+        "testLeadNotFound": "Das ist kein Test-Lead dieses Formulars."
       },
       "google": {
         "title": "Google-Lead-Formulare",
@@ -5082,6 +5095,70 @@
           "title": "Diese Adresse löschen?",
           "description": "Google Ads kann hier keine Leads mehr zustellen. Bereits empfangene Leads bleiben erhalten. Google bewahrt seine Kopie 30 Tage auf und versucht es nicht erneut.",
           "confirm": "Adresse löschen"
+        }
+      },
+      "forms": {
+        "intro": "Die Sofortformulare Ihrer verbundenen Facebook-Seiten. Die Leads daraus erscheinen im Tab Leads.",
+        "refresh": "Aktualisieren",
+        "createButton": "Formular erstellen",
+        "noPages": "Verbinden Sie eine Facebook-Seite, um deren Lead-Formulare zu sehen und zu erstellen.",
+        "loadError": {
+          "title": "Formulare konnten nicht geladen werden",
+          "body": "Prüfen Sie Ihre Verbindung und versuchen Sie es erneut."
+        },
+        "leadsCount": "{count, plural, one {# Lead} other {# Leads}}",
+        "created": "Erstellt am {date}",
+        "status": {
+          "active": "Aktiv",
+          "archived": "Archiviert",
+          "draft": "Entwurf",
+          "deleted": "Gelöscht"
+        },
+        "archive": {
+          "button": "Archivieren",
+          "title": "\"{name}\" archivieren?",
+          "description": "Es kann nicht mehr für neue Anzeigen verwendet werden. Die Leads bleiben erhalten. Meta löscht keine Formulare.",
+          "confirm": "Formular archivieren",
+          "done": "Formular archiviert."
+        },
+        "testLead": {
+          "button": "Test-Lead senden",
+          "sent": "Test-Lead gesendet. Er erscheint gleich unter Leads, markiert als Test.",
+          "view": "Test-Leads ansehen",
+          "exists": {
+            "title": "Dieses Formular hat bereits einen Test-Lead",
+            "description": "Meta erlaubt einen Test-Lead pro Formular. Den alten löschen und einen neuen senden?",
+            "confirm": "Löschen und neuen senden"
+          }
+        },
+        "create": {
+          "title": "Lead-Formular erstellen",
+          "stepQuestions": "Schritt 1 von 2: Was möchten Sie fragen?",
+          "stepAfter": "Schritt 2 von 2: Datenschutzerklärung und Dankesnachricht.",
+          "page": "Seite",
+          "name": "Formularname",
+          "namePlaceholder": "Frühlingsangebot",
+          "questionType": {
+            "FULL_NAME": "Vollständiger Name",
+            "FIRST_NAME": "Vorname",
+            "LAST_NAME": "Nachname",
+            "EMAIL": "E-Mail",
+            "PHONE": "Telefonnummer",
+            "CUSTOM": "Eigene Frage"
+          },
+          "customLabel": "Frage",
+          "customOptions": "Antworten zur Auswahl (eine pro Zeile, leer lassen für eine freie Antwort)",
+          "removeQuestion": "Frage {number} entfernen",
+          "privacyUrl": "Link zur Datenschutzerklärung",
+          "linkText": "Linktext",
+          "defaultLinkText": "Datenschutzerklärung",
+          "thankYouTitle": "Titel der Danksagung",
+          "defaultThankYouTitle": "Danke, alles erledigt.",
+          "thankYouBody": "Dankesnachricht (optional)",
+          "next": "Weiter",
+          "back": "Zurück",
+          "submit": "Formular erstellen",
+          "done": "Formular erstellt."
         }
       }
     }

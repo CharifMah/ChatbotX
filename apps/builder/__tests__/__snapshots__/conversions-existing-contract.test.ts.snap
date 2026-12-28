@@ -2,6 +2,29 @@
 
 exports[`routes the Conversions work must not break > the contact send, the Ads, Google Ads and channel capi operations keep their contract 1`] = `
 {
+  "ads.archiveLeadForm POST /v1/ads/lead-forms/{formId}/archive": {
+    "cli": "ads:archive-lead-form",
+    "errors": [
+      "adsLeadFormNotFound:404",
+      "adsLeadFormsPageNotFound:404",
+      "adsLeadFormsRateLimited:429",
+      "adsLeadFormsReconnect:403",
+      "adsLeadFormsUnavailable:502",
+      "businessError:400",
+      "notFound:404",
+    ],
+    "parameters": [
+      "path:formId*",
+    ],
+    "request": [
+      "integrationId*",
+    ],
+    "responses": {
+      "200": [
+        "success*",
+      ],
+    },
+  },
   "ads.batchCreateRules POST /v1/ads/conversion-rules/batch": {
     "cli": "ads:conversion-rules-batch",
     "errors": [
@@ -269,6 +292,74 @@ exports[`routes the Conversions work must not break > the contact send, the Ads,
         "id*",
         "toDate*",
         "trackingLinkId*",
+      ],
+    },
+  },
+  "ads.createLeadForm POST /v1/ads/lead-forms": {
+    "cli": "ads:create-lead-form",
+    "errors": [
+      "adsLeadFormCreateUnconfirmed:502",
+      "adsLeadFormInvalid:422",
+      "adsLeadFormNameExists:409",
+      "adsLeadFormsPageNotFound:404",
+      "adsLeadFormsRateLimited:429",
+      "adsLeadFormsReconnect:403",
+      "adsLeadFormsTermsNotAccepted:409",
+      "adsLeadFormsUnavailable:502",
+      "businessError:400",
+      "notFound:404",
+    ],
+    "parameters": [],
+    "request": [
+      "followUpActionUrl",
+      "integrationId*",
+      "locale",
+      "name*",
+      "privacyPolicy*",
+      "privacyPolicy.linkText*",
+      "privacyPolicy.url*",
+      "questions*",
+      "questions[]<anyOf#0>.type = EMAIL|FIRST_NAME|FULL_NAME|LAST_NAME|PHONE",
+      "questions[]<anyOf#0>.type*",
+      "questions[]<anyOf#1>.label*",
+      "questions[]<anyOf#1>.options",
+      "questions[]<anyOf#1>.type = CUSTOM",
+      "questions[]<anyOf#1>.type*",
+      "thankYouPage",
+      "thankYouPage.body",
+      "thankYouPage.title*",
+    ],
+    "responses": {
+      "201": [
+        "id*",
+      ],
+    },
+  },
+  "ads.createLeadFormTestLead POST /v1/ads/lead-forms/{formId}/test-lead": {
+    "cli": "ads:create-lead-form-test-lead",
+    "errors": [
+      "adsLeadFormCreateUnconfirmed:502",
+      "adsLeadFormInvalid:422",
+      "adsLeadFormNotFound:404",
+      "adsLeadFormsPageNotFound:404",
+      "adsLeadFormsRateLimited:429",
+      "adsLeadFormsReconnect:403",
+      "adsLeadFormsTermsNotAccepted:409",
+      "adsLeadFormsUnavailable:502",
+      "adsLeadReceiptsNotEnabled:409",
+      "adsLeadTestLeadExists:409",
+      "businessError:400",
+      "notFound:404",
+    ],
+    "parameters": [
+      "path:formId*",
+    ],
+    "request": [
+      "integrationId*",
+    ],
+    "responses": {
+      "201": [
+        "leadId*",
       ],
     },
   },
@@ -579,6 +670,31 @@ exports[`routes the Conversions work must not break > the contact send, the Ads,
     "request": [],
     "responses": {
       "204": [],
+    },
+  },
+  "ads.deleteLeadFormTestLead POST /v1/ads/lead-forms/{formId}/test-lead/{leadId}/delete": {
+    "cli": "ads:delete-lead-form-test-lead",
+    "errors": [
+      "adsLeadFormNotFound:404",
+      "adsLeadFormsPageNotFound:404",
+      "adsLeadFormsRateLimited:429",
+      "adsLeadFormsReconnect:403",
+      "adsLeadFormsUnavailable:502",
+      "adsLeadTestLeadNotFound:404",
+      "businessError:400",
+      "notFound:404",
+    ],
+    "parameters": [
+      "path:formId*",
+      "path:leadId*",
+    ],
+    "request": [
+      "integrationId*",
+    ],
+    "responses": {
+      "200": [
+        "success*",
+      ],
     },
   },
   "ads.deleteLeadWebhookEndpoint DELETE /v1/ads/lead-webhook-endpoints/{endpointId}": {
@@ -1765,6 +1881,64 @@ exports[`routes the Conversions work must not break > the contact send, the Ads,
       ],
     },
   },
+  "ads.getLeadForm GET /v1/ads/lead-forms/{formId}": {
+    "cli": "ads:get-lead-form",
+    "errors": [
+      "adsLeadFormNotFound:404",
+      "adsLeadFormsPageNotFound:404",
+      "adsLeadFormsRateLimited:429",
+      "adsLeadFormsReconnect:403",
+      "adsLeadFormsUnavailable:502",
+      "businessError:400",
+      "notFound:404",
+    ],
+    "parameters": [
+      "path:formId*",
+      "query:integrationId*",
+    ],
+    "request": [],
+    "responses": {
+      "200": [
+        "createdAt*",
+        "followUpActionUrl*",
+        "id*",
+        "leadsCount*",
+        "locale*",
+        "name*",
+        "privacyPolicyUrl*",
+        "questions*",
+        "questions[].key*",
+        "questions[].label*",
+        "questions[].options*",
+        "questions[].type*",
+        "status*",
+      ],
+    },
+  },
+  "ads.getLeadFormTestLead GET /v1/ads/lead-forms/{formId}/test-lead": {
+    "cli": "ads:get-lead-form-test-lead",
+    "errors": [
+      "adsLeadFormNotFound:404",
+      "adsLeadFormsPageNotFound:404",
+      "adsLeadFormsRateLimited:429",
+      "adsLeadFormsReconnect:403",
+      "adsLeadFormsUnavailable:502",
+      "businessError:400",
+      "notFound:404",
+    ],
+    "parameters": [
+      "path:formId*",
+      "query:integrationId*",
+    ],
+    "request": [],
+    "responses": {
+      "200": [
+        "testLeads*",
+        "testLeads[].createdAt*",
+        "testLeads[].id*",
+      ],
+    },
+  },
   "ads.getRule GET /v1/ads/conversion-rules/{id}": {
     "cli": "ads:find-by-conversion-rules",
     "errors": [
@@ -2265,6 +2439,41 @@ exports[`routes the Conversions work must not break > the contact send, the Ads,
         "data[].id*",
         "data[].name",
         "data[].subtype",
+      ],
+    },
+  },
+  "ads.listLeadForms GET /v1/ads/lead-forms": {
+    "cli": "ads:list-lead-forms",
+    "errors": [
+      "adsLeadFormsPageNotFound:404",
+      "adsLeadFormsRateLimited:429",
+      "adsLeadFormsReconnect:403",
+      "adsLeadFormsUnavailable:502",
+      "businessError:400",
+    ],
+    "parameters": [
+      "query:integrationId",
+      "query:refresh",
+    ],
+    "request": [],
+    "responses": {
+      "200": [
+        "pages*",
+        "pages[].error*",
+        "pages[].error<anyOf#0>.code*",
+        "pages[].error<anyOf#0>.message*",
+        "pages[].forms*",
+        "pages[].forms[].createdAt*",
+        "pages[].forms[].followUpActionUrl*",
+        "pages[].forms[].id*",
+        "pages[].forms[].leadsCount*",
+        "pages[].forms[].locale*",
+        "pages[].forms[].name*",
+        "pages[].forms[].privacyPolicyUrl*",
+        "pages[].forms[].status*",
+        "pages[].integrationId*",
+        "pages[].pageId*",
+        "pages[].pageName*",
       ],
     },
   },

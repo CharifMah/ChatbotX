@@ -4927,7 +4927,8 @@
         "aria": "Bagian Prospek",
         "leads": "Prospek",
         "automations": "Otomasi",
-        "google": "Formulir prospek Google"
+        "google": "Formulir prospek Google",
+        "forms": "Formulir"
       },
       "filters": {
         "network": "Jaringan",
@@ -4938,7 +4939,8 @@
         "formPlaceholder": "Semua formulir",
         "from": "Dikirim dari",
         "to": "Dikirim sampai",
-        "clear": "Hapus filter"
+        "clear": "Hapus filter",
+        "test": "Hanya prospek uji coba"
       },
       "network": {
         "meta": "Meta",
@@ -5043,7 +5045,18 @@
         "notFound": "Prospek ini tidak ditemukan.",
         "googleNotConnected": "Hubungkan akun Google Ads terlebih dahulu, lalu atur formulirnya.",
         "endpointExists": "Akun Google Ads ini sudah punya alamat formulir prospek.",
-        "endpointNotFound": "Alamat formulir prospek tidak ditemukan."
+        "endpointNotFound": "Alamat formulir prospek tidak ditemukan.",
+        "formsPageNotFound": "Halaman Facebook itu tidak terhubung ke ruang kerja ini.",
+        "formNotFound": "Formulir prospek ini tidak ditemukan di Halaman.",
+        "formsReconnect": "Meta tidak mengizinkannya. Hubungkan ulang Halaman dengan izin iklan prospek, dan pastikan orang yang menghubungkannya boleh beriklan untuk Halaman.",
+        "formsTermsNotAccepted": "Halaman belum menyetujui ketentuan iklan prospek Meta. Admin Halaman harus menyetujuinya, lalu coba lagi.",
+        "formsRateLimited": "Meta membatasi permintaan untuk Halaman ini. Coba lagi dalam beberapa menit.",
+        "formsUnavailable": "Meta tidak merespons. Coba lagi.",
+        "formInvalid": "Meta menolak formulir seperti yang diisi. Periksa pertanyaan dan tautan kebijakan privasi.",
+        "formNameExists": "Formulir dengan nama ini sudah ada di Halaman. Pilih nama lain atau arsipkan formulir itu terlebih dahulu.",
+        "formCreateUnconfirmed": "Meta tidak mengonfirmasi apakah formulir dibuat. Muat ulang daftar sebelum mencoba lagi.",
+        "testLeadExists": "Formulir ini sudah punya prospek uji coba. Meta hanya mengizinkan satu per formulir: hapus yang lama terlebih dahulu.",
+        "testLeadNotFound": "Itu bukan prospek uji coba dari formulir ini."
       },
       "google": {
         "title": "Formulir prospek Google",
@@ -5082,6 +5095,70 @@
           "title": "Hapus alamat ini?",
           "description": "Google Ads tidak bisa lagi mengirim prospek ke sini. Prospek yang sudah diterima tetap ada. Google menyimpan salinannya 30 hari dan tidak mencoba lagi.",
           "confirm": "Hapus alamat"
+        }
+      },
+      "forms": {
+        "intro": "Formulir instan dari Halaman Facebook yang terhubung. Prospek dari formulir ini masuk ke tab Prospek.",
+        "refresh": "Muat ulang",
+        "createButton": "Buat formulir",
+        "noPages": "Hubungkan Halaman Facebook untuk melihat dan membuat formulir prospeknya.",
+        "loadError": {
+          "title": "Formulir tidak dapat dimuat",
+          "body": "Periksa koneksi Anda dan coba lagi."
+        },
+        "leadsCount": "{count, plural, one {# prospek} other {# prospek}}",
+        "created": "Dibuat {date}",
+        "status": {
+          "active": "Aktif",
+          "archived": "Diarsipkan",
+          "draft": "Draf",
+          "deleted": "Dihapus"
+        },
+        "archive": {
+          "button": "Arsipkan",
+          "title": "Arsipkan \"{name}\"?",
+          "description": "Formulir tidak bisa lagi dipakai di iklan baru. Prospeknya tetap ada. Meta tidak menghapus formulir.",
+          "confirm": "Arsipkan formulir",
+          "done": "Formulir diarsipkan."
+        },
+        "testLead": {
+          "button": "Kirim prospek uji coba",
+          "sent": "Prospek uji coba terkirim. Sebentar lagi muncul di Prospek dengan label Uji coba.",
+          "view": "Lihat prospek uji coba",
+          "exists": {
+            "title": "Formulir ini sudah punya prospek uji coba",
+            "description": "Meta hanya mengizinkan satu prospek uji coba per formulir. Hapus yang lama dan kirim yang baru?",
+            "confirm": "Hapus dan kirim yang baru"
+          }
+        },
+        "create": {
+          "title": "Buat formulir prospek",
+          "stepQuestions": "Langkah 1 dari 2: apa yang ingin Anda tanyakan?",
+          "stepAfter": "Langkah 2 dari 2: kebijakan privasi dan pesan terima kasih.",
+          "page": "Halaman",
+          "name": "Nama formulir",
+          "namePlaceholder": "Penawaran musim semi",
+          "questionType": {
+            "FULL_NAME": "Nama lengkap",
+            "FIRST_NAME": "Nama depan",
+            "LAST_NAME": "Nama belakang",
+            "EMAIL": "Email",
+            "PHONE": "Nomor telepon",
+            "CUSTOM": "Pertanyaan Anda sendiri"
+          },
+          "customLabel": "Pertanyaan",
+          "customOptions": "Jawaban pilihan (satu per baris, kosongkan untuk jawaban ketik)",
+          "removeQuestion": "Hapus pertanyaan {number}",
+          "privacyUrl": "Tautan kebijakan privasi",
+          "linkText": "Teks tautan",
+          "defaultLinkText": "Kebijakan privasi",
+          "thankYouTitle": "Judul terima kasih",
+          "defaultThankYouTitle": "Terima kasih, semuanya sudah siap.",
+          "thankYouBody": "Pesan terima kasih (opsional)",
+          "next": "Berikutnya",
+          "back": "Kembali",
+          "submit": "Buat formulir",
+          "done": "Formulir dibuat."
         }
       }
     }

@@ -4927,7 +4927,8 @@
         "aria": "Lead-secties",
         "leads": "Leads",
         "automations": "Automatiseringen",
-        "google": "Google-leadformulieren"
+        "google": "Google-leadformulieren",
+        "forms": "Formulieren"
       },
       "filters": {
         "network": "Netwerk",
@@ -4938,7 +4939,8 @@
         "formPlaceholder": "Elk formulier",
         "from": "Ingediend vanaf",
         "to": "Ingediend tot",
-        "clear": "Filters wissen"
+        "clear": "Filters wissen",
+        "test": "Alleen testleads"
       },
       "network": {
         "meta": "Meta",
@@ -5043,7 +5045,18 @@
         "notFound": "Deze lead is niet gevonden.",
         "googleNotConnected": "Koppel eerst een Google Ads-account en stel daarna de formulieren in.",
         "endpointExists": "Dit Google Ads-account heeft al een adres voor leadformulieren.",
-        "endpointNotFound": "Dit adres voor leadformulieren is niet gevonden."
+        "endpointNotFound": "Dit adres voor leadformulieren is niet gevonden.",
+        "formsPageNotFound": "Die Facebook-pagina is niet verbonden met deze werkruimte.",
+        "formNotFound": "Dit leadformulier is niet gevonden op de pagina.",
+        "formsReconnect": "Meta heeft dit niet toegestaan. Verbind de pagina opnieuw met de rechten voor leadadvertenties en controleer dat de persoon die haar verbond voor de pagina mag adverteren.",
+        "formsTermsNotAccepted": "De pagina heeft de voorwaarden van Meta voor leadadvertenties niet geaccepteerd. Een paginabeheerder moet ze accepteren, probeer het daarna opnieuw.",
+        "formsRateLimited": "Meta beperkt de verzoeken voor deze pagina. Probeer het over een paar minuten opnieuw.",
+        "formsUnavailable": "Meta antwoordde niet. Probeer het opnieuw.",
+        "formInvalid": "Meta heeft het formulier zoals ingevuld geweigerd. Controleer de vragen en de link naar het privacybeleid.",
+        "formNameExists": "Er bestaat al een formulier met deze naam op de pagina. Kies een andere naam of archiveer eerst dat formulier.",
+        "formCreateUnconfirmed": "Meta heeft niet bevestigd of het formulier is gemaakt. Ververs de lijst voordat je het opnieuw probeert.",
+        "testLeadExists": "Dit formulier heeft al een testlead. Meta staat er één per formulier toe: verwijder eerst de oude.",
+        "testLeadNotFound": "Dat is geen testlead van dit formulier."
       },
       "google": {
         "title": "Google-leadformulieren",
@@ -5082,6 +5095,70 @@
           "title": "Dit adres verwijderen?",
           "description": "Google Ads kan hier geen leads meer afleveren. Al ontvangen leads blijven staan. Google bewaart zijn kopie 30 dagen en probeert het niet opnieuw.",
           "confirm": "Adres verwijderen"
+        }
+      },
+      "forms": {
+        "intro": "De directe formulieren van je verbonden Facebook-pagina's. Leads hieruit komen in het tabblad Leads.",
+        "refresh": "Vernieuwen",
+        "createButton": "Formulier maken",
+        "noPages": "Verbind een Facebook-pagina om de leadformulieren te zien en te maken.",
+        "loadError": {
+          "title": "Formulieren konden niet worden geladen",
+          "body": "Controleer je verbinding en probeer het opnieuw."
+        },
+        "leadsCount": "{count, plural, one {# lead} other {# leads}}",
+        "created": "Gemaakt op {date}",
+        "status": {
+          "active": "Actief",
+          "archived": "Gearchiveerd",
+          "draft": "Concept",
+          "deleted": "Verwijderd"
+        },
+        "archive": {
+          "button": "Archiveren",
+          "title": "\"{name}\" archiveren?",
+          "description": "Het kan niet meer worden gebruikt in nieuwe advertenties. De leads blijven staan. Meta verwijdert geen formulieren.",
+          "confirm": "Formulier archiveren",
+          "done": "Formulier gearchiveerd."
+        },
+        "testLead": {
+          "button": "Testlead versturen",
+          "sent": "Testlead verstuurd. Hij verschijnt zo in Leads, met het label Test.",
+          "view": "Testleads bekijken",
+          "exists": {
+            "title": "Dit formulier heeft al een testlead",
+            "description": "Meta staat één testlead per formulier toe. De oude verwijderen en een nieuwe versturen?",
+            "confirm": "Verwijderen en nieuwe versturen"
+          }
+        },
+        "create": {
+          "title": "Een leadformulier maken",
+          "stepQuestions": "Stap 1 van 2: wat wil je vragen?",
+          "stepAfter": "Stap 2 van 2: privacybeleid en bedankbericht.",
+          "page": "Pagina",
+          "name": "Formuliernaam",
+          "namePlaceholder": "Voorjaarsaanbieding",
+          "questionType": {
+            "FULL_NAME": "Volledige naam",
+            "FIRST_NAME": "Voornaam",
+            "LAST_NAME": "Achternaam",
+            "EMAIL": "E-mail",
+            "PHONE": "Telefoonnummer",
+            "CUSTOM": "Je eigen vraag"
+          },
+          "customLabel": "Vraag",
+          "customOptions": "Antwoorden om uit te kiezen (één per regel, leeg laten voor een getypt antwoord)",
+          "removeQuestion": "Vraag {number} verwijderen",
+          "privacyUrl": "Link naar het privacybeleid",
+          "linkText": "Linktekst",
+          "defaultLinkText": "Privacybeleid",
+          "thankYouTitle": "Titel van het bedankbericht",
+          "defaultThankYouTitle": "Bedankt, je bent klaar.",
+          "thankYouBody": "Bedankbericht (optioneel)",
+          "next": "Volgende",
+          "back": "Terug",
+          "submit": "Formulier maken",
+          "done": "Formulier gemaakt."
         }
       }
     }

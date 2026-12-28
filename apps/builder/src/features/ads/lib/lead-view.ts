@@ -55,6 +55,17 @@ const ERROR_KEY_BY_CODE = {
   adsLeadEndpointExists: "ads.leads.errors.endpointExists",
   adsLeadEndpointNotFound: "ads.leads.errors.endpointNotFound",
   adsLeadIdempotencyKeyReused: "ads.leads.errors.generic",
+  adsLeadFormsPageNotFound: "ads.leads.errors.formsPageNotFound",
+  adsLeadFormNotFound: "ads.leads.errors.formNotFound",
+  adsLeadFormsReconnect: "ads.leads.errors.formsReconnect",
+  adsLeadFormsTermsNotAccepted: "ads.leads.errors.formsTermsNotAccepted",
+  adsLeadFormsRateLimited: "ads.leads.errors.formsRateLimited",
+  adsLeadFormsUnavailable: "ads.leads.errors.formsUnavailable",
+  adsLeadFormInvalid: "ads.leads.errors.formInvalid",
+  adsLeadFormNameExists: "ads.leads.errors.formNameExists",
+  adsLeadFormCreateUnconfirmed: "ads.leads.errors.formCreateUnconfirmed",
+  adsLeadTestLeadExists: "ads.leads.errors.testLeadExists",
+  adsLeadTestLeadNotFound: "ads.leads.errors.testLeadNotFound",
   notFound: "ads.leads.errors.notFound",
 } as const
 
@@ -67,15 +78,17 @@ const isKnownCode = (code: string): code is KnownCode =>
 export const leadErrorCode = (error: unknown): string | undefined =>
   error instanceof ORPCError ? error.code : undefined
 
-/** The translation key for a failed lead call: its own message for a known code, else the generic one. */
-export const leadErrorKey = (
-  error: unknown,
-): (typeof ERROR_KEY_BY_CODE)[KnownCode] | "ads.leads.errors.generic" => {
-  const code = leadErrorCode(error)
-  return code && isKnownCode(code)
+/** The translation key for a lead error code: its own message for a known code, else the generic one. */
+export const leadErrorKeyOfCode = (
+  code: string | undefined,
+): (typeof ERROR_KEY_BY_CODE)[KnownCode] | "ads.leads.errors.generic" =>
+  code && isKnownCode(code)
     ? ERROR_KEY_BY_CODE[code]
     : "ads.leads.errors.generic"
-}
+
+/** The translation key for a failed lead call. */
+export const leadErrorKey = (error: unknown) =>
+  leadErrorKeyOfCode(leadErrorCode(error))
 
 const nextDay = (day: Date) => {
   const next = new Date(day)

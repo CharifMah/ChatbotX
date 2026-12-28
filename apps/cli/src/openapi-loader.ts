@@ -570,6 +570,16 @@ const COMMAND_NAME_OVERRIDES: Readonly<Record<string, string>> = {
     "ads:rotate-lead-form-key",
   "DELETE /v1/ads/lead-webhook-endpoints/{endpointId}":
     "ads:delete-lead-form-address",
+  // Meta lead forms and their test lead.
+  "GET /v1/ads/lead-forms": "ads:list-lead-forms",
+  "GET /v1/ads/lead-forms/{formId}": "ads:get-lead-form",
+  "POST /v1/ads/lead-forms": "ads:create-lead-form",
+  "POST /v1/ads/lead-forms/{formId}/archive": "ads:archive-lead-form",
+  "POST /v1/ads/lead-forms/{formId}/test-lead":
+    "ads:create-lead-form-test-lead",
+  "GET /v1/ads/lead-forms/{formId}/test-lead": "ads:get-lead-form-test-lead",
+  "POST /v1/ads/lead-forms/{formId}/test-lead/{leadId}/delete":
+    "ads:delete-lead-form-test-lead",
 }
 
 export function pathAndMethodToCommandName(

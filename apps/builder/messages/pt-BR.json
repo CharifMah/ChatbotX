@@ -4927,7 +4927,8 @@
         "aria": "Seções de leads",
         "leads": "Leads",
         "automations": "Automações",
-        "google": "Formulários de leads do Google"
+        "google": "Formulários de leads do Google",
+        "forms": "Formulários"
       },
       "filters": {
         "network": "Rede",
@@ -4938,7 +4939,8 @@
         "formPlaceholder": "Qualquer formulário",
         "from": "Enviado a partir de",
         "to": "Enviado até",
-        "clear": "Limpar filtros"
+        "clear": "Limpar filtros",
+        "test": "Somente leads de teste"
       },
       "network": {
         "meta": "Meta",
@@ -5043,7 +5045,18 @@
         "notFound": "Este lead não foi encontrado.",
         "googleNotConnected": "Conecte primeiro uma conta do Google Ads e depois configure os formulários.",
         "endpointExists": "Esta conta do Google Ads já tem um endereço de formulários.",
-        "endpointNotFound": "Endereço de formulários não encontrado."
+        "endpointNotFound": "Endereço de formulários não encontrado.",
+        "formsPageNotFound": "Essa Página do Facebook não está conectada a este espaço de trabalho.",
+        "formNotFound": "Este formulário de leads não foi encontrado na Página.",
+        "formsReconnect": "A Meta não permitiu. Reconecte a Página com as permissões de anúncios de leads e confirme que quem a conectou pode anunciar para a Página.",
+        "formsTermsNotAccepted": "A Página não aceitou os termos de anúncios de leads da Meta. Um administrador da Página precisa aceitá-los; depois tente de novo.",
+        "formsRateLimited": "A Meta está limitando as solicitações desta Página. Tente novamente em alguns minutos.",
+        "formsUnavailable": "A Meta não respondeu. Tente novamente.",
+        "formInvalid": "A Meta recusou o formulário como está preenchido. Verifique as perguntas e o link da política de privacidade.",
+        "formNameExists": "Já existe um formulário com este nome na Página. Escolha outro nome ou arquive esse formulário primeiro.",
+        "formCreateUnconfirmed": "A Meta não confirmou se o formulário foi criado. Atualize a lista antes de tentar de novo.",
+        "testLeadExists": "Este formulário já tem um lead de teste. A Meta permite um por formulário: exclua o antigo primeiro.",
+        "testLeadNotFound": "Esse não é um lead de teste deste formulário."
       },
       "google": {
         "title": "Formulários de leads do Google",
@@ -5082,6 +5095,70 @@
           "title": "Excluir este endereço?",
           "description": "O Google Ads não poderá mais entregar leads aqui. Os leads já recebidos ficam. O Google guarda a cópia por 30 dias e não tenta de novo.",
           "confirm": "Excluir endereço"
+        }
+      },
+      "forms": {
+        "intro": "Os formulários instantâneos das suas Páginas do Facebook conectadas. Os leads deles chegam na aba Leads.",
+        "refresh": "Atualizar",
+        "createButton": "Criar formulário",
+        "noPages": "Conecte uma Página do Facebook para ver e criar os formulários de leads dela.",
+        "loadError": {
+          "title": "Não foi possível carregar os formulários",
+          "body": "Verifique sua conexão e tente novamente."
+        },
+        "leadsCount": "{count, plural, one {# lead} other {# leads}}",
+        "created": "Criado em {date}",
+        "status": {
+          "active": "Ativo",
+          "archived": "Arquivado",
+          "draft": "Rascunho",
+          "deleted": "Excluído"
+        },
+        "archive": {
+          "button": "Arquivar",
+          "title": "Arquivar \"{name}\"?",
+          "description": "Ele não poderá mais ser usado em novos anúncios. Os leads continuam. A Meta não exclui formulários.",
+          "confirm": "Arquivar formulário",
+          "done": "Formulário arquivado."
+        },
+        "testLead": {
+          "button": "Enviar um lead de teste",
+          "sent": "Lead de teste enviado. Ele aparece em Leads em instantes, com a etiqueta Teste.",
+          "view": "Ver leads de teste",
+          "exists": {
+            "title": "Este formulário já tem um lead de teste",
+            "description": "A Meta permite um lead de teste por formulário. Excluir o antigo e enviar um novo?",
+            "confirm": "Excluir e enviar um novo"
+          }
+        },
+        "create": {
+          "title": "Criar um formulário de leads",
+          "stepQuestions": "Etapa 1 de 2: o que você quer perguntar?",
+          "stepAfter": "Etapa 2 de 2: política de privacidade e mensagem de agradecimento.",
+          "page": "Página",
+          "name": "Nome do formulário",
+          "namePlaceholder": "Oferta de primavera",
+          "questionType": {
+            "FULL_NAME": "Nome completo",
+            "FIRST_NAME": "Nome",
+            "LAST_NAME": "Sobrenome",
+            "EMAIL": "E-mail",
+            "PHONE": "Número de telefone",
+            "CUSTOM": "Sua própria pergunta"
+          },
+          "customLabel": "Pergunta",
+          "customOptions": "Respostas para escolher (uma por linha; deixe vazio para resposta digitada)",
+          "removeQuestion": "Remover a pergunta {number}",
+          "privacyUrl": "Link da política de privacidade",
+          "linkText": "Texto do link",
+          "defaultLinkText": "Política de privacidade",
+          "thankYouTitle": "Título de agradecimento",
+          "defaultThankYouTitle": "Obrigado, está tudo certo.",
+          "thankYouBody": "Mensagem de agradecimento (opcional)",
+          "next": "Avançar",
+          "back": "Voltar",
+          "submit": "Criar formulário",
+          "done": "Formulário criado."
         }
       }
     }

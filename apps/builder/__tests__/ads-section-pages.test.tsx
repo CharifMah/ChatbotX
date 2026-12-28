@@ -348,7 +348,7 @@ describe("Leads pages", () => {
       "ads, email and phone, assigned contacts only",
       { ads: true, emailAndPhone: true, onlyAssignedContacts: true },
     ],
-  ])("a member with %s gets the automations table and the Google tab, but no lead data", async (_label, permissions) => {
+  ])("a member with %s gets the automations table, the forms and the Google tab, but no lead data", async (_label, permissions) => {
     asMember(permissions)
 
     const page = html(
@@ -358,7 +358,7 @@ describe("Leads pages", () => {
     expect(page).toContain("data-leads-table")
     expect(page).not.toContain("data-leads-view")
     expect(page).toContain('data-leads-tabs="automations"')
-    expect(page).toContain('data-tab-list="automations,google"')
+    expect(page).toContain('data-tab-list="automations,forms,google"')
   })
 
   test("the Google tab opens the setup for a member with ads, and falls back to automations without", async () => {

@@ -5216,7 +5216,8 @@
         "aria": "Các mục Lead",
         "leads": "Lead",
         "automations": "Tự động hóa",
-        "google": "Biểu mẫu khách hàng tiềm năng Google"
+        "google": "Biểu mẫu khách hàng tiềm năng Google",
+        "forms": "Biểu mẫu"
       },
       "filters": {
         "network": "Mạng",
@@ -5227,7 +5228,8 @@
         "formPlaceholder": "Mọi biểu mẫu",
         "from": "Gửi từ",
         "to": "Gửi đến",
-        "clear": "Xóa bộ lọc"
+        "clear": "Xóa bộ lọc",
+        "test": "Chỉ lead thử nghiệm"
       },
       "network": {
         "meta": "Meta",
@@ -5332,7 +5334,18 @@
         "notFound": "Không tìm thấy lead này.",
         "googleNotConnected": "Hãy kết nối tài khoản Google Ads trước, rồi mới thiết lập biểu mẫu.",
         "endpointExists": "Tài khoản Google Ads này đã có địa chỉ nhận biểu mẫu.",
-        "endpointNotFound": "Không tìm thấy địa chỉ nhận biểu mẫu này."
+        "endpointNotFound": "Không tìm thấy địa chỉ nhận biểu mẫu này.",
+        "formsPageNotFound": "Trang Facebook đó chưa được kết nối với không gian làm việc này.",
+        "formNotFound": "Không tìm thấy biểu mẫu lead này trên Trang.",
+        "formsReconnect": "Meta không cho phép. Hãy kết nối lại Trang với quyền quảng cáo lead và đảm bảo người đã kết nối được phép quảng cáo cho Trang.",
+        "formsTermsNotAccepted": "Trang chưa chấp nhận điều khoản quảng cáo lead của Meta. Quản trị viên Trang cần chấp nhận, sau đó thử lại.",
+        "formsRateLimited": "Meta đang giới hạn yêu cầu cho Trang này. Hãy thử lại sau vài phút.",
+        "formsUnavailable": "Meta không phản hồi. Hãy thử lại.",
+        "formInvalid": "Meta từ chối biểu mẫu như đã điền. Hãy kiểm tra các câu hỏi và liên kết chính sách quyền riêng tư.",
+        "formNameExists": "Trang đã có biểu mẫu cùng tên. Hãy chọn tên khác hoặc lưu trữ biểu mẫu đó trước.",
+        "formCreateUnconfirmed": "Meta chưa xác nhận biểu mẫu đã được tạo hay chưa. Hãy làm mới danh sách trước khi thử lại.",
+        "testLeadExists": "Biểu mẫu này đã có lead thử nghiệm. Meta chỉ cho phép một lead mỗi biểu mẫu: hãy xóa lead cũ trước.",
+        "testLeadNotFound": "Đó không phải lead thử nghiệm của biểu mẫu này."
       },
       "google": {
         "title": "Biểu mẫu khách hàng tiềm năng Google",
@@ -5371,6 +5384,70 @@
           "title": "Xóa địa chỉ này?",
           "description": "Google Ads sẽ không gửi được khách hàng về đây nữa. Khách hàng đã nhận vẫn còn. Google giữ bản sao 30 ngày và không gửi lại.",
           "confirm": "Xóa địa chỉ"
+        }
+      },
+      "forms": {
+        "intro": "Các biểu mẫu tức thì của những Trang Facebook đã kết nối. Lead từ đó sẽ về tab Lead.",
+        "refresh": "Làm mới",
+        "createButton": "Tạo biểu mẫu",
+        "noPages": "Kết nối một Trang Facebook để xem và tạo biểu mẫu lead của Trang.",
+        "loadError": {
+          "title": "Không tải được biểu mẫu",
+          "body": "Hãy kiểm tra kết nối và thử lại."
+        },
+        "leadsCount": "{count, plural, one {# lead} other {# lead}}",
+        "created": "Tạo ngày {date}",
+        "status": {
+          "active": "Đang hoạt động",
+          "archived": "Đã lưu trữ",
+          "draft": "Bản nháp",
+          "deleted": "Đã xóa"
+        },
+        "archive": {
+          "button": "Lưu trữ",
+          "title": "Lưu trữ \"{name}\"?",
+          "description": "Biểu mẫu sẽ không thể dùng cho quảng cáo mới. Lead của biểu mẫu vẫn còn. Meta không xóa biểu mẫu.",
+          "confirm": "Lưu trữ biểu mẫu",
+          "done": "Đã lưu trữ biểu mẫu."
+        },
+        "testLead": {
+          "button": "Gửi lead thử nghiệm",
+          "sent": "Đã gửi lead thử nghiệm. Lead sẽ hiện trong Lead sau giây lát, gắn nhãn Thử nghiệm.",
+          "view": "Xem lead thử nghiệm",
+          "exists": {
+            "title": "Biểu mẫu này đã có lead thử nghiệm",
+            "description": "Meta chỉ cho phép một lead thử nghiệm mỗi biểu mẫu. Xóa lead cũ và gửi lead mới?",
+            "confirm": "Xóa và gửi lead mới"
+          }
+        },
+        "create": {
+          "title": "Tạo biểu mẫu lead",
+          "stepQuestions": "Bước 1/2: bạn muốn hỏi gì?",
+          "stepAfter": "Bước 2/2: chính sách quyền riêng tư và lời cảm ơn.",
+          "page": "Trang",
+          "name": "Tên biểu mẫu",
+          "namePlaceholder": "Ưu đãi mùa xuân",
+          "questionType": {
+            "FULL_NAME": "Họ và tên",
+            "FIRST_NAME": "Tên",
+            "LAST_NAME": "Họ",
+            "EMAIL": "Email",
+            "PHONE": "Số điện thoại",
+            "CUSTOM": "Câu hỏi riêng của bạn"
+          },
+          "customLabel": "Câu hỏi",
+          "customOptions": "Các câu trả lời để chọn (mỗi dòng một câu, để trống nếu muốn nhập tự do)",
+          "removeQuestion": "Xóa câu hỏi {number}",
+          "privacyUrl": "Liên kết chính sách quyền riêng tư",
+          "linkText": "Văn bản liên kết",
+          "defaultLinkText": "Chính sách quyền riêng tư",
+          "thankYouTitle": "Tiêu đề lời cảm ơn",
+          "defaultThankYouTitle": "Cảm ơn bạn, mọi thứ đã xong.",
+          "thankYouBody": "Lời cảm ơn (không bắt buộc)",
+          "next": "Tiếp theo",
+          "back": "Quay lại",
+          "submit": "Tạo biểu mẫu",
+          "done": "Đã tạo biểu mẫu."
         }
       }
     }

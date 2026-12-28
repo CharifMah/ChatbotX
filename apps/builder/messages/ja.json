@@ -4927,7 +4927,8 @@
         "aria": "リードのセクション",
         "leads": "リード",
         "automations": "自動化",
-        "google": "Google リードフォーム"
+        "google": "Google リードフォーム",
+        "forms": "フォーム"
       },
       "filters": {
         "network": "ネットワーク",
@@ -4938,7 +4939,8 @@
         "formPlaceholder": "すべてのフォーム",
         "from": "送信日（開始）",
         "to": "送信日（終了）",
-        "clear": "フィルターをクリア"
+        "clear": "フィルターをクリア",
+        "test": "テストリードのみ"
       },
       "network": {
         "meta": "Meta",
@@ -5043,7 +5045,18 @@
         "notFound": "このリードが見つかりません。",
         "googleNotConnected": "まず Google 広告アカウントを接続してから、フォームを設定してください。",
         "endpointExists": "この Google 広告アカウントにはすでにリードフォームのアドレスがあります。",
-        "endpointNotFound": "リードフォームのアドレスが見つかりません。"
+        "endpointNotFound": "リードフォームのアドレスが見つかりません。",
+        "formsPageNotFound": "その Facebook ページはこのワークスペースに接続されていません。",
+        "formNotFound": "このリードフォームはページに見つかりませんでした。",
+        "formsReconnect": "Meta が許可しませんでした。リード広告の権限でページを再接続し、接続した人がそのページの広告を出せることを確認してください。",
+        "formsTermsNotAccepted": "ページが Meta のリード広告の規約に同意していません。ページ管理者が同意してから、もう一度お試しください。",
+        "formsRateLimited": "Meta がこのページへのリクエストを制限しています。数分後にもう一度お試しください。",
+        "formsUnavailable": "Meta から応答がありませんでした。もう一度お試しください。",
+        "formInvalid": "Meta が入力されたフォームを受け付けませんでした。質問とプライバシーポリシーのリンクを確認してください。",
+        "formNameExists": "この名前のフォームはページにすでにあります。別の名前にするか、先にそのフォームをアーカイブしてください。",
+        "formCreateUnconfirmed": "Meta がフォームの作成を確認できませんでした。もう一度試す前に一覧を更新してください。",
+        "testLeadExists": "このフォームにはすでにテストリードがあります。Meta ではフォームごとに 1 件までです。先に古いものを削除してください。",
+        "testLeadNotFound": "これはこのフォームのテストリードではありません。"
       },
       "google": {
         "title": "Google リードフォーム",
@@ -5082,6 +5095,70 @@
           "title": "このアドレスを削除しますか？",
           "description": "Google 広告はここにリードを配信できなくなります。受信済みのリードは残ります。Google はコピーを 30 日間保持し、再送しません。",
           "confirm": "アドレスを削除"
+        }
+      },
+      "forms": {
+        "intro": "接続済みの Facebook ページのインスタントフォームです。そのリードは「リード」タブに届きます。",
+        "refresh": "更新",
+        "createButton": "フォームを作成",
+        "noPages": "Facebook ページを接続すると、そのリードフォームを表示・作成できます。",
+        "loadError": {
+          "title": "フォームを読み込めませんでした",
+          "body": "接続を確認して、もう一度お試しください。"
+        },
+        "leadsCount": "{count, plural, one {# 件のリード} other {# 件のリード}}",
+        "created": "作成日: {date}",
+        "status": {
+          "active": "有効",
+          "archived": "アーカイブ済み",
+          "draft": "下書き",
+          "deleted": "削除済み"
+        },
+        "archive": {
+          "button": "アーカイブ",
+          "title": "「{name}」をアーカイブしますか？",
+          "description": "新しい広告では使えなくなります。リードは残ります。Meta はフォームを削除しません。",
+          "confirm": "フォームをアーカイブ",
+          "done": "フォームをアーカイブしました。"
+        },
+        "testLead": {
+          "button": "テストリードを送信",
+          "sent": "テストリードを送信しました。まもなく「リード」に「テスト」ラベル付きで表示されます。",
+          "view": "テストリードを表示",
+          "exists": {
+            "title": "このフォームにはすでにテストリードがあります",
+            "description": "Meta ではフォームごとにテストリードは 1 件までです。古いものを削除して新しく送信しますか？",
+            "confirm": "削除して新しく送信"
+          }
+        },
+        "create": {
+          "title": "リードフォームを作成",
+          "stepQuestions": "ステップ 1/2: 何を質問しますか？",
+          "stepAfter": "ステップ 2/2: プライバシーポリシーとお礼メッセージ。",
+          "page": "ページ",
+          "name": "フォーム名",
+          "namePlaceholder": "春のキャンペーン",
+          "questionType": {
+            "FULL_NAME": "氏名",
+            "FIRST_NAME": "名",
+            "LAST_NAME": "姓",
+            "EMAIL": "メールアドレス",
+            "PHONE": "電話番号",
+            "CUSTOM": "独自の質問"
+          },
+          "customLabel": "質問",
+          "customOptions": "選択肢（1 行に 1 つ。空欄にすると自由入力になります）",
+          "removeQuestion": "質問 {number} を削除",
+          "privacyUrl": "プライバシーポリシーのリンク",
+          "linkText": "リンクのテキスト",
+          "defaultLinkText": "プライバシーポリシー",
+          "thankYouTitle": "お礼のタイトル",
+          "defaultThankYouTitle": "ありがとうございます。登録が完了しました。",
+          "thankYouBody": "お礼メッセージ（任意）",
+          "next": "次へ",
+          "back": "戻る",
+          "submit": "フォームを作成",
+          "done": "フォームを作成しました。"
         }
       }
     }

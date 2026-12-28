@@ -5912,7 +5912,8 @@
         "aria": "Potensial müştəri bölmələri",
         "leads": "Potensial müştərilər",
         "automations": "Avtomatlaşdırmalar",
-        "google": "Google lead formaları"
+        "google": "Google lead formaları",
+        "forms": "Formalar"
       },
       "filters": {
         "network": "Şəbəkə",
@@ -5923,7 +5924,8 @@
         "formPlaceholder": "İstənilən forma",
         "from": "Göndərilmə tarixi (başlanğıc)",
         "to": "Göndərilmə tarixi (son)",
-        "clear": "Filtrləri təmizlə"
+        "clear": "Filtrləri təmizlə",
+        "test": "Yalnız test potensial müştərilər"
       },
       "network": {
         "meta": "Meta",
@@ -6028,7 +6030,18 @@
         "notFound": "Bu potensial müştəri tapılmadı.",
         "googleNotConnected": "Əvvəlcə Google Ads hesabını qoşun, sonra formaları qurun.",
         "endpointExists": "Bu Google Ads hesabında artıq forma ünvanı var.",
-        "endpointNotFound": "Forma ünvanı tapılmadı."
+        "endpointNotFound": "Forma ünvanı tapılmadı.",
+        "formsPageNotFound": "Bu Facebook Səhifəsi bu iş sahəsinə qoşulmayıb.",
+        "formNotFound": "Bu lead forması Səhifədə tapılmadı.",
+        "formsReconnect": "Meta buna icazə vermədi. Səhifəni lead reklamları icazələri ilə yenidən qoşun və onu qoşan şəxsin Səhifə üçün reklam verə bildiyinə əmin olun.",
+        "formsTermsNotAccepted": "Səhifə Metanın lead reklamları şərtlərini qəbul etməyib. Səhifə admini onları qəbul etməlidir, sonra yenidən cəhd edin.",
+        "formsRateLimited": "Meta bu Səhifə üçün sorğuları məhdudlaşdırır. Bir neçə dəqiqədən sonra yenidən cəhd edin.",
+        "formsUnavailable": "Meta cavab vermədi. Yenidən cəhd edin.",
+        "formInvalid": "Meta formanı doldurulduğu kimi rədd etdi. Suallara və məxfilik siyasəti linkinə baxın.",
+        "formNameExists": "Səhifədə bu adda forma artıq var. Başqa ad seçin və ya əvvəlcə həmin formanı arxivləyin.",
+        "formCreateUnconfirmed": "Meta formanın yaradılıb-yaradılmadığını təsdiqləmədi. Yenidən cəhd etməzdən əvvəl siyahını yeniləyin.",
+        "testLeadExists": "Bu formada artıq test potensial müştəri var. Meta hər forma üçün birinə icazə verir: əvvəlcə köhnəsini silin.",
+        "testLeadNotFound": "Bu, bu formanın test potensial müştərisi deyil."
       },
       "google": {
         "title": "Google lead formaları",
@@ -6067,6 +6080,70 @@
           "title": "Bu ünvan silinsin?",
           "description": "Google Ads artıq buraya lead çatdıra bilməz. Artıq alınmış lead-lər qalır. Google nüsxəni 30 gün saxlayır və təkrar cəhd etmir.",
           "confirm": "Ünvanı sil"
+        }
+      },
+      "forms": {
+        "intro": "Qoşulmuş Facebook Səhifələrinizin ani formaları. Onlardan gələn potensial müştərilər Potensial müştərilər sekməsinə düşür.",
+        "refresh": "Yenilə",
+        "createButton": "Forma yarat",
+        "noPages": "Potensial müştəri formalarını görmək və yaratmaq üçün Facebook Səhifəsi qoşun.",
+        "loadError": {
+          "title": "Formalar yüklənmədi",
+          "body": "Bağlantınızı yoxlayın və yenidən cəhd edin."
+        },
+        "leadsCount": "{count, plural, one {# potensial müştəri} other {# potensial müştəri}}",
+        "created": "Yaradılıb: {date}",
+        "status": {
+          "active": "Aktiv",
+          "archived": "Arxivləşdirilib",
+          "draft": "Qaralama",
+          "deleted": "Silinib"
+        },
+        "archive": {
+          "button": "Arxivlə",
+          "title": "\"{name}\" arxivlənsin?",
+          "description": "Artıq yeni reklamlarda istifadə oluna bilməz. Potensial müştərilər qalır. Meta formaları silmir.",
+          "confirm": "Formanı arxivlə",
+          "done": "Forma arxivləndi."
+        },
+        "testLead": {
+          "button": "Test potensial müştəri göndər",
+          "sent": "Test potensial müştəri göndərildi. Bir azdan Potensial müştərilərdə Test etiketi ilə görünəcək.",
+          "view": "Test potensial müştərilərə bax",
+          "exists": {
+            "title": "Bu formada artıq test potensial müştəri var",
+            "description": "Meta hər forma üçün bir test potensial müştəriyə icazə verir. Köhnəsi silinib yenisi göndərilsin?",
+            "confirm": "Sil və yenisini göndər"
+          }
+        },
+        "create": {
+          "title": "Lead forması yarat",
+          "stepQuestions": "Addım 1/2: nə soruşmaq istəyirsiniz?",
+          "stepAfter": "Addım 2/2: məxfilik siyasəti və təşəkkür mesajı.",
+          "page": "Səhifə",
+          "name": "Forma adı",
+          "namePlaceholder": "Yaz təklifi",
+          "questionType": {
+            "FULL_NAME": "Ad və soyad",
+            "FIRST_NAME": "Ad",
+            "LAST_NAME": "Soyad",
+            "EMAIL": "E-poçt",
+            "PHONE": "Telefon nömrəsi",
+            "CUSTOM": "Öz sualınız"
+          },
+          "customLabel": "Sual",
+          "customOptions": "Seçiləcək cavablar (hər sətirdə biri, yazılı cavab üçün boş buraxın)",
+          "removeQuestion": "{number}-ci sualı sil",
+          "privacyUrl": "Məxfilik siyasəti linki",
+          "linkText": "Link mətni",
+          "defaultLinkText": "Məxfilik siyasəti",
+          "thankYouTitle": "Təşəkkür başlığı",
+          "defaultThankYouTitle": "Təşəkkürlər, hər şey hazırdır.",
+          "thankYouBody": "Təşəkkür mesajı (könüllü)",
+          "next": "Növbəti",
+          "back": "Geri",
+          "submit": "Formanı yarat",
+          "done": "Forma yaradıldı."
         }
       }
     }
