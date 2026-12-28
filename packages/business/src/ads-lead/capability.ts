@@ -4,7 +4,11 @@ import type { AdsLeadCapabilities } from "@chatbotx.io/database/partials"
 import { adsLeadRolloutRepository } from "@chatbotx.io/database/repositories/ads-lead"
 import { logger } from "../logger"
 import { adsLeadException } from "./errors"
-import { ADS_LEAD_FEATURES_FLOOR, ADS_LEAD_PROTOCOL } from "./protocol"
+import {
+  ADS_LEAD_FEATURES_FLOOR,
+  ADS_LEAD_GOOGLE_FLOOR,
+  ADS_LEAD_PROTOCOL,
+} from "./protocol"
 
 /**
  * Whether this build may use a capability: the rollout row is read `FOR SHARE` in the caller's
@@ -39,5 +43,12 @@ export const assertLeadCapability = async (
 export const ensureLeadFeaturesFloor = async (): Promise<void> => {
   await db.transaction((tx) =>
     adsLeadRolloutRepository.advanceCapabilities(tx, ADS_LEAD_FEATURES_FLOOR),
+  )
+}
+
+/** Raises the floors before the first Google lead receipt is stored (same rules as `ensureLeadFeaturesFloor`). */
+export const ensureGoogleLeadFloor = async (): Promise<void> => {
+  await db.transaction((tx) =>
+    adsLeadRolloutRepository.advanceCapabilities(tx, ADS_LEAD_GOOGLE_FLOOR),
   )
 }

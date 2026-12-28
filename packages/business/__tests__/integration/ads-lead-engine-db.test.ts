@@ -56,6 +56,7 @@ const route = {
 
 describe.skipIf(!throwaway)("ads lead engine (production paths)", async () => {
   const { db, sql } = await import("@chatbotx.io/database/client")
+  const { ADS_LEAD_PROTOCOL } = await import("../../src/ads-lead/protocol")
   const { facebookLeadAdsLeadService } = await import(
     "../../src/facebook-lead-ads-automation/service"
   )
@@ -630,7 +631,7 @@ describe.skipIf(!throwaway)("ads lead engine (production paths)", async () => {
     test("the processing floor of the rollout refuses a process that speaks an older protocol", async () => {
       const { id } = await receipt()
       await setRollout(
-        sql`"capabilities" = '{"receiptAcceptance":1,"processing":4,"maintenance":1}'::jsonb`,
+        sql`"capabilities" = jsonb_build_object('receiptAcceptance', 1, 'processing', ${ADS_LEAD_PROTOCOL + 1}::int, 'maintenance', 1)`,
       )
 
       await expect(adsLeadReceiptService.claim(id)).resolves.toEqual({

@@ -563,6 +563,13 @@ const COMMAND_NAME_OVERRIDES: Readonly<Record<string, string>> = {
   "GET /v1/ads/leads/exports/{exportId}": "ads:get-lead-export",
   "GET /v1/ads/leads/exports/{exportId}/download": "ads:download-lead-export",
   "POST /v1/ads/leads/recover": "ads:recover-leads",
+  // Google lead form addresses.
+  "GET /v1/ads/lead-webhook-endpoints": "ads:list-lead-form-addresses",
+  "POST /v1/ads/lead-webhook-endpoints": "ads:create-lead-form-address",
+  "POST /v1/ads/lead-webhook-endpoints/{endpointId}/rotate-key":
+    "ads:rotate-lead-form-key",
+  "DELETE /v1/ads/lead-webhook-endpoints/{endpointId}":
+    "ads:delete-lead-form-address",
 }
 
 export function pathAndMethodToCommandName(

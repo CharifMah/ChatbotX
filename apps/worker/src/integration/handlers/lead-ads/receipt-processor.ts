@@ -11,6 +11,7 @@ import {
   adsLeadReceiptService,
   type ReceiptLease,
 } from "@chatbotx.io/business/ads-lead/receipt-processing"
+import { GOOGLE_LEAD_NETWORK } from "@chatbotx.io/business/ads-lead/webhook-endpoint"
 import {
   contactSources,
   type FacebookLeadFieldMapping,
@@ -37,6 +38,7 @@ import {
   resolveFormName,
 } from "./lead-fields"
 import { assertStampMatchesBinding } from "./receipt"
+import { runGoogleReceipt } from "./receipt-google"
 
 const LEASE_RENEW_INTERVAL_MS = 60_000
 /** After this many failed mappings (about three days with the backoff) a lead that still lacks a field is kept as it is: the data is never lost, but a field that can never be applied must not hold a drain forever. */
@@ -137,7 +139,7 @@ const resolvePage = async (lease: ReceiptLease): Promise<Page | null> => {
   return page
 }
 
-const runReceipt = async (lease: ReceiptLease): Promise<void> => {
+const runMetaReceipt = async (lease: ReceiptLease): Promise<void> => {
   const page = await resolvePage(lease)
   const route = lease.route
   if (!(page && route)) {
@@ -284,6 +286,21 @@ const runReceipt = async (lease: ReceiptLease): Promise<void> => {
     formName,
     incompleteReason: failedField ? `mapping:${failedField}` : undefined,
   })
+}
+
+/** How each network's receipt is processed; Meta reads the lead from the Page, Google delivered it whole. */
+const receiptRunners: Record<string, (lease: ReceiptLease) => Promise<void>> = {
+  [LEGACY_LEAD_NETWORK]: runMetaReceipt,
+  [GOOGLE_LEAD_NETWORK]: runGoogleReceipt,
+}
+
+const runReceipt = async (lease: ReceiptLease): Promise<void> => {
+  const run = receiptRunners[lease.network]
+  if (!run) {
+    await adsLeadReceiptService.markPermanent(lease, "unknownNetwork")
+    return
+  }
+  await run(lease)
 }
 
 /**

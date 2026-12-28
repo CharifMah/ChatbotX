@@ -1723,7 +1723,8 @@
       "tabs": {
         "aria": "Secțiuni Lead-uri",
         "leads": "Lead-uri",
-        "automations": "Automatizări"
+        "automations": "Automatizări",
+        "google": "Formulare de lead Google"
       },
       "filters": {
         "network": "Rețea",
@@ -1738,7 +1739,8 @@
       },
       "network": {
         "meta": "Meta",
-        "none": "Conversație"
+        "none": "Conversație",
+        "google": "Google"
       },
       "status": {
         "new": "Nou",
@@ -1835,7 +1837,49 @@
         "recoveryCoolingDown": "Lead-urile au fost verificate acum un moment. Încearcă din nou peste un minut.",
         "exportNotReady": "Fișierul nu este gata sau nu mai este disponibil.",
         "capabilityRefused": "Acest server se actualizează. Încearcă din nou peste câteva minute.",
-        "notFound": "Acest lead nu a fost găsit."
+        "notFound": "Acest lead nu a fost găsit.",
+        "googleNotConnected": "Conectează mai întâi un cont Google Ads, apoi configurează formularele.",
+        "endpointExists": "Acest cont Google Ads are deja o adresă pentru formulare.",
+        "endpointNotFound": "Adresa pentru formulare nu a fost găsită."
+      },
+      "google": {
+        "title": "Formulare de lead Google",
+        "intro": "Lead-urile din formularele tale Google Ads ajung aici singure după ce Google Ads cunoaște această adresă. Creează adresa și lipește-o în formularul tău din Google Ads.",
+        "account": "Cont Google Ads: {account}",
+        "create": "Creează adresa",
+        "urlLabel": "URL webhook",
+        "keyLabel": "Cheie",
+        "keyOnce": "Copiază cheia acum. Este afișată doar o dată. Dacă o pierzi, creează una nouă.",
+        "keyHidden": "Cheie care se termină în {hint}. Nu mai este afișată.",
+        "previousKey": "Cheia anterioară funcționează încă până la {time}.",
+        "deleted": "Adresa a fost ștearsă",
+        "loadError": {
+          "title": "Adresa nu a putut fi încărcată",
+          "body": "Ceva nu a mers la citire. Nu s-a schimbat nimic."
+        },
+        "steps": {
+          "url": "În Google Ads, deschide formularul și alege opțiunea webhook. Lipește URL-ul de mai jos.",
+          "key": "Lipește cheia în câmpul de cheie al aceluiași formular.",
+          "test": "Apasă \"Send test data\" în Google Ads. Lead-ul de test apare aici."
+        },
+        "status": {
+          "waiting": "Se așteaptă datele de test de la Google Ads...",
+          "testReceived": "Lead de test primit la {time}",
+          "testHidden": "Lead-urile de test sunt marcate Test și rămân în afara listei și a totalurilor.",
+          "lastDelivery": "Ultima livrare de la Google Ads: {time}"
+        },
+        "rotate": {
+          "button": "Creează o cheie nouă",
+          "title": "Creezi o cheie nouă?",
+          "description": "URL-ul rămâne același. Lipește cheia nouă în formularele tale din Google Ads. Cheia veche mai funcționează 24 de ore, deci niciun lead nu se pierde între timp.",
+          "confirm": "Creează cheia"
+        },
+        "delete": {
+          "button": "Șterge adresa",
+          "title": "Ștergi această adresă?",
+          "description": "Google Ads nu mai poate livra lead-uri aici. Lead-urile deja primite rămân. Google își păstrează copia 30 de zile și nu mai încearcă.",
+          "confirm": "Șterge adresa"
+        }
       }
     }
   },

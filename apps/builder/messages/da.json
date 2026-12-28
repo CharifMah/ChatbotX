@@ -4926,7 +4926,8 @@
       "tabs": {
         "aria": "Afsnit om leads",
         "leads": "Leads",
-        "automations": "Automatiseringer"
+        "automations": "Automatiseringer",
+        "google": "Googles leadformularer"
       },
       "filters": {
         "network": "Netværk",
@@ -4941,7 +4942,8 @@
       },
       "network": {
         "meta": "Meta",
-        "none": "Samtale"
+        "none": "Samtale",
+        "google": "Google"
       },
       "status": {
         "new": "Ny",
@@ -5038,7 +5040,49 @@
         "recoveryCoolingDown": "Leads blev tjekket for et øjeblik siden. Prøv igen om et minut.",
         "exportNotReady": "Filen er ikke klar eller er ikke længere tilgængelig.",
         "capabilityRefused": "Denne server opdateres. Prøv igen om nogle minutter.",
-        "notFound": "Dette lead blev ikke fundet."
+        "notFound": "Dette lead blev ikke fundet.",
+        "googleNotConnected": "Tilslut først en Google Ads-konto, og opsæt derefter formularerne.",
+        "endpointExists": "Denne Google Ads-konto har allerede en adresse til leadformularer.",
+        "endpointNotFound": "Adressen til leadformularer blev ikke fundet."
+      },
+      "google": {
+        "title": "Googles leadformularer",
+        "intro": "Leads fra dine Google Ads-leadformularer ankommer her af sig selv, når Google Ads kender denne adresse. Opret adressen, og indsæt den i din leadformular i Google Ads.",
+        "account": "Google Ads-konto: {account}",
+        "create": "Opret adressen",
+        "urlLabel": "Webhook-URL",
+        "keyLabel": "Nøgle",
+        "keyOnce": "Kopiér nøglen nu. Den vises kun denne ene gang. Mister du den, så opret en ny.",
+        "keyHidden": "Nøgle der ender på {hint}. Den vises ikke igen.",
+        "previousKey": "Den tidligere nøgle virker stadig indtil {time}.",
+        "deleted": "Adressen er slettet",
+        "loadError": {
+          "title": "Adressen kunne ikke indlæses",
+          "body": "Noget gik galt under læsningen. Intet blev ændret."
+        },
+        "steps": {
+          "url": "Åbn din leadformular i Google Ads, og vælg webhook-indstillingen. Indsæt URL'en nedenfor.",
+          "key": "Indsæt nøglen i nøglefeltet i samme formular.",
+          "test": "Tryk på \"Send test data\" i Google Ads. Testleadet vises her."
+        },
+        "status": {
+          "waiting": "Venter på testdata fra Google Ads...",
+          "testReceived": "Testlead modtaget {time}",
+          "testHidden": "Testleads er markeret som Test og holdes uden for listen og optællingerne.",
+          "lastDelivery": "Seneste levering fra Google Ads: {time}"
+        },
+        "rotate": {
+          "button": "Opret ny nøgle",
+          "title": "Opret en ny nøgle?",
+          "description": "URL'en forbliver den samme. Indsæt den nye nøgle i dine formularer i Google Ads. Den gamle nøgle virker i 24 timer endnu, så intet lead går tabt imens.",
+          "confirm": "Opret nøgle"
+        },
+        "delete": {
+          "button": "Slet adresse",
+          "title": "Slet denne adresse?",
+          "description": "Google Ads kan ikke længere levere leads hertil. Allerede modtagne leads bliver. Google gemmer sin kopi i 30 dage og prøver ikke igen.",
+          "confirm": "Slet adresse"
+        }
       }
     }
   },

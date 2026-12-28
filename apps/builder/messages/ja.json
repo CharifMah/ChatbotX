@@ -4926,7 +4926,8 @@
       "tabs": {
         "aria": "リードのセクション",
         "leads": "リード",
-        "automations": "自動化"
+        "automations": "自動化",
+        "google": "Google リードフォーム"
       },
       "filters": {
         "network": "ネットワーク",
@@ -4941,7 +4942,8 @@
       },
       "network": {
         "meta": "Meta",
-        "none": "会話"
+        "none": "会話",
+        "google": "Google"
       },
       "status": {
         "new": "新規",
@@ -5038,7 +5040,49 @@
         "recoveryCoolingDown": "リードは先ほど確認されました。1分後にもう一度お試しください。",
         "exportNotReady": "ファイルの準備ができていないか、利用できなくなりました。",
         "capabilityRefused": "このサーバーは更新中です。数分後にもう一度お試しください。",
-        "notFound": "このリードが見つかりません。"
+        "notFound": "このリードが見つかりません。",
+        "googleNotConnected": "まず Google 広告アカウントを接続してから、フォームを設定してください。",
+        "endpointExists": "この Google 広告アカウントにはすでにリードフォームのアドレスがあります。",
+        "endpointNotFound": "リードフォームのアドレスが見つかりません。"
+      },
+      "google": {
+        "title": "Google リードフォーム",
+        "intro": "Google 広告がこのアドレスを認識すると、リードフォームのリードが自動でここに届きます。アドレスを作成し、Google 広告のリードフォームに貼り付けてください。",
+        "account": "Google 広告アカウント: {account}",
+        "create": "アドレスを作成",
+        "urlLabel": "Webhook URL",
+        "keyLabel": "キー",
+        "keyOnce": "今すぐキーをコピーしてください。表示されるのは今回だけです。紛失した場合は新しいキーを作成してください。",
+        "keyHidden": "{hint} で終わるキー。再表示されません。",
+        "previousKey": "以前のキーは {time} まで使えます。",
+        "deleted": "アドレスを削除しました",
+        "loadError": {
+          "title": "アドレスを読み込めませんでした",
+          "body": "読み込み中に問題が発生しました。変更はありません。"
+        },
+        "steps": {
+          "url": "Google 広告でリードフォームを開き、Webhook のオプションを選びます。下の URL を貼り付けてください。",
+          "key": "同じフォームのキー欄にキーを貼り付けてください。",
+          "test": "Google 広告で「Send test data」を押します。テストリードがここに表示されます。"
+        },
+        "status": {
+          "waiting": "Google 広告からのテストデータを待っています...",
+          "testReceived": "{time} にテストリードを受信しました",
+          "testHidden": "テストリードは「テスト」と表示され、一覧と集計には含まれません。",
+          "lastDelivery": "Google 広告からの最新の配信: {time}"
+        },
+        "rotate": {
+          "button": "新しいキーを作成",
+          "title": "新しいキーを作成しますか？",
+          "description": "URL は変わりません。新しいキーを Google 広告のフォームに貼り付けてください。古いキーは 24 時間使えるため、その間にリードが失われることはありません。",
+          "confirm": "キーを作成"
+        },
+        "delete": {
+          "button": "アドレスを削除",
+          "title": "このアドレスを削除しますか？",
+          "description": "Google 広告はここにリードを配信できなくなります。受信済みのリードは残ります。Google はコピーを 30 日間保持し、再送しません。",
+          "confirm": "アドレスを削除"
+        }
       }
     }
   },

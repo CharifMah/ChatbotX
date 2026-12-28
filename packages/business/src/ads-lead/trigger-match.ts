@@ -10,6 +10,7 @@ type LeadReceivedEvent = {
   adNetwork?: string | null
   formId?: string | null
   adId?: string | null
+  adAccountId?: string | null
 }
 
 const OWNED_NETWORKS: readonly string[] = ["meta", "tiktok"]
@@ -45,6 +46,10 @@ export const leadMatchesTriggerCondition = async (input: {
   }
   if (!pinned.adAccountId) {
     return true
+  }
+  // A network that names the lead's account itself (Google) is matched on it directly.
+  if (event.adAccountId) {
+    return event.adAccountId === pinned.adAccountId
   }
   const { adId, adNetwork } = event
   if (!(adId && adNetwork && isOwnedNetwork(adNetwork))) {

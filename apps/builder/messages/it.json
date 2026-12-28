@@ -4926,7 +4926,8 @@
       "tabs": {
         "aria": "Sezioni dei lead",
         "leads": "Lead",
-        "automations": "Automazioni"
+        "automations": "Automazioni",
+        "google": "Moduli lead di Google"
       },
       "filters": {
         "network": "Rete",
@@ -4941,7 +4942,8 @@
       },
       "network": {
         "meta": "Meta",
-        "none": "Conversazione"
+        "none": "Conversazione",
+        "google": "Google"
       },
       "status": {
         "new": "Nuovo",
@@ -5038,7 +5040,49 @@
         "recoveryCoolingDown": "I lead sono stati controllati poco fa. Riprova tra un minuto.",
         "exportNotReady": "Il file non è pronto oppure non è più disponibile.",
         "capabilityRefused": "Questo server è in fase di aggiornamento. Riprova tra qualche minuto.",
-        "notFound": "Questo lead non è stato trovato."
+        "notFound": "Questo lead non è stato trovato.",
+        "googleNotConnected": "Collega prima un account Google Ads, poi configura i moduli.",
+        "endpointExists": "Questo account Google Ads ha già un indirizzo per i moduli lead.",
+        "endpointNotFound": "Indirizzo dei moduli lead non trovato."
+      },
+      "google": {
+        "title": "Moduli lead di Google",
+        "intro": "I lead dei tuoi moduli Google Ads arrivano qui da soli quando Google Ads conosce questo indirizzo. Crea l'indirizzo e incollalo nel tuo modulo in Google Ads.",
+        "account": "Account Google Ads: {account}",
+        "create": "Crea l'indirizzo",
+        "urlLabel": "URL del webhook",
+        "keyLabel": "Chiave",
+        "keyOnce": "Copia la chiave adesso. Viene mostrata solo questa volta. Se la perdi, creane una nuova.",
+        "keyHidden": "Chiave che termina con {hint}. Non viene più mostrata.",
+        "previousKey": "La chiave precedente funziona ancora fino a {time}.",
+        "deleted": "Indirizzo eliminato",
+        "loadError": {
+          "title": "Impossibile caricare l'indirizzo",
+          "body": "Qualcosa è andato storto nella lettura. Non è stato modificato nulla."
+        },
+        "steps": {
+          "url": "In Google Ads apri il modulo e scegli l'opzione webhook. Incolla l'URL qui sotto.",
+          "key": "Incolla la chiave nel campo chiave dello stesso modulo.",
+          "test": "Premi \"Send test data\" in Google Ads. Il lead di prova compare qui."
+        },
+        "status": {
+          "waiting": "In attesa dei dati di prova da Google Ads...",
+          "testReceived": "Lead di prova ricevuto il {time}",
+          "testHidden": "I lead di prova sono contrassegnati come Prova e restano fuori da elenco e conteggi.",
+          "lastDelivery": "Ultima consegna da Google Ads: {time}"
+        },
+        "rotate": {
+          "button": "Crea una nuova chiave",
+          "title": "Creare una nuova chiave?",
+          "description": "L'URL resta lo stesso. Incolla la nuova chiave nei tuoi moduli in Google Ads. La vecchia chiave funziona ancora 24 ore, quindi nessun lead va perso nel frattempo.",
+          "confirm": "Crea chiave"
+        },
+        "delete": {
+          "button": "Elimina indirizzo",
+          "title": "Eliminare questo indirizzo?",
+          "description": "Google Ads non potrà più consegnare lead qui. I lead già ricevuti restano. Google conserva la sua copia per 30 giorni e non riprova.",
+          "confirm": "Elimina indirizzo"
+        }
       }
     }
   },

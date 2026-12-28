@@ -3244,7 +3244,8 @@
       "tabs": {
         "aria": "Leads-avsnitt",
         "leads": "Leads",
-        "automations": "Automatiseringar"
+        "automations": "Automatiseringar",
+        "google": "Googles leadformulär"
       },
       "filters": {
         "network": "Nätverk",
@@ -3259,7 +3260,8 @@
       },
       "network": {
         "meta": "Meta",
-        "none": "Konversation"
+        "none": "Konversation",
+        "google": "Google"
       },
       "status": {
         "new": "Ny",
@@ -3356,7 +3358,49 @@
         "recoveryCoolingDown": "Leads kontrollerades nyss. Försök igen om en minut.",
         "exportNotReady": "Filen är inte klar eller är inte längre tillgänglig.",
         "capabilityRefused": "Den här servern uppdateras. Försök igen om några minuter.",
-        "notFound": "Den här leaden hittades inte."
+        "notFound": "Den här leaden hittades inte.",
+        "googleNotConnected": "Anslut först ett Google Ads-konto och ställ sedan in formulären.",
+        "endpointExists": "Det här Google Ads-kontot har redan en adress för leadformulär.",
+        "endpointNotFound": "Adressen för leadformulär hittades inte."
+      },
+      "google": {
+        "title": "Googles leadformulär",
+        "intro": "Leads från dina Google Ads-leadformulär kommer hit av sig själva när Google Ads känner till adressen. Skapa adressen och klistra in den i ditt leadformulär i Google Ads.",
+        "account": "Google Ads-konto: {account}",
+        "create": "Skapa adressen",
+        "urlLabel": "Webhook-URL",
+        "keyLabel": "Nyckel",
+        "keyOnce": "Kopiera nyckeln nu. Den visas bara den här gången. Tappar du bort den, skapa en ny.",
+        "keyHidden": "Nyckel som slutar på {hint}. Den visas inte igen.",
+        "previousKey": "Den tidigare nyckeln fungerar fortfarande till {time}.",
+        "deleted": "Adressen togs bort",
+        "loadError": {
+          "title": "Adressen kunde inte laddas",
+          "body": "Något gick fel vid läsningen. Inget ändrades."
+        },
+        "steps": {
+          "url": "Öppna ditt leadformulär i Google Ads och välj webhook-alternativet. Klistra in URL:en nedan.",
+          "key": "Klistra in nyckeln i nyckelfältet i samma formulär.",
+          "test": "Tryck på \"Send test data\" i Google Ads. Testleadet visas här."
+        },
+        "status": {
+          "waiting": "Väntar på testdata från Google Ads...",
+          "testReceived": "Testlead mottogs {time}",
+          "testHidden": "Testleads märks som Test och hålls utanför listan och räkningarna.",
+          "lastDelivery": "Senaste leverans från Google Ads: {time}"
+        },
+        "rotate": {
+          "button": "Skapa ny nyckel",
+          "title": "Skapa en ny nyckel?",
+          "description": "URL:en är densamma. Klistra in den nya nyckeln i dina formulär i Google Ads. Den gamla nyckeln fungerar i 24 timmar till, så inget lead går förlorat under tiden.",
+          "confirm": "Skapa nyckel"
+        },
+        "delete": {
+          "button": "Ta bort adress",
+          "title": "Ta bort den här adressen?",
+          "description": "Google Ads kan inte längre leverera leads hit. Redan mottagna leads finns kvar. Google sparar sin kopia i 30 dagar och försöker inte igen.",
+          "confirm": "Ta bort adress"
+        }
       }
     }
   },

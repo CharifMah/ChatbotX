@@ -1091,7 +1091,8 @@
       "tabs": {
         "aria": "潜在客户分区",
         "leads": "潜在客户",
-        "automations": "自动化"
+        "automations": "自动化",
+        "google": "Google 潜在客户表单"
       },
       "filters": {
         "network": "网络",
@@ -1106,7 +1107,8 @@
       },
       "network": {
         "meta": "Meta",
-        "none": "对话"
+        "none": "对话",
+        "google": "Google"
       },
       "status": {
         "new": "新建",
@@ -1203,7 +1205,49 @@
         "recoveryCoolingDown": "刚刚检查过潜在客户。请一分钟后重试。",
         "exportNotReady": "文件尚未就绪，或已不可用。",
         "capabilityRefused": "此服务器正在更新。请几分钟后重试。",
-        "notFound": "未找到该潜在客户。"
+        "notFound": "未找到该潜在客户。",
+        "googleNotConnected": "请先连接 Google Ads 账号，再设置表单。",
+        "endpointExists": "此 Google Ads 账号已有潜在客户表单地址。",
+        "endpointNotFound": "未找到该潜在客户表单地址。"
+      },
+      "google": {
+        "title": "Google 潜在客户表单",
+        "intro": "Google Ads 知道此地址后，您的潜在客户表单中的线索会自动到达这里。请创建地址并粘贴到 Google Ads 中的表单。",
+        "account": "Google Ads 账号：{account}",
+        "create": "创建地址",
+        "urlLabel": "Webhook 网址",
+        "keyLabel": "密钥",
+        "keyOnce": "请立即复制密钥。它只显示这一次。丢失后请新建密钥。",
+        "keyHidden": "密钥以 {hint} 结尾。不会再次显示。",
+        "previousKey": "旧密钥在 {time} 前仍然有效。",
+        "deleted": "地址已删除",
+        "loadError": {
+          "title": "无法加载地址",
+          "body": "读取时出错。未做任何更改。"
+        },
+        "steps": {
+          "url": "在 Google Ads 中打开您的表单并选择 webhook 选项。粘贴下方的网址。",
+          "key": "将密钥粘贴到同一表单的密钥栏。",
+          "test": "在 Google Ads 中点击“Send test data”。测试线索会显示在这里。"
+        },
+        "status": {
+          "waiting": "正在等待来自 Google Ads 的测试数据...",
+          "testReceived": "于 {time} 收到测试线索",
+          "testHidden": "测试线索会标记为测试，不计入列表和统计。",
+          "lastDelivery": "Google Ads 最近一次投递：{time}"
+        },
+        "rotate": {
+          "button": "新建密钥",
+          "title": "要新建密钥吗？",
+          "description": "网址保持不变。请将新密钥粘贴到 Google Ads 中的表单。旧密钥还可使用 24 小时，期间不会丢失任何线索。",
+          "confirm": "新建密钥"
+        },
+        "delete": {
+          "button": "删除地址",
+          "title": "要删除此地址吗？",
+          "description": "Google Ads 将无法再向此处投递线索。已收到的线索会保留。Google 会保留副本 30 天，不会重试。",
+          "confirm": "删除地址"
+        }
       }
     }
   },

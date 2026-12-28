@@ -5,8 +5,8 @@ import {
   parseAsStringLiteral,
 } from "nuqs/server"
 
-/** The two tabs of Ads > Leads: the leads themselves, and the form automations that were there before. */
-export const ADS_LEADS_TABS = ["leads", "automations"] as const
+/** The tabs of Ads > Leads: the leads themselves, the form automations that were there before, and the Google lead form address. */
+export const ADS_LEADS_TABS = ["leads", "automations", "google"] as const
 export type AdsLeadsTab = (typeof ADS_LEADS_TABS)[number]
 
 /** The tab, read on the server (the other filters live in the browser URL only). */

@@ -4926,7 +4926,8 @@
       "tabs": {
         "aria": "Liidien osiot",
         "leads": "Liidit",
-        "automations": "Automaatiot"
+        "automations": "Automaatiot",
+        "google": "Googlen liidilomakkeet"
       },
       "filters": {
         "network": "Verkosto",
@@ -4941,7 +4942,8 @@
       },
       "network": {
         "meta": "Meta",
-        "none": "Keskustelu"
+        "none": "Keskustelu",
+        "google": "Google"
       },
       "status": {
         "new": "Uusi",
@@ -5038,7 +5040,49 @@
         "recoveryCoolingDown": "Liidit tarkistettiin hetki sitten. Yritä uudelleen minuutin kuluttua.",
         "exportNotReady": "Tiedosto ei ole valmis tai ei ole enää saatavilla.",
         "capabilityRefused": "Tätä palvelinta päivitetään. Yritä uudelleen muutaman minuutin kuluttua.",
-        "notFound": "Tätä liidiä ei löytynyt."
+        "notFound": "Tätä liidiä ei löytynyt.",
+        "googleNotConnected": "Yhdistä ensin Google Ads -tili ja määritä sitten lomakkeet.",
+        "endpointExists": "Tällä Google Ads -tilillä on jo liidilomakkeiden osoite.",
+        "endpointNotFound": "Liidilomakkeiden osoitetta ei löytynyt."
+      },
+      "google": {
+        "title": "Googlen liidilomakkeet",
+        "intro": "Google Ads -liidilomakkeiden liidit saapuvat tänne itsestään, kun Google Ads tuntee tämän osoitteen. Luo osoite ja liitä se liidilomakkeeseesi Google Adsissa.",
+        "account": "Google Ads -tili: {account}",
+        "create": "Luo osoite",
+        "urlLabel": "Webhook-URL",
+        "keyLabel": "Avain",
+        "keyOnce": "Kopioi avain nyt. Se näytetään vain tämän kerran. Jos hukkaat sen, luo uusi.",
+        "keyHidden": "Avain päättyy {hint}. Sitä ei näytetä uudelleen.",
+        "previousKey": "Edellinen avain toimii vielä {time} asti.",
+        "deleted": "Osoite poistettu",
+        "loadError": {
+          "title": "Osoitetta ei voitu ladata",
+          "body": "Lukemisessa tapahtui virhe. Mitään ei muutettu."
+        },
+        "steps": {
+          "url": "Avaa liidilomakkeesi Google Adsissa ja valitse webhook-vaihtoehto. Liitä alla oleva URL.",
+          "key": "Liitä avain saman lomakkeen avainkenttään.",
+          "test": "Paina Google Adsissa \"Send test data\". Testiliidi näkyy täällä."
+        },
+        "status": {
+          "waiting": "Odotetaan Google Adsin testitietoja...",
+          "testReceived": "Testiliidi vastaanotettu {time}",
+          "testHidden": "Testiliidit merkitään Testiksi, eivätkä ne näy listassa tai laskuissa.",
+          "lastDelivery": "Viimeisin toimitus Google Adsista: {time}"
+        },
+        "rotate": {
+          "button": "Luo uusi avain",
+          "title": "Luodaanko uusi avain?",
+          "description": "URL pysyy samana. Liitä uusi avain lomakkeisiisi Google Adsissa. Vanha avain toimii vielä 24 tuntia, joten yksikään liidi ei katoa sillä välin.",
+          "confirm": "Luo avain"
+        },
+        "delete": {
+          "button": "Poista osoite",
+          "title": "Poistetaanko tämä osoite?",
+          "description": "Google Ads ei voi enää toimittaa liidejä tänne. Jo saapuneet liidit säilyvät. Google säilyttää kopionsa 30 päivää eikä yritä uudelleen.",
+          "confirm": "Poista osoite"
+        }
       }
     }
   },

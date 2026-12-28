@@ -84,3 +84,22 @@ export const recoverLeadsErrors = {
     "recoveryCoolingDown",
   ]),
 }
+
+export const listLeadWebhookEndpointsErrors = possibleErrorsOnListingResource
+
+export const createLeadWebhookEndpointErrors = {
+  ...possibleErrorsOnMutatingResource,
+  ...declareBusinessErrors(adsLeadErrors, [
+    "googleNotConnected",
+    "endpointExists",
+    "capabilityRefused",
+  ]),
+}
+
+export const changeLeadWebhookEndpointErrors = {
+  ...possibleErrorsOnMutatingResource,
+  ...declareBusinessErrors(adsLeadErrors, [
+    "endpointNotFound",
+    "capabilityRefused",
+  ]),
+}

@@ -44,7 +44,9 @@ export const leadSummarySchema = z.object({
     "`ready` is complete; `received`, `processing` and `partial` are still being read; `failed` waits for a retry or ended; `quarantined` awaits verification.",
   ),
   source: z.enum(adsLeadSources),
-  network: z.string().describe("`meta`, or `none` for a conversation lead."),
+  network: z
+    .string()
+    .describe("`meta`, `google`, or `none` for a conversation lead."),
   leadgenId: z
     .string()
     .describe("The network's id of the lead (`conv:...` for a conversation)."),
@@ -86,7 +88,7 @@ export const leadFiltersSchema = z.object({
     .max(32)
     .optional()
     .describe(
-      "Only leads of this network (`meta`; `none` for conversation leads).",
+      "Only leads of this network (`meta`, `google`; `none` for conversation leads).",
     ),
   source: z
     .enum(adsLeadSources)
@@ -307,4 +309,76 @@ export const recoverLeadsOutputSchema = z.object({
     .describe(
       "False when the time allowed ran out; the next run continues where this one stopped.",
     ),
+})
+
+const endpointIdSchema = z
+  .string()
+  .refine(isBigintId, "Not a lead form address id")
+  .describe("The id of the lead form address (`ads.listLeadWebhookEndpoints`).")
+
+export const leadWebhookEndpointSchema = z.object({
+  id: z.string(),
+  network: z.literal("google"),
+  adAccountId: z
+    .string()
+    .describe("The Google Ads customer id the forms belong to."),
+  adAccountName: z.string().nullable(),
+  url: z
+    .string()
+    .describe(
+      "Paste this as the webhook URL of the lead form in Google Ads. It stays the same when the key is rotated.",
+    ),
+  keyHint: z
+    .string()
+    .describe(
+      "The last characters of the current key, to tell which key Google Ads holds.",
+    ),
+  previousKeyValidUntil: timestampSchema
+    .nullable()
+    .describe(
+      "After a rotation the old key still works until then; null when none does.",
+    ),
+  lastReceivedAt: timestampSchema
+    .nullable()
+    .describe(
+      "When Google last delivered a lead (real or test) to this address.",
+    ),
+  lastTestReceivedAt: timestampSchema
+    .nullable()
+    .describe(
+      'When Google last delivered a test lead ("Send test data" in Google Ads).',
+    ),
+  createdAt: timestampSchema,
+})
+
+export const leadWebhookEndpointWithKeySchema =
+  leadWebhookEndpointSchema.extend({
+    key: z
+      .string()
+      .nullable()
+      .describe(
+        "The key to paste in Google Ads. Shown this once and never stored: rotate for a new one. A replay of the same Idempotency-Key never returns it (null): rotate to get a new key.",
+      ),
+  })
+
+export const listLeadWebhookEndpointsOutputSchema = z.object({
+  items: z.array(leadWebhookEndpointSchema),
+})
+
+export const createLeadWebhookEndpointInputSchema = z.object({
+  network: z
+    .literal("google")
+    .default("google")
+    .describe(
+      "The network the lead forms are on. Only `google` today; the address is made for the workspace's connected Google Ads account.",
+    ),
+})
+
+export const leadWebhookEndpointInputSchema = z.object({
+  endpointId: endpointIdSchema,
+})
+
+export const deleteLeadWebhookEndpointOutputSchema = z.object({
+  endpointId: z.string(),
+  deleted: z.literal(true),
 })

@@ -5,10 +5,15 @@ import { getTranslations } from "next-intl/server"
 import type { SearchParams } from "nuqs/server"
 import { Suspense } from "react"
 import { AdsPageHeader } from "@/features/ads/components/ads-page-header"
+import { AdsLeadsGoogleSetup } from "@/features/ads/components/leads/ads-leads-google-setup"
 import { AdsLeadsTabs } from "@/features/ads/components/leads/ads-leads-tabs"
 import { AdsLeadsView } from "@/features/ads/components/leads/ads-leads-view"
 import { requireAdsPage } from "@/features/ads/lib/require-ads-page"
-import { adsLeadsTabCache } from "@/features/ads/schema/ads-leads-search-params"
+import {
+  ADS_LEADS_TABS,
+  type AdsLeadsTab,
+  adsLeadsTabCache,
+} from "@/features/ads/schema/ads-leads-search-params"
 import { FacebookLeadAdsTable } from "@/features/facebook-lead-ad-automation/components/facebook-lead-ads-table"
 import { listFacebookLeadAdsAutomations } from "@/features/facebook-lead-ad-automation/queries"
 import { listFacebookLeadAdsSearchParamsCache } from "@/features/facebook-lead-ad-automation/schema/query"
@@ -30,28 +35,42 @@ export default async function AdsLeadsPage(props: {
   if (!workspaceId) {
     notFound()
   }
-  const { canUseLeadData, isSuperAdmin } = await requireAdsPage(
+  const { canManage, canUseLeadData, isSuperAdmin } = await requireAdsPage(
     workspaceId,
     "leads",
   )
 
   const t = await getTranslations()
   const searchParams = await props.searchParams
-  const activeTab =
-    canUseLeadData &&
-    (adsLeadsTabCache.parse(searchParams).tab ?? "leads") === "leads"
-      ? "leads"
-      : "automations"
+  // Lead data opens the leads; the Google address is managed with `ads`, as its API is.
+  const tabs: AdsLeadsTab[] = ADS_LEADS_TABS.filter((tab) => {
+    if (tab === "leads") {
+      return canUseLeadData
+    }
+    return tab === "automations" || canManage
+  })
+  const requestedTab = adsLeadsTabCache.parse(searchParams).tab ?? "leads"
+  const activeTab: AdsLeadsTab = tabs.includes(requestedTab)
+    ? requestedTab
+    : "automations"
 
   return (
     <>
       <AdsPageHeader title={t("ads.nav.leads")} />
-      {canUseLeadData ? (
-        <AdsLeadsTabs active={activeTab} workspaceId={workspaceId} />
+      {tabs.length > 1 ? (
+        <AdsLeadsTabs
+          active={activeTab}
+          tabs={tabs}
+          workspaceId={workspaceId}
+        />
       ) : null}
       {activeTab === "leads" ? (
         <AdsLeadsView canErase={isSuperAdmin} workspaceId={workspaceId} />
-      ) : (
+      ) : null}
+      {activeTab === "google" ? (
+        <AdsLeadsGoogleSetup workspaceId={workspaceId} />
+      ) : null}
+      {activeTab === "automations" ? (
         <Suspense>
           <FacebookLeadAdsTable
             promises={Promise.all([
@@ -63,7 +82,7 @@ export default async function AdsLeadsPage(props: {
             workspaceId={workspaceId}
           />
         </Suspense>
-      )}
+      ) : null}
     </>
   )
 }

@@ -4926,7 +4926,8 @@
       "tabs": {
         "aria": "Lead-Bereiche",
         "leads": "Leads",
-        "automations": "Automatisierungen"
+        "automations": "Automatisierungen",
+        "google": "Google-Lead-Formulare"
       },
       "filters": {
         "network": "Netzwerk",
@@ -4941,7 +4942,8 @@
       },
       "network": {
         "meta": "Meta",
-        "none": "Konversation"
+        "none": "Konversation",
+        "google": "Google"
       },
       "status": {
         "new": "Neu",
@@ -5038,7 +5040,49 @@
         "recoveryCoolingDown": "Die Leads wurden gerade erst geprüft. Versuche es in einer Minute erneut.",
         "exportNotReady": "Die Datei ist nicht bereit oder nicht mehr verfügbar.",
         "capabilityRefused": "Dieser Server wird gerade aktualisiert. Versuche es in einigen Minuten erneut.",
-        "notFound": "Dieser Lead wurde nicht gefunden."
+        "notFound": "Dieser Lead wurde nicht gefunden.",
+        "googleNotConnected": "Verbinden Sie zuerst ein Google-Ads-Konto und richten Sie dann Lead-Formulare ein.",
+        "endpointExists": "Dieses Google-Ads-Konto hat bereits eine Adresse für Lead-Formulare.",
+        "endpointNotFound": "Diese Adresse für Lead-Formulare wurde nicht gefunden."
+      },
+      "google": {
+        "title": "Google-Lead-Formulare",
+        "intro": "Leads aus Ihren Google-Ads-Lead-Formularen kommen von selbst hier an, sobald Google Ads diese Adresse kennt. Erstellen Sie die Adresse und fügen Sie sie in Ihr Lead-Formular in Google Ads ein.",
+        "account": "Google-Ads-Konto: {account}",
+        "create": "Adresse erstellen",
+        "urlLabel": "Webhook-URL",
+        "keyLabel": "Schlüssel",
+        "keyOnce": "Kopieren Sie den Schlüssel jetzt. Er wird nur dieses eine Mal angezeigt. Bei Verlust erstellen Sie einen neuen.",
+        "keyHidden": "Schlüssel endet auf {hint}. Er wird nicht erneut angezeigt.",
+        "previousKey": "Der vorherige Schlüssel funktioniert noch bis {time}.",
+        "deleted": "Adresse gelöscht",
+        "loadError": {
+          "title": "Die Adresse konnte nicht geladen werden",
+          "body": "Beim Lesen ist etwas schiefgelaufen. Es wurde nichts geändert."
+        },
+        "steps": {
+          "url": "Öffnen Sie in Google Ads Ihr Lead-Formular und wählen Sie die Webhook-Option. Fügen Sie die URL unten ein.",
+          "key": "Fügen Sie den Schlüssel in das Schlüsselfeld desselben Formulars ein.",
+          "test": "Klicken Sie in Google Ads auf \"Send test data\". Der Test-Lead erscheint hier."
+        },
+        "status": {
+          "waiting": "Warten auf Testdaten von Google Ads...",
+          "testReceived": "Test-Lead empfangen am {time}",
+          "testHidden": "Test-Leads sind als Test markiert und bleiben aus Lead-Liste und Zählungen heraus.",
+          "lastDelivery": "Letzte Zustellung von Google Ads: {time}"
+        },
+        "rotate": {
+          "button": "Neuen Schlüssel erstellen",
+          "title": "Neuen Schlüssel erstellen?",
+          "description": "Die URL bleibt gleich. Fügen Sie den neuen Schlüssel in Ihre Lead-Formulare in Google Ads ein. Der alte Schlüssel funktioniert noch 24 Stunden, damit in der Zwischenzeit kein Lead verloren geht.",
+          "confirm": "Neuen Schlüssel erstellen"
+        },
+        "delete": {
+          "button": "Adresse löschen",
+          "title": "Diese Adresse löschen?",
+          "description": "Google Ads kann hier keine Leads mehr zustellen. Bereits empfangene Leads bleiben erhalten. Google bewahrt seine Kopie 30 Tage auf und versucht es nicht erneut.",
+          "confirm": "Adresse löschen"
+        }
       }
     }
   },

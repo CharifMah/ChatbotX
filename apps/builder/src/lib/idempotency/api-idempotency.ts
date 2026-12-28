@@ -146,6 +146,10 @@ export const redactOneTimeSecret = (output: unknown): unknown => {
   if ("callbackSecret" in output && "url" in output) {
     return { ...output, url: null, callbackSecret: null }
   }
+  // `ads.createLeadWebhookEndpoint` / `rotateLeadWebhookEndpointKey`: the key is shown once.
+  if ("key" in output && "keyHint" in output) {
+    return { ...output, key: null }
+  }
   return "secret" in output && output.secret != null
     ? { ...output, secret: null }
     : output

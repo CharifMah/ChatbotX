@@ -24,6 +24,7 @@ export function AdsLeadsFilters({ filters }: { filters: Filters }) {
     () => [
       { value: ANY, label: t("ads.leads.filters.anyNetwork") },
       { value: "meta", label: t("ads.leads.network.meta") },
+      { value: "google", label: t("ads.leads.network.google") },
       { value: "none", label: t("ads.leads.network.none") },
     ],
     [t],

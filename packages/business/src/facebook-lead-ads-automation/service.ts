@@ -215,10 +215,24 @@ const ARBITRATION_MAX_REREADS = 3
 
 type LeadReceiptInput = {
   workspaceId: string
+  /** The network of the lead; Meta when omitted. */
+  network?: string
   leadgenId: string
   formId: string
   adgroupId?: string | null
   route: AdsLeadRoute
+  /** What a network that delivers the whole lead (not just its id) sends with it. */
+  delivered?: {
+    answers: unknown
+    submittedAt: Date | null
+    isTest: boolean
+    /** The address that accepted the delivery: it is locked while the receipt is stored, so a delete cannot slip between. */
+    endpointId?: string
+    formName?: string | null
+    adId?: string | null
+    adsetId?: string | null
+    campaignId?: string | null
+  }
   /** The receipt was found by recovery, not delivered by the webhook. */
   recovered?: boolean
 }
@@ -292,8 +306,17 @@ const insertReceipt = async (
 ): Promise<string | null> => {
   const identity = {
     workspaceId: input.workspaceId,
-    network: LEGACY_LEAD_NETWORK,
+    network: input.network ?? LEGACY_LEAD_NETWORK,
     leadgenId: input.leadgenId,
+  }
+  if (input.delivered?.endpointId) {
+    // Held until the transaction ends: the address cannot be deleted under the insert.
+    const endpoint = await tx.execute<Record<string, unknown>>(
+      sql`SELECT 1 FROM "AdsLeadWebhookEndpoint" WHERE "id" = ${input.delivered.endpointId}::bigint FOR SHARE`,
+    )
+    if (endpoint.rows.length === 0) {
+      throw adsLeadException("endpointNotFound")
+    }
   }
   await lockLeadIdentity(identity, tx)
   if (await isLeadIdentityErased(identity, tx)) {
@@ -320,10 +343,21 @@ const insertReceipt = async (
     .values({
       id: createId(),
       workspaceId: input.workspaceId,
-      network: LEGACY_LEAD_NETWORK,
+      network: identity.network,
       leadgenId: input.leadgenId,
-      formId: input.formId,
+      formId: input.formId || null,
       adgroupId: input.adgroupId ?? null,
+      ...(input.delivered
+        ? {
+            answers: input.delivered.answers,
+            submittedAt: input.delivered.submittedAt,
+            isTest: input.delivered.isTest,
+            formName: input.delivered.formName ?? null,
+            adId: input.delivered.adId ?? null,
+            adsetId: input.delivered.adsetId ?? null,
+            campaignId: input.delivered.campaignId ?? null,
+          }
+        : {}),
       state: input.state,
       engineProtocol: ADS_LEAD_PROTOCOL,
       receivedAt: sql`now()`,

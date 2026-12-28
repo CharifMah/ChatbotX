@@ -1,7 +1,10 @@
+import { workspaceService } from "@chatbotx.io/business"
 import { adsLeadExportService } from "@chatbotx.io/business/ads-lead/export"
 import { adsLeadService } from "@chatbotx.io/business/ads-lead/leads"
 import {
   createLeadExportInputSchema,
+  createLeadWebhookEndpointInputSchema,
+  deleteLeadWebhookEndpointOutputSchema,
   downloadLeadExportOutputSchema,
   eraseLeadOutputSchema,
   getLeadExportInputSchema,
@@ -9,8 +12,11 @@ import {
   leadChangeResultSchema,
   leadDetailSchema,
   leadExportSchema,
+  leadWebhookEndpointInputSchema,
+  leadWebhookEndpointWithKeySchema,
   listLeadsInputSchema,
   listLeadsOutputSchema,
+  listLeadWebhookEndpointsOutputSchema,
   recoverLeadsInputSchema,
   recoverLeadsOutputSchema,
   setLeadStatusInputSchema,
@@ -26,13 +32,17 @@ import {
 import { authorizedAPI } from "@/orpc"
 import {
   changeLeadErrors,
+  changeLeadWebhookEndpointErrors,
+  createLeadWebhookEndpointErrors,
   eraseLeadErrors,
   exportLeadsErrors,
   getLeadErrors,
   listLeadsErrors,
+  listLeadWebhookEndpointsErrors,
   readLeadExportErrors,
   recoverLeadsErrors,
 } from "../lib/lead-error-sets"
+import { leadWebhookEndpoints } from "../lib/lead-webhook-endpoints"
 import { recoverLeadsOfWorkspace } from "../lib/recover-leads"
 
 type WorkspaceInput = { workspaceId: string }
@@ -70,6 +80,83 @@ export const adsLeadsAPI = {
       const { workspaceId, limit, cursor, ...filters } = input
       return adsLeadService.list({ workspaceId, limit, cursor, filters })
     }),
+
+  listLeadWebhookEndpoints: authorizedAPI
+    .route({
+      method: "GET",
+      path: "/workspaces/{workspaceId}/ads/lead-webhook-endpoints",
+      summary: "List lead form addresses",
+      tags: ["Ads"],
+    })
+    .input(withWorkspaceIdSchema)
+    .use(workspaceAuthorizedMidddleware, workspaceIdOf)
+    .use(workspacePermissionMiddleware("ads"), workspaceIdOf)
+    .output(listLeadWebhookEndpointsOutputSchema)
+    .errors(listLeadWebhookEndpointsErrors)
+    .handler(async ({ input }) =>
+      leadWebhookEndpoints.list({
+        workspaceId: input.workspaceId,
+        ownerId: (await workspaceService.findById({ id: input.workspaceId }))
+          .ownerId,
+      }),
+    ),
+
+  createLeadWebhookEndpoint: authorizedAPI
+    .route({
+      method: "POST",
+      path: "/workspaces/{workspaceId}/ads/lead-webhook-endpoints",
+      summary: "Create lead form address",
+      tags: ["Ads"],
+    })
+    .input(
+      createLeadWebhookEndpointInputSchema.extend(withWorkspaceIdSchema.shape),
+    )
+    .use(workspaceAuthorizedMidddleware, workspaceIdOf)
+    .use(workspacePermissionMiddleware("ads"), workspaceIdOf)
+    .output(leadWebhookEndpointWithKeySchema)
+    .errors(createLeadWebhookEndpointErrors)
+    .handler(async ({ input }) =>
+      leadWebhookEndpoints.create({
+        workspaceId: input.workspaceId,
+        ownerId: (await workspaceService.findById({ id: input.workspaceId }))
+          .ownerId,
+      }),
+    ),
+
+  rotateLeadWebhookEndpointKey: authorizedAPI
+    .route({
+      method: "POST",
+      path: "/workspaces/{workspaceId}/ads/lead-webhook-endpoints/{endpointId}/rotate-key",
+      summary: "Rotate lead form key",
+      tags: ["Ads"],
+    })
+    .input(leadWebhookEndpointInputSchema.extend(withWorkspaceIdSchema.shape))
+    .use(workspaceAuthorizedMidddleware, workspaceIdOf)
+    .use(workspacePermissionMiddleware("ads"), workspaceIdOf)
+    .output(leadWebhookEndpointWithKeySchema)
+    .errors(changeLeadWebhookEndpointErrors)
+    .handler(async ({ input }) =>
+      leadWebhookEndpoints.rotateKey({
+        workspaceId: input.workspaceId,
+        endpointId: input.endpointId,
+        ownerId: (await workspaceService.findById({ id: input.workspaceId }))
+          .ownerId,
+      }),
+    ),
+
+  deleteLeadWebhookEndpoint: authorizedAPI
+    .route({
+      method: "DELETE",
+      path: "/workspaces/{workspaceId}/ads/lead-webhook-endpoints/{endpointId}",
+      summary: "Delete lead form address",
+      tags: ["Ads"],
+    })
+    .input(leadWebhookEndpointInputSchema.extend(withWorkspaceIdSchema.shape))
+    .use(workspaceAuthorizedMidddleware, workspaceIdOf)
+    .use(workspacePermissionMiddleware("ads"), workspaceIdOf)
+    .output(deleteLeadWebhookEndpointOutputSchema)
+    .errors(changeLeadWebhookEndpointErrors)
+    .handler(({ input }) => leadWebhookEndpoints.delete(input)),
 
   getLead: authorizedAPI
     .route({

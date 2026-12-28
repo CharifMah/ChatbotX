@@ -176,6 +176,8 @@ export type LeadReceivedEventMetadata = {
   source: string
   formId: string | null
   adId: string | null
+  /** The ad account of the lead when the network names it itself (Google: the account of the lead form address). */
+  adAccountId?: string | null
 }
 
 /** The id of the queued trigger job of a lead, also the event id of the lead's `received` event. */

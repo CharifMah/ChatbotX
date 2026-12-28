@@ -4926,7 +4926,8 @@
       "tabs": {
         "aria": "Secções de leads",
         "leads": "Leads",
-        "automations": "Automatizações"
+        "automations": "Automatizações",
+        "google": "Formulários de leads do Google"
       },
       "filters": {
         "network": "Rede",
@@ -4941,7 +4942,8 @@
       },
       "network": {
         "meta": "Meta",
-        "none": "Conversa"
+        "none": "Conversa",
+        "google": "Google"
       },
       "status": {
         "new": "Novo",
@@ -5038,7 +5040,49 @@
         "recoveryCoolingDown": "Os leads foram verificados há pouco. Tente novamente dentro de um minuto.",
         "exportNotReady": "O ficheiro não está pronto ou já não está disponível.",
         "capabilityRefused": "Este servidor está a ser atualizado. Tente novamente dentro de alguns minutos.",
-        "notFound": "Este lead não foi encontrado."
+        "notFound": "Este lead não foi encontrado.",
+        "googleNotConnected": "Ligue primeiro uma conta do Google Ads e depois configure os formulários.",
+        "endpointExists": "Esta conta do Google Ads já tem um endereço de formulários.",
+        "endpointNotFound": "Endereço de formulários não encontrado."
+      },
+      "google": {
+        "title": "Formulários de leads do Google",
+        "intro": "Os leads dos seus formulários do Google Ads chegam aqui sozinhos quando o Google Ads conhece este endereço. Crie o endereço e cole-o no seu formulário no Google Ads.",
+        "account": "Conta do Google Ads: {account}",
+        "create": "Criar o endereço",
+        "urlLabel": "URL do webhook",
+        "keyLabel": "Chave",
+        "keyOnce": "Copie a chave agora. É apresentada apenas esta vez. Se a perder, crie uma nova.",
+        "keyHidden": "Chave terminada em {hint}. Não é apresentada de novo.",
+        "previousKey": "A chave anterior ainda funciona até {time}.",
+        "deleted": "Endereço eliminado",
+        "loadError": {
+          "title": "Não foi possível carregar o endereço",
+          "body": "Algo correu mal na leitura. Nada foi alterado."
+        },
+        "steps": {
+          "url": "No Google Ads, abra o seu formulário e escolha a opção de webhook. Cole o URL abaixo.",
+          "key": "Cole a chave no campo de chave do mesmo formulário.",
+          "test": "Clique em \"Send test data\" no Google Ads. O lead de teste aparece aqui."
+        },
+        "status": {
+          "waiting": "A aguardar dados de teste do Google Ads...",
+          "testReceived": "Lead de teste recebido em {time}",
+          "testHidden": "Os leads de teste ficam marcados como Teste e fora da lista e das contagens.",
+          "lastDelivery": "Última entrega do Google Ads: {time}"
+        },
+        "rotate": {
+          "button": "Criar nova chave",
+          "title": "Criar nova chave?",
+          "description": "O URL mantém-se. Cole a nova chave nos seus formulários no Google Ads. A chave antiga funciona durante mais 24 horas, por isso nenhum lead se perde entretanto.",
+          "confirm": "Criar chave"
+        },
+        "delete": {
+          "button": "Eliminar endereço",
+          "title": "Eliminar este endereço?",
+          "description": "O Google Ads deixa de poder entregar leads aqui. Os leads já recebidos ficam. O Google guarda a cópia durante 30 dias e não volta a tentar.",
+          "confirm": "Eliminar endereço"
+        }
       }
     }
   },

@@ -5911,7 +5911,8 @@
       "tabs": {
         "aria": "Potensial müştəri bölmələri",
         "leads": "Potensial müştərilər",
-        "automations": "Avtomatlaşdırmalar"
+        "automations": "Avtomatlaşdırmalar",
+        "google": "Google lead formaları"
       },
       "filters": {
         "network": "Şəbəkə",
@@ -5926,7 +5927,8 @@
       },
       "network": {
         "meta": "Meta",
-        "none": "Söhbət"
+        "none": "Söhbət",
+        "google": "Google"
       },
       "status": {
         "new": "Yeni",
@@ -6023,7 +6025,49 @@
         "recoveryCoolingDown": "Potensial müştərilər bir az əvvəl yoxlanıldı. Bir dəqiqə sonra yenidən cəhd edin.",
         "exportNotReady": "Fayl hazır deyil və ya artıq mövcud deyil.",
         "capabilityRefused": "Bu server yenilənir. Bir neçə dəqiqə sonra yenidən cəhd edin.",
-        "notFound": "Bu potensial müştəri tapılmadı."
+        "notFound": "Bu potensial müştəri tapılmadı.",
+        "googleNotConnected": "Əvvəlcə Google Ads hesabını qoşun, sonra formaları qurun.",
+        "endpointExists": "Bu Google Ads hesabında artıq forma ünvanı var.",
+        "endpointNotFound": "Forma ünvanı tapılmadı."
+      },
+      "google": {
+        "title": "Google lead formaları",
+        "intro": "Google Ads bu ünvanı tanıyan kimi Google Ads formalarınızdan gələn lead-lər özü buraya düşür. Ünvanı yaradın və Google Ads-dəki formaya yapışdırın.",
+        "account": "Google Ads hesabı: {account}",
+        "create": "Ünvanı yarat",
+        "urlLabel": "Webhook URL",
+        "keyLabel": "Açar",
+        "keyOnce": "Açarı indi kopyalayın. Yalnız bu dəfə göstərilir. İtirsəniz, yenisini yaradın.",
+        "keyHidden": "{hint} ilə bitən açar. Bir daha göstərilməyəcək.",
+        "previousKey": "Əvvəlki açar {time} tarixinədək işləyir.",
+        "deleted": "Ünvan silindi",
+        "loadError": {
+          "title": "Ünvan yüklənmədi",
+          "body": "Oxuyarkən xəta baş verdi. Heç nə dəyişmədi."
+        },
+        "steps": {
+          "url": "Google Ads-də formanızı açın və webhook seçimini seçin. Aşağıdakı URL-i yapışdırın.",
+          "key": "Açarı eyni formanın açar sahəsinə yapışdırın.",
+          "test": "Google Ads-də \"Send test data\" düyməsini basın. Test lead burada görünəcək."
+        },
+        "status": {
+          "waiting": "Google Ads-dən test məlumatı gözlənilir...",
+          "testReceived": "Test lead {time} tarixində alındı",
+          "testHidden": "Test lead-lər Test kimi qeyd olunur və siyahıdan və hesablamalardan kənarda qalır.",
+          "lastDelivery": "Google Ads-dən son çatdırılma: {time}"
+        },
+        "rotate": {
+          "button": "Yeni açar yarat",
+          "title": "Yeni açar yaradılsın?",
+          "description": "URL eyni qalır. Yeni açarı Google Ads-dəki formalarınıza yapışdırın. Köhnə açar daha 24 saat işləyir, ona görə də bu müddətdə heç bir lead itmir.",
+          "confirm": "Açar yarat"
+        },
+        "delete": {
+          "button": "Ünvanı sil",
+          "title": "Bu ünvan silinsin?",
+          "description": "Google Ads artıq buraya lead çatdıra bilməz. Artıq alınmış lead-lər qalır. Google nüsxəni 30 gün saxlayır və təkrar cəhd etmir.",
+          "confirm": "Ünvanı sil"
+        }
       }
     }
   },

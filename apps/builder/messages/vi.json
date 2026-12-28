@@ -5215,7 +5215,8 @@
       "tabs": {
         "aria": "Các mục Lead",
         "leads": "Lead",
-        "automations": "Tự động hóa"
+        "automations": "Tự động hóa",
+        "google": "Biểu mẫu khách hàng tiềm năng Google"
       },
       "filters": {
         "network": "Mạng",
@@ -5230,7 +5231,8 @@
       },
       "network": {
         "meta": "Meta",
-        "none": "Hội thoại"
+        "none": "Hội thoại",
+        "google": "Google"
       },
       "status": {
         "new": "Mới",
@@ -5327,7 +5329,49 @@
         "recoveryCoolingDown": "Lead vừa được kiểm tra cách đây ít phút. Hãy thử lại sau một phút.",
         "exportNotReady": "Tệp chưa sẵn sàng hoặc không còn khả dụng.",
         "capabilityRefused": "Máy chủ này đang được cập nhật. Hãy thử lại sau vài phút.",
-        "notFound": "Không tìm thấy lead này."
+        "notFound": "Không tìm thấy lead này.",
+        "googleNotConnected": "Hãy kết nối tài khoản Google Ads trước, rồi mới thiết lập biểu mẫu.",
+        "endpointExists": "Tài khoản Google Ads này đã có địa chỉ nhận biểu mẫu.",
+        "endpointNotFound": "Không tìm thấy địa chỉ nhận biểu mẫu này."
+      },
+      "google": {
+        "title": "Biểu mẫu khách hàng tiềm năng Google",
+        "intro": "Khách hàng tiềm năng từ biểu mẫu Google Ads sẽ tự về đây khi Google Ads biết địa chỉ này. Hãy tạo địa chỉ rồi dán vào biểu mẫu trong Google Ads.",
+        "account": "Tài khoản Google Ads: {account}",
+        "create": "Tạo địa chỉ",
+        "urlLabel": "URL webhook",
+        "keyLabel": "Khóa",
+        "keyOnce": "Hãy sao chép khóa ngay. Khóa chỉ hiện một lần này. Nếu mất, hãy tạo khóa mới.",
+        "keyHidden": "Khóa kết thúc bằng {hint}. Khóa không hiện lại.",
+        "previousKey": "Khóa cũ vẫn dùng được đến {time}.",
+        "deleted": "Đã xóa địa chỉ",
+        "loadError": {
+          "title": "Không tải được địa chỉ",
+          "body": "Đã có lỗi khi đọc địa chỉ. Chưa có gì bị thay đổi."
+        },
+        "steps": {
+          "url": "Trong Google Ads, mở biểu mẫu và chọn tùy chọn webhook. Dán URL bên dưới.",
+          "key": "Dán khóa vào ô khóa của cùng biểu mẫu.",
+          "test": "Bấm \"Send test data\" trong Google Ads. Khách hàng thử sẽ hiện ở đây."
+        },
+        "status": {
+          "waiting": "Đang chờ dữ liệu thử từ Google Ads...",
+          "testReceived": "Đã nhận khách hàng thử lúc {time}",
+          "testHidden": "Khách hàng thử được gắn nhãn Thử và không nằm trong danh sách hay số liệu.",
+          "lastDelivery": "Lần gửi gần nhất từ Google Ads: {time}"
+        },
+        "rotate": {
+          "button": "Tạo khóa mới",
+          "title": "Tạo khóa mới?",
+          "description": "URL giữ nguyên. Hãy dán khóa mới vào các biểu mẫu trong Google Ads. Khóa cũ vẫn dùng được 24 giờ nên không mất khách hàng nào trong lúc đó.",
+          "confirm": "Tạo khóa mới"
+        },
+        "delete": {
+          "button": "Xóa địa chỉ",
+          "title": "Xóa địa chỉ này?",
+          "description": "Google Ads sẽ không gửi được khách hàng về đây nữa. Khách hàng đã nhận vẫn còn. Google giữ bản sao 30 ngày và không gửi lại.",
+          "confirm": "Xóa địa chỉ"
+        }
       }
     }
   },

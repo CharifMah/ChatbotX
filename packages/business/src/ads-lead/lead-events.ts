@@ -20,6 +20,7 @@ export const announceLeadReceived = async (input: {
   source: "form" | "conversation"
   formId: string | null
   adId: string | null
+  adAccountId?: string | null
 }): Promise<void> => {
   if (!input.contactId) {
     return
@@ -34,6 +35,7 @@ export const announceLeadReceived = async (input: {
       source: input.source,
       formId: input.formId,
       adId: input.adId,
+      ...(input.adAccountId ? { adAccountId: input.adAccountId } : {}),
     },
     input.contactInboxId,
   )

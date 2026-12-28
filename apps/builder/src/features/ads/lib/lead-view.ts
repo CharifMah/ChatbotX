@@ -25,6 +25,7 @@ export const LEAD_STATE_KEY = {
 
 export const LEAD_NETWORK_KEY = {
   meta: "ads.leads.network.meta",
+  google: "ads.leads.network.google",
   none: "ads.leads.network.none",
 } as const
 
@@ -50,6 +51,9 @@ const ERROR_KEY_BY_CODE = {
   adsLeadRecoveryCoolingDown: "ads.leads.errors.recoveryCoolingDown",
   adsLeadExportNotReady: "ads.leads.errors.exportNotReady",
   adsLeadCapabilityRefused: "ads.leads.errors.capabilityRefused",
+  adsLeadGoogleNotConnected: "ads.leads.errors.googleNotConnected",
+  adsLeadEndpointExists: "ads.leads.errors.endpointExists",
+  adsLeadEndpointNotFound: "ads.leads.errors.endpointNotFound",
   adsLeadIdempotencyKeyReused: "ads.leads.errors.generic",
   notFound: "ads.leads.errors.notFound",
 } as const

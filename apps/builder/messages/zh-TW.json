@@ -5529,7 +5529,8 @@
       "tabs": {
         "aria": "潛在客戶分區",
         "leads": "潛在客戶",
-        "automations": "自動化"
+        "automations": "自動化",
+        "google": "Google 潛在客戶表單"
       },
       "filters": {
         "network": "網路",
@@ -5544,7 +5545,8 @@
       },
       "network": {
         "meta": "Meta",
-        "none": "對話"
+        "none": "對話",
+        "google": "Google"
       },
       "status": {
         "new": "新建",
@@ -5641,7 +5643,49 @@
         "recoveryCoolingDown": "剛剛檢查過潛在客戶。請一分鐘後重試。",
         "exportNotReady": "檔案尚未就緒，或已無法使用。",
         "capabilityRefused": "此伺服器正在更新。請幾分鐘後重試。",
-        "notFound": "找不到該潛在客戶。"
+        "notFound": "找不到該潛在客戶。",
+        "googleNotConnected": "請先連結 Google Ads 帳戶，再設定表單。",
+        "endpointExists": "此 Google Ads 帳戶已有潛在客戶表單網址。",
+        "endpointNotFound": "找不到此潛在客戶表單網址。"
+      },
+      "google": {
+        "title": "Google 潛在客戶表單",
+        "intro": "Google Ads 知道此網址後，您的潛在客戶表單中的名單會自動送達這裡。請建立網址並貼到 Google Ads 中的表單。",
+        "account": "Google Ads 帳戶：{account}",
+        "create": "建立網址",
+        "urlLabel": "Webhook 網址",
+        "keyLabel": "金鑰",
+        "keyOnce": "請立即複製金鑰。它只會顯示這一次。遺失時請建立新金鑰。",
+        "keyHidden": "金鑰結尾為 {hint}。不會再次顯示。",
+        "previousKey": "舊金鑰在 {time} 前仍可使用。",
+        "deleted": "網址已刪除",
+        "loadError": {
+          "title": "無法載入網址",
+          "body": "讀取時發生問題。未做任何變更。"
+        },
+        "steps": {
+          "url": "在 Google Ads 中開啟您的表單並選擇 webhook 選項。貼上下方的網址。",
+          "key": "將金鑰貼到同一表單的金鑰欄位。",
+          "test": "在 Google Ads 中按一下「Send test data」。測試名單會顯示在這裡。"
+        },
+        "status": {
+          "waiting": "正在等待 Google Ads 的測試資料...",
+          "testReceived": "於 {time} 收到測試名單",
+          "testHidden": "測試名單會標示為測試，不計入列表和統計。",
+          "lastDelivery": "Google Ads 最近一次傳送：{time}"
+        },
+        "rotate": {
+          "button": "建立新金鑰",
+          "title": "要建立新金鑰嗎？",
+          "description": "網址維持不變。請將新金鑰貼到 Google Ads 中的表單。舊金鑰還可使用 24 小時，期間不會遺失任何名單。",
+          "confirm": "建立金鑰"
+        },
+        "delete": {
+          "button": "刪除網址",
+          "title": "要刪除此網址嗎？",
+          "description": "Google Ads 將無法再傳送名單到此處。已收到的名單會保留。Google 會保留副本 30 天，不會重試。",
+          "confirm": "刪除網址"
+        }
       }
     }
   },

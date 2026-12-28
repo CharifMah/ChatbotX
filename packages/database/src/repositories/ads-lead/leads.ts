@@ -82,6 +82,7 @@ export type LockedLead = {
   version: number
   network: string
   leadgenId: string
+  isTest: boolean
   erasedAt: Date | null
   closedAt: Date | null
 }
@@ -173,7 +174,7 @@ export const adsLeadRepository = {
   ): Promise<LockedLead | null> {
     const result = await tx.execute<LockedLead>(sql`
       SELECT "id"::text AS "id", "state", "source", "status", "value"::text AS "value", "currency",
-        "version", "network", "leadgenId", "erasedAt", "closedAt"
+        "version", "network", "leadgenId", "isTest", "erasedAt", "closedAt"
       FROM "FacebookLeadAdsLead"
       WHERE "id" = ${input.leadId}::bigint AND "workspaceId" = ${input.workspaceId}::bigint
       FOR UPDATE
@@ -218,7 +219,8 @@ export const adsLeadRepository = {
       VALUES (${createId()}::bigint, ${input.workspaceId}::bigint, ${lead.id}::bigint, ${lead.status}, ${input.status},
         ${updated.version}, ${input.via}, ${input.actorUserId}::bigint)
     `)
-    if (input.status !== lead.status) {
+    // A test lead has no side effects: its status change stores no event.
+    if (input.status !== lead.status && !lead.isTest) {
       const payload = {
         leadId: lead.id,
         workspaceId: input.workspaceId,

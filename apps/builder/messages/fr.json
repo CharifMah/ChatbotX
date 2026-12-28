@@ -4926,7 +4926,8 @@
       "tabs": {
         "aria": "Sections des prospects",
         "leads": "Prospects",
-        "automations": "Automatisations"
+        "automations": "Automatisations",
+        "google": "Formulaires de prospects Google"
       },
       "filters": {
         "network": "Réseau",
@@ -4941,7 +4942,8 @@
       },
       "network": {
         "meta": "Meta",
-        "none": "Conversation"
+        "none": "Conversation",
+        "google": "Google"
       },
       "status": {
         "new": "Nouveau",
@@ -5038,7 +5040,49 @@
         "recoveryCoolingDown": "Les prospects ont été vérifiés il y a un instant. Réessayez dans une minute.",
         "exportNotReady": "Le fichier n'est pas prêt ou n'est plus disponible.",
         "capabilityRefused": "Ce serveur est en cours de mise à jour. Réessayez dans quelques minutes.",
-        "notFound": "Ce prospect est introuvable."
+        "notFound": "Ce prospect est introuvable.",
+        "googleNotConnected": "Connectez d'abord un compte Google Ads, puis configurez les formulaires.",
+        "endpointExists": "Ce compte Google Ads a déjà une adresse de formulaire de prospects.",
+        "endpointNotFound": "Cette adresse de formulaire de prospects est introuvable."
+      },
+      "google": {
+        "title": "Formulaires de prospects Google",
+        "intro": "Les prospects de vos formulaires Google Ads arrivent ici d'eux-mêmes dès que Google Ads connaît cette adresse. Créez l'adresse, puis collez-la dans votre formulaire dans Google Ads.",
+        "account": "Compte Google Ads : {account}",
+        "create": "Créer l'adresse",
+        "urlLabel": "URL du webhook",
+        "keyLabel": "Clé",
+        "keyOnce": "Copiez la clé maintenant. Elle n'est affichée qu'une seule fois. Si vous la perdez, créez-en une nouvelle.",
+        "keyHidden": "Clé se terminant par {hint}. Elle ne sera plus affichée.",
+        "previousKey": "L'ancienne clé fonctionne encore jusqu'au {time}.",
+        "deleted": "Adresse supprimée",
+        "loadError": {
+          "title": "Impossible de charger l'adresse",
+          "body": "Une erreur est survenue à la lecture. Rien n'a été modifié."
+        },
+        "steps": {
+          "url": "Dans Google Ads, ouvrez votre formulaire et choisissez l'option webhook. Collez l'URL ci-dessous.",
+          "key": "Collez la clé dans le champ de clé du même formulaire.",
+          "test": "Cliquez sur \"Send test data\" dans Google Ads. Le prospect de test apparaît ici."
+        },
+        "status": {
+          "waiting": "En attente des données de test de Google Ads...",
+          "testReceived": "Prospect de test reçu le {time}",
+          "testHidden": "Les prospects de test sont marqués Test et exclus de la liste et des totaux.",
+          "lastDelivery": "Dernière livraison de Google Ads : {time}"
+        },
+        "rotate": {
+          "button": "Créer une nouvelle clé",
+          "title": "Créer une nouvelle clé ?",
+          "description": "L'URL reste la même. Collez la nouvelle clé dans vos formulaires dans Google Ads. L'ancienne clé fonctionne encore 24 heures, aucun prospect n'est donc perdu entre-temps.",
+          "confirm": "Créer la clé"
+        },
+        "delete": {
+          "button": "Supprimer l'adresse",
+          "title": "Supprimer cette adresse ?",
+          "description": "Google Ads ne pourra plus livrer de prospects ici. Les prospects déjà reçus restent. Google garde sa copie 30 jours et ne réessaie pas.",
+          "confirm": "Supprimer l'adresse"
+        }
       }
     }
   },

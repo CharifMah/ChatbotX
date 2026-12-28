@@ -6,6 +6,8 @@ import {
   createLeadExportInputSchema,
   createLeadFromContactInputSchema,
   createLeadFromContactOutputSchema,
+  createLeadWebhookEndpointInputSchema,
+  deleteLeadWebhookEndpointOutputSchema,
   discardQuarantinedLeadInputSchema,
   discardQuarantinedLeadOutputSchema,
   downloadLeadExportOutputSchema,
@@ -17,8 +19,11 @@ import {
   leadChangeResultSchema,
   leadDetailSchema,
   leadExportSchema,
+  leadWebhookEndpointInputSchema,
+  leadWebhookEndpointWithKeySchema,
   listLeadsInputSchema,
   listLeadsOutputSchema,
+  listLeadWebhookEndpointsOutputSchema,
   recoverLeadsInputSchema,
   recoverLeadsOutputSchema,
   setLeadStatusInputSchema,
@@ -27,16 +32,20 @@ import {
 import { workspaceTokenAuthAPIForScope } from "@/orpc"
 import {
   changeLeadErrors,
+  changeLeadWebhookEndpointErrors,
   closeLeadErrors,
   createLeadFromContactErrors,
+  createLeadWebhookEndpointErrors,
   discardQuarantinedLeadErrors,
   eraseLeadErrors,
   exportLeadsErrors,
   getLeadErrors,
   listLeadsErrors,
+  listLeadWebhookEndpointsErrors,
   readLeadExportErrors,
   recoverLeadsErrors,
 } from "../lib/lead-error-sets"
+import { leadWebhookEndpoints } from "../lib/lead-webhook-endpoints"
 import { recoverLeadsOfWorkspace } from "../lib/recover-leads"
 
 /** Reading leads: the reporting scope. Writing needs a full-access token (the workspace-token rule). */
@@ -78,6 +87,82 @@ export const adsLeadsPublicRouter = {
         filters,
       })
     }),
+
+  listLeadWebhookEndpoints: readTokenAuthAPI
+    .route({
+      method: "GET",
+      path: "/v1/ads/lead-webhook-endpoints",
+      summary: "List lead form addresses",
+      description:
+        "Lists the addresses Google Ads lead forms deliver leads to (one per Google Ads account): the URL to paste into the lead form, the last characters of its key, and when Google last delivered a lead and a test lead. The key itself is never returned here.",
+      tags: ["Ads"],
+    })
+    .output(listLeadWebhookEndpointsOutputSchema)
+    .errors(listLeadWebhookEndpointsErrors)
+    .handler(({ context }) =>
+      leadWebhookEndpoints.list({
+        workspaceId: context.workspace.id,
+        ownerId: context.workspace.ownerId,
+      }),
+    ),
+
+  createLeadWebhookEndpoint: readTokenAuthAPI
+    .route({
+      method: "POST",
+      path: "/v1/ads/lead-webhook-endpoints",
+      summary: "Create lead form address",
+      description:
+        "Makes the address Google Ads lead forms deliver to, for the workspace's connected Google Ads account, and returns its URL and its key. The key is shown only in this answer: paste the URL and the key into the lead form's webhook settings in Google Ads, press \"Send test data\", then call `ads.listLeads` with `isTest` true to see the test lead. One address per account (409 `adsLeadEndpointExists`; rotate its key instead); 409 `adsLeadGoogleNotConnected` without a connected Google Ads account. Needs a full-access token.",
+      tags: ["Ads"],
+    })
+    .input(createLeadWebhookEndpointInputSchema)
+    .output(leadWebhookEndpointWithKeySchema)
+    .errors(createLeadWebhookEndpointErrors)
+    .handler(({ context }) =>
+      leadWebhookEndpoints.create({
+        workspaceId: context.workspace.id,
+        ownerId: context.workspace.ownerId,
+      }),
+    ),
+
+  rotateLeadWebhookEndpointKey: readTokenAuthAPI
+    .route({
+      method: "POST",
+      path: "/v1/ads/lead-webhook-endpoints/{endpointId}/rotate-key",
+      summary: "Rotate lead form key",
+      description:
+        "Makes a new key for the address and returns it once. The URL stays the same, so paste only the new key into the lead forms in Google Ads. The previous key keeps working for 24 hours so leads delivered meanwhile are not lost. Needs a full-access token.",
+      tags: ["Ads"],
+    })
+    .input(leadWebhookEndpointInputSchema)
+    .output(leadWebhookEndpointWithKeySchema)
+    .errors(changeLeadWebhookEndpointErrors)
+    .handler(({ context, input }) =>
+      leadWebhookEndpoints.rotateKey({
+        workspaceId: context.workspace.id,
+        ownerId: context.workspace.ownerId,
+        endpointId: input.endpointId,
+      }),
+    ),
+
+  deleteLeadWebhookEndpoint: readTokenAuthAPI
+    .route({
+      method: "DELETE",
+      path: "/v1/ads/lead-webhook-endpoints/{endpointId}",
+      summary: "Delete lead form address",
+      description:
+        "Deletes the address: Google Ads deliveries to it are refused from then on (Google does not retry a refusal; the leads stay in Google Ads for 30 days). Leads already received stay. Needs a full-access token.",
+      tags: ["Ads"],
+    })
+    .input(leadWebhookEndpointInputSchema)
+    .output(deleteLeadWebhookEndpointOutputSchema)
+    .errors(changeLeadWebhookEndpointErrors)
+    .handler(({ context, input }) =>
+      leadWebhookEndpoints.delete({
+        workspaceId: context.workspace.id,
+        endpointId: input.endpointId,
+      }),
+    ),
 
   getLead: readTokenAuthAPI
     .route({

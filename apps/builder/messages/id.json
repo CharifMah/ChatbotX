@@ -4926,7 +4926,8 @@
       "tabs": {
         "aria": "Bagian Prospek",
         "leads": "Prospek",
-        "automations": "Otomasi"
+        "automations": "Otomasi",
+        "google": "Formulir prospek Google"
       },
       "filters": {
         "network": "Jaringan",
@@ -4941,7 +4942,8 @@
       },
       "network": {
         "meta": "Meta",
-        "none": "Percakapan"
+        "none": "Percakapan",
+        "google": "Google"
       },
       "status": {
         "new": "Baru",
@@ -5038,7 +5040,49 @@
         "recoveryCoolingDown": "Prospek baru saja diperiksa. Coba lagi dalam semenit.",
         "exportNotReady": "File belum siap, atau tidak tersedia lagi.",
         "capabilityRefused": "Server ini sedang diperbarui. Coba lagi dalam beberapa menit.",
-        "notFound": "Prospek ini tidak ditemukan."
+        "notFound": "Prospek ini tidak ditemukan.",
+        "googleNotConnected": "Hubungkan akun Google Ads terlebih dahulu, lalu atur formulirnya.",
+        "endpointExists": "Akun Google Ads ini sudah punya alamat formulir prospek.",
+        "endpointNotFound": "Alamat formulir prospek tidak ditemukan."
+      },
+      "google": {
+        "title": "Formulir prospek Google",
+        "intro": "Prospek dari formulir Google Ads Anda masuk ke sini dengan sendirinya setelah Google Ads mengenal alamat ini. Buat alamatnya lalu tempel ke formulir Anda di Google Ads.",
+        "account": "Akun Google Ads: {account}",
+        "create": "Buat alamat",
+        "urlLabel": "URL webhook",
+        "keyLabel": "Kunci",
+        "keyOnce": "Salin kunci sekarang. Kunci hanya ditampilkan sekali ini. Jika hilang, buat kunci baru.",
+        "keyHidden": "Kunci berakhiran {hint}. Tidak ditampilkan lagi.",
+        "previousKey": "Kunci sebelumnya masih berlaku sampai {time}.",
+        "deleted": "Alamat dihapus",
+        "loadError": {
+          "title": "Alamat tidak dapat dimuat",
+          "body": "Terjadi masalah saat membaca. Tidak ada yang diubah."
+        },
+        "steps": {
+          "url": "Di Google Ads, buka formulir Anda dan pilih opsi webhook. Tempel URL di bawah.",
+          "key": "Tempel kunci ke kolom kunci pada formulir yang sama.",
+          "test": "Tekan \"Send test data\" di Google Ads. Prospek uji muncul di sini."
+        },
+        "status": {
+          "waiting": "Menunggu data uji dari Google Ads...",
+          "testReceived": "Prospek uji diterima pada {time}",
+          "testHidden": "Prospek uji ditandai Uji dan tidak masuk ke daftar maupun hitungan.",
+          "lastDelivery": "Pengiriman terakhir dari Google Ads: {time}"
+        },
+        "rotate": {
+          "button": "Buat kunci baru",
+          "title": "Buat kunci baru?",
+          "description": "URL tetap sama. Tempel kunci baru ke formulir Anda di Google Ads. Kunci lama masih berlaku 24 jam, jadi tidak ada prospek yang hilang selama itu.",
+          "confirm": "Buat kunci"
+        },
+        "delete": {
+          "button": "Hapus alamat",
+          "title": "Hapus alamat ini?",
+          "description": "Google Ads tidak bisa lagi mengirim prospek ke sini. Prospek yang sudah diterima tetap ada. Google menyimpan salinannya 30 hari dan tidak mencoba lagi.",
+          "confirm": "Hapus alamat"
+        }
       }
     }
   },

@@ -23,7 +23,9 @@ export type ReceiptLease = {
   id: string
   token: string
   workspaceId: string
+  network: string
   leadgenId: string
+  isTest: boolean
   formId: string | null
   adgroupId: string | null
   route: AdsLeadRoute | null
@@ -47,7 +49,7 @@ export type ReceiptClaim =
 export type ReceiptDueRow = { id: string; workspaceId: string }
 
 const leaseColumns = () =>
-  sql`"id", "workspaceId", "leadgenId", "formId", "adgroupId", "route", "contactId", "steps", "attempts", "receivedAt"`
+  sql`"id", "workspaceId", "network", "leadgenId", "isTest", "formId", "adgroupId", "route", "contactId", "steps", "attempts", "receivedAt"`
 
 /** The one eligibility predicate: what the scanner, the retry procedure and the drain may pick up. */
 const eligible = () => sql`(
@@ -76,7 +78,9 @@ const asLease = (
   id: String(row.id),
   token,
   workspaceId: String(row.workspaceId),
+  network: String(row.network),
   leadgenId: String(row.leadgenId),
+  isTest: row.isTest === true,
   formId: (row.formId as string | null) ?? null,
   adgroupId: (row.adgroupId as string | null) ?? null,
   route: (row.route as AdsLeadRoute | null) ?? null,
@@ -138,9 +142,10 @@ export const adsLeadReceiptService = {
       }
       const peeked = await tx.execute<{
         workspaceId: string
+        network: string
         leadgenId: string
       }>(
-        sql`SELECT "workspaceId"::text AS "workspaceId", "leadgenId" FROM "FacebookLeadAdsLead" WHERE "id" = ${id}::bigint`,
+        sql`SELECT "workspaceId"::text AS "workspaceId", "network", "leadgenId" FROM "FacebookLeadAdsLead" WHERE "id" = ${id}::bigint`,
       )
       const peek = peeked.rows[0]
       if (!peek?.workspaceId) {
@@ -148,7 +153,7 @@ export const adsLeadReceiptService = {
       }
       const identity = {
         workspaceId: peek.workspaceId,
-        network: LEGACY_LEAD_NETWORK,
+        network: peek.network,
         leadgenId: peek.leadgenId,
       }
       await lockLeadIdentity(identity, tx)
@@ -175,8 +180,14 @@ export const adsLeadReceiptService = {
         `)
         return { kind: "waiting" }
       }
+      // Only Meta leads were ever processed by the first processor.
       const arbitration =
-        await facebookLeadAdsLeadService.arbitrateLegacyAttempt(identity, tx)
+        identity.network === LEGACY_LEAD_NETWORK
+          ? await facebookLeadAdsLeadService.arbitrateLegacyAttempt(
+              identity,
+              tx,
+            )
+          : ({ decision: "process" } as const)
       if (arbitration.decision === "handled") {
         await tx.execute(sql`
           UPDATE "FacebookLeadAdsLead"
@@ -247,6 +258,16 @@ export const adsLeadReceiptService = {
         RETURNING "id"
       `),
     )
+  },
+
+  /** The answers the lead was delivered with, read under the lease (a network that delivers the whole lead). */
+  async readAnswers(lease: ReceiptLease): Promise<unknown[]> {
+    const result = await db.execute<{ answers: unknown }>(sql`
+      SELECT "answers" FROM "FacebookLeadAdsLead" WHERE ${heldBy(lease)}
+    `)
+    requireOneRow(result)
+    const answers = result.rows[0]?.answers
+    return Array.isArray(answers) ? answers : []
   },
 
   /** The ad the lead came from, as the attribution step stored it (null when the network did not say). */
@@ -360,7 +381,7 @@ export const adsLeadReceiptService = {
       const payload = {
         leadId: lease.id,
         workspaceId: lease.workspaceId,
-        network: LEGACY_LEAD_NETWORK,
+        network: lease.network,
         leadgenId: lease.leadgenId,
         formId: lead.formId,
         adId: lead.adId,
@@ -368,6 +389,10 @@ export const adsLeadReceiptService = {
         matchedAutomationId: input.matchedAutomationId,
         submittedAt: lead.submittedAt,
         recovered: lead.recovered,
+      }
+      // A test lead has no side effects: no event, so no webhook.
+      if (lease.isTest) {
+        return
       }
       await tx.execute(sql`
         INSERT INTO "AdsLeadEvent" ("id", "workspaceId", "leadId", "kind", "version", "payload")

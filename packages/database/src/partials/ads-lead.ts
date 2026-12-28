@@ -52,6 +52,8 @@ export type AdsLeadRoute = {
   formId: string
   adgroupId?: string
   adId?: string
+  // The lead webhook endpoint that accepted the delivery (networks that post the whole lead).
+  endpointId?: string
   scopeUnstamped?: boolean
 }
 

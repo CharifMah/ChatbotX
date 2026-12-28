@@ -74,6 +74,11 @@ exports[`public API spec — operation naming guard > operation list (operationI
   },
   {
     "method": "POST",
+    "operationId": "ads.createLeadWebhookEndpoint",
+    "path": "/v1/ads/lead-webhook-endpoints",
+  },
+  {
+    "method": "POST",
     "operationId": "ads.createPartnershipAd",
     "path": "/v1/ads/partnership-ads",
   },
@@ -96,6 +101,11 @@ exports[`public API spec — operation naming guard > operation list (operationI
     "method": "DELETE",
     "operationId": "ads.deleteCostEntry",
     "path": "/v1/ads/cost-entries/{id}",
+  },
+  {
+    "method": "DELETE",
+    "operationId": "ads.deleteLeadWebhookEndpoint",
+    "path": "/v1/ads/lead-webhook-endpoints/{endpointId}",
   },
   {
     "method": "DELETE",
@@ -314,6 +324,11 @@ exports[`public API spec — operation naming guard > operation list (operationI
   },
   {
     "method": "GET",
+    "operationId": "ads.listLeadWebhookEndpoints",
+    "path": "/v1/ads/lead-webhook-endpoints",
+  },
+  {
+    "method": "GET",
     "operationId": "ads.listPartnershipContent",
     "path": "/v1/ads/partnership-content",
   },
@@ -376,6 +391,11 @@ exports[`public API spec — operation naming guard > operation list (operationI
     "method": "POST",
     "operationId": "ads.retryCampaign",
     "path": "/v1/ads/campaigns/{id}/retry",
+  },
+  {
+    "method": "POST",
+    "operationId": "ads.rotateLeadWebhookEndpointKey",
+    "path": "/v1/ads/lead-webhook-endpoints/{endpointId}/rotate-key",
   },
   {
     "method": "POST",

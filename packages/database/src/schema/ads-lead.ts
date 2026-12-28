@@ -309,3 +309,42 @@ export const adsLeadRolloutNodeModel = pgTable(
   },
   (table) => [index("AdsLeadRolloutNode_lastSeen_idx").on(table.lastSeen)],
 )
+
+/**
+ * The public intake address of one network's lead forms for one ad account (Google: the webhook
+ * of a lead form). `publicId` is the unguessable id in the URL; the key the network echoes in
+ * each delivery is kept only as a hash and shown once. The workspace and the account are
+ * resolved from this row, never from a delivery. Operational data: never copied by templates.
+ */
+export const adsLeadWebhookEndpointModel = pgTable(
+  "AdsLeadWebhookEndpoint",
+  {
+    ...sharedColumns,
+    workspaceId: workspaceIdColumn(),
+    network: text().notNull(),
+    // The network's id of the ad account the forms belong to (Google: the customer id).
+    adAccountId: text().notNull(),
+    publicId: text().notNull(),
+    keyHash: text().notNull(),
+    // The last characters of the key, so a seller can tell which key is in the network's settings.
+    keyHint: text().notNull(),
+    // After a rotation the old keys still work for a while (each until its own time), so
+    // deliveries sent while the new key is being pasted into the network are not lost, even
+    // when the key is rotated again meanwhile.
+    previousKeys: jsonb()
+      .$type<{ hash: string; until: string }[]>()
+      .notNull()
+      .default(sql`'[]'::jsonb`),
+    lastReceivedAt: timestamp(timestampConfig),
+    lastTestReceivedAt: timestamp(timestampConfig),
+  },
+  (table) => [
+    uniqueIndex("AdsLeadWebhookEndpoint_publicId_key").on(table.publicId),
+    // Also the leading workspaceId index the purge needs.
+    uniqueIndex("AdsLeadWebhookEndpoint_workspaceId_network_account_key").on(
+      table.workspaceId,
+      table.network,
+      table.adAccountId,
+    ),
+  ],
+)

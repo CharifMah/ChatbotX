@@ -577,6 +577,23 @@ class ContactService extends BaseService {
   }
 
   /**
+   * The contact with this email, whatever its letter case (emails are stored as typed). `ILIKE`
+   * without wildcards (they are escaped) keeps the trigram index of the column usable.
+   */
+  async findByEmail(props: {
+    workspaceId: string
+    email: string
+  }): Promise<ContactModel | undefined> {
+    const escaped = props.email.replace(/[\\%_]/g, "\\$&")
+    return await db.query.contactModel.findFirst({
+      where: {
+        workspaceId: props.workspaceId,
+        RAW: (table, { sql }) => sql`${table.email} ILIKE ${escaped}`,
+      },
+    })
+  }
+
+  /**
    * The contact whose phone is `phoneNumber` in any stored format, preferring
    * the format as given, then digits only, then `+digits`. One query.
    */

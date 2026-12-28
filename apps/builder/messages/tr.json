@@ -5173,7 +5173,8 @@
       "tabs": {
         "aria": "Potansiyel müşteri bölümleri",
         "leads": "Potansiyel müşteriler",
-        "automations": "Otomasyonlar"
+        "automations": "Otomasyonlar",
+        "google": "Google potansiyel müşteri formları"
       },
       "filters": {
         "network": "Ağ",
@@ -5188,7 +5189,8 @@
       },
       "network": {
         "meta": "Meta",
-        "none": "Konuşma"
+        "none": "Konuşma",
+        "google": "Google"
       },
       "status": {
         "new": "Yeni",
@@ -5285,7 +5287,49 @@
         "recoveryCoolingDown": "Potansiyel müşteriler az önce kontrol edildi. Bir dakika sonra tekrar deneyin.",
         "exportNotReady": "Dosya hazır değil veya artık mevcut değil.",
         "capabilityRefused": "Bu sunucu güncelleniyor. Birkaç dakika sonra tekrar deneyin.",
-        "notFound": "Bu potansiyel müşteri bulunamadı."
+        "notFound": "Bu potansiyel müşteri bulunamadı.",
+        "googleNotConnected": "Önce bir Google Ads hesabı bağlayın, sonra formları ayarlayın.",
+        "endpointExists": "Bu Google Ads hesabının zaten bir form adresi var.",
+        "endpointNotFound": "Form adresi bulunamadı."
+      },
+      "google": {
+        "title": "Google potansiyel müşteri formları",
+        "intro": "Google Ads formlarınızdan gelen potansiyel müşteriler, Google Ads bu adresi öğrenince buraya kendiliğinden gelir. Adresi oluşturun ve Google Ads'teki formunuza yapıştırın.",
+        "account": "Google Ads hesabı: {account}",
+        "create": "Adresi oluştur",
+        "urlLabel": "Webhook URL'si",
+        "keyLabel": "Anahtar",
+        "keyOnce": "Anahtarı şimdi kopyalayın. Yalnızca bu sefer gösterilir. Kaybederseniz yenisini oluşturun.",
+        "keyHidden": "Sonu {hint} ile biten anahtar. Tekrar gösterilmez.",
+        "previousKey": "Önceki anahtar {time} tarihine kadar çalışır.",
+        "deleted": "Adres silindi",
+        "loadError": {
+          "title": "Adres yüklenemedi",
+          "body": "Okunurken bir sorun oluştu. Hiçbir şey değişmedi."
+        },
+        "steps": {
+          "url": "Google Ads'te formunuzu açın ve webhook seçeneğini seçin. Aşağıdaki URL'yi yapıştırın.",
+          "key": "Anahtarı aynı formun anahtar alanına yapıştırın.",
+          "test": "Google Ads'te \"Send test data\" düğmesine basın. Test kaydı burada görünür."
+        },
+        "status": {
+          "waiting": "Google Ads'ten test verisi bekleniyor...",
+          "testReceived": "Test kaydı alındı: {time}",
+          "testHidden": "Test kayıtları Test olarak işaretlenir ve liste ile sayımların dışında tutulur.",
+          "lastDelivery": "Google Ads'ten son teslimat: {time}"
+        },
+        "rotate": {
+          "button": "Yeni anahtar oluştur",
+          "title": "Yeni anahtar oluşturulsun mu?",
+          "description": "URL aynı kalır. Yeni anahtarı Google Ads'teki formlarınıza yapıştırın. Eski anahtar 24 saat daha çalışır, böylece bu sürede hiçbir kayıt kaybolmaz.",
+          "confirm": "Anahtar oluştur"
+        },
+        "delete": {
+          "button": "Adresi sil",
+          "title": "Bu adres silinsin mi?",
+          "description": "Google Ads artık buraya kayıt gönderemez. Daha önce alınanlar kalır. Google kopyasını 30 gün saklar ve yeniden denemez.",
+          "confirm": "Adresi sil"
+        }
       }
     }
   },

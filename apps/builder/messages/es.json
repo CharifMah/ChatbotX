@@ -5173,7 +5173,8 @@
       "tabs": {
         "aria": "Secciones de clientes potenciales",
         "leads": "Clientes potenciales",
-        "automations": "Automatizaciones"
+        "automations": "Automatizaciones",
+        "google": "Formularios de clientes potenciales de Google"
       },
       "filters": {
         "network": "Red",
@@ -5188,7 +5189,8 @@
       },
       "network": {
         "meta": "Meta",
-        "none": "Conversación"
+        "none": "Conversación",
+        "google": "Google"
       },
       "status": {
         "new": "Nuevo",
@@ -5285,7 +5287,49 @@
         "recoveryCoolingDown": "Los clientes potenciales se comprobaron hace un momento. Inténtalo de nuevo en un minuto.",
         "exportNotReady": "El archivo no está listo o ya no está disponible.",
         "capabilityRefused": "Este servidor se está actualizando. Inténtalo de nuevo en unos minutos.",
-        "notFound": "No se encontró este cliente potencial."
+        "notFound": "No se encontró este cliente potencial.",
+        "googleNotConnected": "Primero conecta una cuenta de Google Ads y luego configura los formularios.",
+        "endpointExists": "Esta cuenta de Google Ads ya tiene una dirección de formularios.",
+        "endpointNotFound": "No se encontró esta dirección de formularios."
+      },
+      "google": {
+        "title": "Formularios de clientes potenciales de Google",
+        "intro": "Los clientes potenciales de tus formularios de Google Ads llegan aquí solos cuando Google Ads conoce esta dirección. Crea la dirección y pégala en tu formulario en Google Ads.",
+        "account": "Cuenta de Google Ads: {account}",
+        "create": "Crear la dirección",
+        "urlLabel": "URL del webhook",
+        "keyLabel": "Clave",
+        "keyOnce": "Copia la clave ahora. Solo se muestra esta vez. Si la pierdes, crea una nueva.",
+        "keyHidden": "Clave que termina en {hint}. No se vuelve a mostrar.",
+        "previousKey": "La clave anterior sigue funcionando hasta {time}.",
+        "deleted": "Dirección eliminada",
+        "loadError": {
+          "title": "No se pudo cargar la dirección",
+          "body": "Algo salió mal al leerla. No se cambió nada."
+        },
+        "steps": {
+          "url": "En Google Ads, abre tu formulario y elige la opción de webhook. Pega la URL de abajo.",
+          "key": "Pega la clave en el campo de clave del mismo formulario.",
+          "test": "Pulsa \"Send test data\" en Google Ads. El cliente de prueba aparece aquí."
+        },
+        "status": {
+          "waiting": "Esperando datos de prueba de Google Ads...",
+          "testReceived": "Cliente de prueba recibido el {time}",
+          "testHidden": "Los clientes de prueba se marcan como Prueba y quedan fuera de la lista y de los totales.",
+          "lastDelivery": "Última entrega de Google Ads: {time}"
+        },
+        "rotate": {
+          "button": "Crear una clave nueva",
+          "title": "¿Crear una clave nueva?",
+          "description": "La URL no cambia. Pega la clave nueva en tus formularios de Google Ads. La clave anterior sigue funcionando 24 horas, así que no se pierde ningún cliente mientras tanto.",
+          "confirm": "Crear clave"
+        },
+        "delete": {
+          "button": "Eliminar dirección",
+          "title": "¿Eliminar esta dirección?",
+          "description": "Google Ads ya no podrá entregar clientes aquí. Los ya recibidos se conservan. Google guarda su copia 30 días y no reintenta.",
+          "confirm": "Eliminar dirección"
+        }
       }
     }
   },

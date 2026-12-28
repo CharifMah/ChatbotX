@@ -85,6 +85,22 @@ export const adsLeadErrors = {
     status: 404,
     message: "That inbox or ad touch does not belong to the contact",
   },
+  googleNotConnected: {
+    code: "adsLeadGoogleNotConnected",
+    status: 409,
+    message: "Connect a Google Ads account before setting up lead forms",
+  },
+  endpointExists: {
+    code: "adsLeadEndpointExists",
+    status: 409,
+    message:
+      "This Google Ads account already has a lead form address; rotate its key instead",
+  },
+  endpointNotFound: {
+    code: "adsLeadEndpointNotFound",
+    status: 404,
+    message: "Lead form address not found in this workspace",
+  },
 } as const
 
 export const adsLeadException = (

@@ -2307,7 +2307,8 @@
       "tabs": {
         "aria": "אזורי לידים",
         "leads": "לידים",
-        "automations": "אוטומציות"
+        "automations": "אוטומציות",
+        "google": "טפסי לידים של Google"
       },
       "filters": {
         "network": "רשת",
@@ -2322,7 +2323,8 @@
       },
       "network": {
         "meta": "Meta",
-        "none": "שיחה"
+        "none": "שיחה",
+        "google": "Google"
       },
       "status": {
         "new": "חדש",
@@ -2419,7 +2421,49 @@
         "recoveryCoolingDown": "הלידים נבדקו לפני רגע. נסו שוב בעוד דקה.",
         "exportNotReady": "הקובץ אינו מוכן או שאינו זמין עוד.",
         "capabilityRefused": "השרת הזה מתעדכן. נסו שוב בעוד כמה דקות.",
-        "notFound": "הליד הזה לא נמצא."
+        "notFound": "הליד הזה לא נמצא.",
+        "googleNotConnected": "חברו קודם חשבון Google Ads ואז הגדירו את הטפסים.",
+        "endpointExists": "לחשבון Google Ads הזה כבר יש כתובת לטפסי לידים.",
+        "endpointNotFound": "כתובת טפסי הלידים לא נמצאה."
+      },
+      "google": {
+        "title": "טפסי לידים של Google",
+        "intro": "לידים מטפסי Google Ads מגיעים לכאן מעצמם ברגע ש-Google Ads מכיר את הכתובת. צרו את הכתובת והדביקו אותה בטופס שלכם ב-Google Ads.",
+        "account": "חשבון Google Ads: {account}",
+        "create": "יצירת הכתובת",
+        "urlLabel": "כתובת Webhook",
+        "keyLabel": "מפתח",
+        "keyOnce": "העתיקו את המפתח עכשיו. הוא מוצג רק הפעם הזאת. אם איבדתם אותו, צרו מפתח חדש.",
+        "keyHidden": "מפתח שמסתיים ב-{hint}. הוא לא יוצג שוב.",
+        "previousKey": "המפתח הקודם עדיין פעיל עד {time}.",
+        "deleted": "הכתובת נמחקה",
+        "loadError": {
+          "title": "לא ניתן לטעון את הכתובת",
+          "body": "משהו השתבש בקריאה. דבר לא שונה."
+        },
+        "steps": {
+          "url": "ב-Google Ads פתחו את הטופס ובחרו באפשרות ה-webhook. הדביקו את הכתובת למטה.",
+          "key": "הדביקו את המפתח בשדה המפתח של אותו טופס.",
+          "test": "לחצו על \"Send test data\" ב-Google Ads. ליד הבדיקה יופיע כאן."
+        },
+        "status": {
+          "waiting": "ממתין לנתוני בדיקה מ-Google Ads...",
+          "testReceived": "ליד בדיקה התקבל ב-{time}",
+          "testHidden": "לידים לבדיקה מסומנים כבדיקה ונשארים מחוץ לרשימה ולספירות.",
+          "lastDelivery": "המסירה האחרונה מ-Google Ads: {time}"
+        },
+        "rotate": {
+          "button": "יצירת מפתח חדש",
+          "title": "ליצור מפתח חדש?",
+          "description": "הכתובת נשארת זהה. הדביקו את המפתח החדש בטפסים שלכם ב-Google Ads. המפתח הישן פעיל עוד 24 שעות, כך שאף ליד לא הולך לאיבוד בינתיים.",
+          "confirm": "יצירת מפתח"
+        },
+        "delete": {
+          "button": "מחיקת הכתובת",
+          "title": "למחוק את הכתובת?",
+          "description": "Google Ads לא יוכל עוד למסור לידים לכאן. לידים שכבר התקבלו נשארים. Google שומר עותק 30 יום ולא מנסה שוב.",
+          "confirm": "מחיקת הכתובת"
+        }
       }
     }
   },
