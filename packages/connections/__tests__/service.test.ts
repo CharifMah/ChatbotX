@@ -3491,7 +3491,7 @@ describe("connection authorization capture", () => {
     )
   })
 
-  it("never records or verifies a replayed callback: the first callback already saved the grant, and the replay may be another person's browser", async () => {
+  it("never records or verifies a replayed callback, which may come from another person's browser", async () => {
     mocks.findByNonce.mockResolvedValue({
       id: "session-1",
       workspaceId: "ws-1",

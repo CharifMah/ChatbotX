@@ -112,6 +112,38 @@ describe("Messenger reuseAuthorization wiring", () => {
     }
   })
 
+  test("a response whose body never finishes is unavailable after the short reuse timeout", async () => {
+    vi.useFakeTimers()
+    try {
+      vi.stubGlobal(
+        "fetch",
+        // Like a real fetch, aborting the request errors its body stream.
+        vi.fn(
+          async (request: Request) =>
+            new Response(
+              new ReadableStream({
+                start: (controller) =>
+                  request.signal.addEventListener("abort", () =>
+                    controller.error(request.signal.reason),
+                  ),
+              }),
+              {
+                status: 200,
+                headers: { "Content-Type": "application/json" },
+              },
+            ),
+        ),
+      )
+      const result = check()
+
+      await vi.advanceTimersByTimeAsync(5000)
+
+      await expect(result).resolves.toBe("unavailable")
+    } finally {
+      vi.useRealTimers()
+    }
+  })
+
   test("builds the user-level auth the picker lists accounts from", () => {
     expect(
       reuse.buildAuth({

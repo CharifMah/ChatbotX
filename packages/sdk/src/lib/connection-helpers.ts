@@ -324,19 +324,23 @@ type CheckReusableMetaTokenInput = {
   accessToken: string
   credential: { clientId: string; clientSecret: string; version: string }
   requiredScopes: readonly string[]
-  /** The integration's own `GET /debug_token`; one check is one request (`retry: 0`) that gives up after `timeout` ms. */
+  /** The integration's own `GET /debug_token`; one check is one request (`retry: 0`) that `signal` aborts, body included. */
   debugToken: (input: {
     inputToken: string
     appAccessToken: string
     version: string
     retry: 0
-    timeout: number
+    signal: AbortSignal
   }) => Promise<ReusableMetaTokenData>
   /** The integration's own reading of a Graph failure that says "try again later" (a rate limit code on a 400). */
   isTemporaryFailure: (error: unknown) => boolean
 }
 
-/** A hung Meta answer must not stall "Add"; a timeout is `unavailable`, so the dialog opens instead. */
+/**
+ * A hung Meta answer must not stall "Add"; an abort is `unavailable`, so the
+ * dialog opens instead. It bounds the whole request, response body included
+ * (an HTTP client's own `timeout` stops once the headers arrive).
+ */
 const REUSE_CHECK_TIMEOUT_MS = 5000
 
 /**
@@ -353,6 +357,8 @@ export const checkReusableMetaToken = async (
   if (!credential.clientSecret) {
     return "unavailable"
   }
+  const abortOnTimeout = new AbortController()
+  const timer = setTimeout(() => abortOnTimeout.abort(), REUSE_CHECK_TIMEOUT_MS)
   let data: ReusableMetaTokenData
   try {
     data = await input.debugToken({
@@ -360,12 +366,14 @@ export const checkReusableMetaToken = async (
       appAccessToken: toAppAccessToken(credential),
       version: credential.version,
       retry: 0,
-      timeout: REUSE_CHECK_TIMEOUT_MS,
+      signal: abortOnTimeout.signal,
     })
   } catch (error) {
     return isGraphUnavailableFailure(error) || input.isTemporaryFailure(error)
       ? "unavailable"
       : "invalid"
+  } finally {
+    clearTimeout(timer)
   }
   return evaluateReusableMetaToken(data, {
     appId: credential.clientId,

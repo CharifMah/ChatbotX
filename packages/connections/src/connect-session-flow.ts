@@ -282,9 +282,10 @@ export const completeAuthorization = async (input: {
       encryptedAuthorizationSchema,
       `connect-session:${session.id}:authorization`,
     )
-    // Not recorded: the earlier callback already saved this grant, and this
-    // replay may be another person's browser (the callback needs no cookie),
-    // so it must not overwrite that backup with an unverified copy.
+    // Never recorded: this replay may be another person's browser (the
+    // callback needs no cookie), so it must not overwrite the saved backup
+    // with an unverified copy. A grant the first callback failed to save is
+    // simply not reusable.
     return await listAndAttachCandidates(session, auth, {
       recordAuthorization: false,
       verifiedActor: false,

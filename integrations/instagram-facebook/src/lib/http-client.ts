@@ -83,6 +83,8 @@ type GetOptions = {
   retry?: number
   /** Overrides the client's timeout for this call (ms). */
   timeout?: number
+  /** Aborts the whole call, response body included. */
+  signal?: AbortSignal
 }
 
 type PostOptions = {

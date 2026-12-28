@@ -496,6 +496,25 @@ describe.each(reusingRoutes)("GET $startPath — authorization reuse", ({
     expect(mockStartSession.mock.calls[0]?.[0]?.workspaceId).toBe("ws-new")
   })
 
+  test("keeps the workspace reuse created in the error redirect when the OAuth session then fails to start", async () => {
+    mockEnsureConnectTargetForOwner.mockResolvedValueOnce({
+      id: "ws-new",
+      ownerId: "user-1",
+    })
+    mockTryReuseAuthorization.mockImplementation(
+      async (input: { resolveTargetWorkspace: () => Promise<unknown> }) => {
+        await input.resolveTargetWorkspace()
+        return { type: "continue" }
+      },
+    )
+    mockStartSession.mockRejectedValueOnce(new Error("session insert failed"))
+    const { GET } = await import(routePath)
+
+    await expect(GET(requestWithWorkspaceId(startPath, null))).rejects.toThrow(
+      "redirect:/channels/create?workspaceId=ws-new&error=",
+    )
+  })
+
   test("redirects to /channels/create?error=… instead of 500 when reuse hits the first-workspace plan limit", async () => {
     const { workspaceLimitReachedException } = await import(
       "@chatbotx.io/business/errors"

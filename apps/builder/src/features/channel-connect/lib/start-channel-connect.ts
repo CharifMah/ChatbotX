@@ -239,11 +239,15 @@ export async function startChannelConnect(
     // generic `startFailureRedirect` here, which would otherwise mask the
     // specific plan-limit message with a misleading "session expired" one.
     unstable_rethrow(err)
+    // Reuse may already have created the first workspace (it is committed, not
+    // part of `startSession`'s transaction), so keep it for the retry.
+    const failedWorkspaceId =
+      workspaceId ?? (await targetWorkspacePromise?.catch(() => undefined))?.id
     logger.error(
-      { err, provider: options.provider, workspaceId },
+      { err, provider: options.provider, workspaceId: failedWorkspaceId },
       "Failed to start a channel connect session",
     )
-    redirect(startFailureRedirect(workspaceId, err))
+    redirect(startFailureRedirect(failedWorkspaceId, err))
   }
 
   // Set in a follow-up call, not passed into `startSession` itself — the

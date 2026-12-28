@@ -455,7 +455,7 @@ describe("checkReusableMetaToken", () => {
       appAccessToken: "app-1|secret-1",
       version: "v23.0",
       retry: 0,
-      timeout: 5000,
+      signal: expect.any(AbortSignal),
     })
     await expect(
       check(() => Promise.resolve({ ...reusableData, is_valid: false })),
