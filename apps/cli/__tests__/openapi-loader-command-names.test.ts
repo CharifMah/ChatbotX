@@ -1293,3 +1293,34 @@ describe("AI credit report command names", () => {
     expect(new Set(names).size).toBe(paths.length)
   })
 })
+
+describe("pathAndMethodToCommandName — lead status signals", () => {
+  // GET and PUT of the destinations share one path: without an override the second is dropped.
+  const routes: [string, string, string][] = [
+    ["/v1/ads/lead-signals", "GET", "ads:list-lead-signals"],
+    ["/v1/ads/lead-signals/{signalId}/retry", "POST", "ads:retry-lead-signal"],
+    [
+      "/v1/ads/lead-signal-destinations",
+      "GET",
+      "ads:list-lead-signal-destinations",
+    ],
+    [
+      "/v1/ads/lead-signal-destinations",
+      "PUT",
+      "ads:set-lead-signal-destination",
+    ],
+    [
+      "/v1/ads/lead-signal-destinations/test",
+      "POST",
+      "ads:test-lead-signal-destination",
+    ],
+  ]
+
+  test.each(routes)("%s %s is %s", (path, method, expected) => {
+    expect(pathAndMethodToCommandName(path, method)).toBe(expected)
+  })
+
+  test("the five commands are different", () => {
+    expect(new Set(routes.map(([, , name]) => name)).size).toBe(routes.length)
+  })
+})

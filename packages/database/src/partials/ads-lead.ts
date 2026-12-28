@@ -83,3 +83,76 @@ export const INITIAL_ADS_LEAD_CAPABILITIES: AdsLeadCapabilities = {
 
 export const adsLeadRolloutModes = ["legacy", "receipts"] as const
 export type AdsLeadRolloutMode = (typeof adsLeadRolloutModes)[number]
+
+/** The steps of a lead's journey a network can be told about. */
+export const adsLeadSignalStages = ["new", "qualified", "converted"] as const
+export type AdsLeadSignalStage = (typeof adsLeadSignalStages)[number]
+
+/**
+ * Where a signal stands. `pending` waits out the undo hold, `claimed` means a sender owns it
+ * (the stage is now used up), `handedOff` means the network's own sender holds it, `cancelled`
+ * is "never happened" (an undone status change).
+ */
+export const adsLeadSignalStates = [
+  "pending",
+  "cancelled",
+  "claimed",
+  "handedOff",
+  "sent",
+  "failed",
+  "skipped",
+  "expired",
+] as const
+export type AdsLeadSignalState = (typeof adsLeadSignalStates)[number]
+
+/**
+ * What a seller picked for one stage of one ad account: the conversion action it is reported to
+ * and the Google Ads account that owns the action when it was picked (a signal is judged against
+ * it, so a later switch of that account stops sends until the choice is saved again).
+ */
+export type AdsLeadSignalStageChoice = {
+  conversionActionId: string
+  conversionCustomerId: string
+}
+
+/** Which stages one ad account reports, and where; a stage that is absent is not sent. */
+export type AdsLeadSignalStageChoices = Partial<
+  Record<AdsLeadSignalStage, AdsLeadSignalStageChoice>
+>
+
+/**
+ * Where a signal goes, frozen when it is made: the action and the Google Ads accounts it was
+ * judged against, so a reconnect to another account later cannot change what an old signal is.
+ */
+export type AdsLeadSignalDestinationTarget = {
+  conversionActionId: string
+  customerId: string
+  conversionCustomerId: string
+}
+
+/**
+ * Why a signal is not (or not yet) sent, as a plain category: never a vendor code or text. The
+ * screens turn each into a sentence and, where there is one, a fix.
+ */
+export const adsLeadSignalReasons = [
+  // The lead came without a click id, so the network cannot match it.
+  "noClickId",
+  // Past the time a network accepts it.
+  "tooOld",
+  // The ad account is not connected, or was reconnected as another one.
+  "needsReconnect",
+  "accountChanged",
+  // The conversion action is gone, switched off, or cannot receive conversions.
+  "actionUnavailable",
+  "consentInvalid",
+  "invalidValue",
+  // The network took the request and then refused the conversion.
+  "rejected",
+  "erased",
+  "testLead",
+  // Waiting: sending is paused or the network's budget is used up for now.
+  "paused",
+  "waitingForBudget",
+  "temporaryError",
+] as const
+export type AdsLeadSignalReason = (typeof adsLeadSignalReasons)[number]

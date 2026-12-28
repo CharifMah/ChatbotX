@@ -14,6 +14,7 @@ import {
   type StatusChangeResult,
 } from "@chatbotx.io/database/repositories/ads-lead"
 import type { z } from "zod"
+import { recordLeadSignals } from "../ads-lead-signal/create"
 import { logger } from "../logger"
 import { assertLeadCapability, ensureLeadFeaturesFloor } from "./capability"
 import { adsLeadException } from "./errors"
@@ -374,6 +375,7 @@ const changeLead = async (input: {
     if (request?.kind === "reused") {
       throw adsLeadException("idempotencyKeyReused")
     }
+    await assertLeadCapability(tx, "processing")
     const lead = await lockMutable(input, tx)
     if (
       input.expectedVersion !== undefined &&
@@ -406,6 +408,21 @@ const changeLead = async (input: {
           },
           tx,
         )
+    if (next.status !== lead.status) {
+      // A value-only change never tells a network anything.
+      await recordLeadSignals(
+        {
+          lead,
+          workspaceId: input.workspaceId,
+          toStatus: next.status,
+          version: result.version,
+          value: result.value,
+          currency: result.currency,
+          now: new Date(),
+        },
+        tx,
+      )
+    }
     if (request?.kind === "new") {
       await adsLeadRepository.finishRequest(
         { requestId: request.requestId, leadId: lead.id, result },

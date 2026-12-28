@@ -73,6 +73,12 @@ export const conversionSchedules = [
     lockTtlSeconds: 50,
   },
   {
+    jobType: ScheduleJobData.adsLeadSignalSweep,
+    pattern: everyMinuteAtOffset(ScheduleJobData.adsLeadSignalSweep),
+    lockName: "ads-lead-signal-sweep",
+    lockTtlSeconds: 50,
+  },
+  {
     jobType: ScheduleJobData.adsLeadIdentityBackfill,
     // A run works for at most 4 minutes; once every identity exists a run is one cheap read.
     pattern: "2-59/5 * * * *",

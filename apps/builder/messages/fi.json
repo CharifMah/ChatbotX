@@ -4945,7 +4945,8 @@
       "network": {
         "meta": "Meta",
         "none": "Keskustelu",
-        "google": "Google"
+        "google": "Google",
+        "tiktok": "TikTok"
       },
       "status": {
         "new": "Uusi",
@@ -5160,6 +5161,73 @@
           "submit": "Luo lomake",
           "done": "Lomake luotu."
         }
+      }
+    },
+    "leadSignals": {
+      "sheet": {
+        "title": "Lähetetty mainosverkostolle",
+        "notSetUp": "Liidin tilaa ei vielä lähetetä minnekään.",
+        "openConversions": "Määritä se Konversioissa",
+        "notAvailable": "{network} ei vielä voi vastaanottaa liidin tilaa.",
+        "conversationLead": "Keskusteluliidi raportoidaan Konversioista, ei sen tilan kautta.",
+        "retry": "Yritä uudelleen",
+        "retried": "Yritetään uudelleen."
+      },
+      "state": {
+        "pending": "Lähetetään kohteeseen {network} hetken kuluttua",
+        "claimed": "Lähetetään kohteeseen {network}",
+        "handedOff": "Kohteessa {network}, odottaa vastausta",
+        "sent": "Lähetetty kohteeseen {network}",
+        "failed": "Lähetys kohteeseen {network} epäonnistui",
+        "skipped": "Ei lähetetty",
+        "expired": "Liian vanha, jotta {network} voisi käyttää sitä"
+      },
+      "reason": {
+        "noClickId": "Tämä liidi tuli ilman klikkaustunnusta, joten Google ei voi yhdistää sitä mainokseen.",
+        "tooOld": "Siinä kesti liian kauan, eikä verkosto enää hyväksy sitä.",
+        "needsReconnect": "Yhdistä Google Ads uudelleen ja yritä sitten uudelleen.",
+        "accountChanged": "Google Ads -tili vaihtui sen jälkeen, kun tämä liidi päivitettiin. Yhdistä alkuperäinen tili uudelleen ja yritä sitten uudelleen.",
+        "actionUnavailable": "Konversiotoimintoa ei ole enää tai se ei voi vastaanottaa konversioita. Palauta se Google Adsissa ja yritä sitten uudelleen.",
+        "consentInvalid": "Google Adsin suostumusasetus ei kelpaa tai sitä ei voitu lukea tälle liidille. Korjaa se Google Adsin asetuksissa (liidillä on oltava kontakti, jos suostumus luetaan kentästä) ja yritä sitten uudelleen.",
+        "invalidValue": "Tämän liidin arvoa ei voi lähettää.",
+        "rejected": "Verkosto hylkäsi tämän konversion.",
+        "erased": "Liidi poistettiin, joten mitään ei lähetetä.",
+        "testLead": "Testiliidi ei lähetä mitään.",
+        "paused": "Lähetys on toistaiseksi tauolla.",
+        "waitingForBudget": "Odotetaan verkoston pyyntörajaa. Se jatkuu itsestään.",
+        "temporaryError": "Tilapäinen ongelma. Yritys toistetaan itsestään."
+      },
+      "destinations": {
+        "title": "Liidin tila",
+        "description": "Kerro mainosverkostolle, kun liidi on kelpuutettu tai muuntunut, jotta se löytää lisää samanlaisia ihmisiä. Vain tallennuksen jälkeiset muutokset lähetetään, kukin vaihe kerran liidiä kohden, ja muutoksen voi perua 60 sekunnin ajan.",
+        "account": "Tili {name}",
+        "stageAction": "Kun liidi on {stage}, lähetä kohteeseen",
+        "doNotSend": "Älä lähetä",
+        "save": "Tallenna",
+        "saved": "Liidin tila tallennettu.",
+        "unavailable": "Ei vielä saatavilla",
+        "noAccount": "Yhdistä Google Ads lähettääksesi liidin tilan.",
+        "needsSaveAgain": "Yhdistetty Google Ads -tili on vaihtunut. Tallenna uudelleen lähettääksesi uudet liidimuutokset; aiemmat odottavat alkuperäistä tiliä.",
+        "needs": {
+          "crmDataset": "Tarvitsee Metan CRM-tietojoukon, joka vastaanottaa liiditapahtumat.",
+          "leadManagementScope": "Tarvitsee TikTokin Lead Management -luvan."
+        },
+        "test": {
+          "button": "Testaa {stage}",
+          "ok": "Google hyväksyi tarkistuksen. Oikea konversio käsitellään myöhemmin.",
+          "accountNotReady": "Google Ads -tili ei ole valmis vastaanottamaan konversioita.",
+          "needsReauth": "Yhdistä Google Ads uudelleen jatkaaksesi.",
+          "legacyUploadNotAllowed": "Tämä Google Ads -yhteys ei voi lähettää konversioita. Yhdistä se uudelleen Google Adsin asetuksissa.",
+          "consentInvalid": "Google Adsin suostumusasetus ei kelpaa.",
+          "rejected": "Google ei hyväksynyt tarkistusta. Yritä myöhemmin uudelleen."
+        }
+      },
+      "errors": {
+        "networkNotAvailable": "Tämä verkosto ei vielä voi vastaanottaa liidin tilaa.",
+        "accountNotConnected": "Tämä ei ole yhdistetty Google Ads -tili.",
+        "actionNotUsable": "Tämä konversiotoiminto ei voi vastaanottaa konversioita.",
+        "sameActionForStages": "Kelpuutettu ja muuntunut tarvitsevat eri konversiotoiminnot.",
+        "noClickToTest": "Millään tämän tilin liidillä ei vielä ole klikkaustunnusta testaamiseen."
       }
     }
   },

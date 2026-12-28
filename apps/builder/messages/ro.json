@@ -1742,7 +1742,8 @@
       "network": {
         "meta": "Meta",
         "none": "Conversație",
-        "google": "Google"
+        "google": "Google",
+        "tiktok": "TikTok"
       },
       "status": {
         "new": "Nou",
@@ -1957,6 +1958,73 @@
           "submit": "Creează formularul",
           "done": "Formular creat."
         }
+      }
+    },
+    "leadSignals": {
+      "sheet": {
+        "title": "Trimis rețelei de reclame",
+        "notSetUp": "Starea lead-ului nu este încă trimisă nicăieri.",
+        "openConversions": "Configurează în Conversii",
+        "notAvailable": "{network} nu poate primi încă starea lead-ului.",
+        "conversationLead": "Un lead din conversație este raportat din Conversii, nu din starea lui.",
+        "retry": "Încearcă din nou",
+        "retried": "Se încearcă din nou."
+      },
+      "state": {
+        "pending": "Va fi trimis la {network} într-o clipă",
+        "claimed": "Se trimite la {network}",
+        "handedOff": "La {network}, așteaptă răspunsul",
+        "sent": "Trimis la {network}",
+        "failed": "Nu s-a putut trimite la {network}",
+        "skipped": "Netrimis",
+        "expired": "Prea vechi pentru ca {network} să îl folosească"
+      },
+      "reason": {
+        "noClickId": "Acest lead a venit fără id de click, așa că Google nu îl poate lega de o reclamă.",
+        "tooOld": "A durat prea mult, iar rețeaua nu îl mai acceptă.",
+        "needsReconnect": "Reconectează Google Ads și încearcă din nou.",
+        "accountChanged": "Contul Google Ads s-a schimbat după actualizarea acestui lead. Reconectează contul inițial și încearcă din nou.",
+        "actionUnavailable": "Acțiunea de conversie nu mai există sau nu poate primi conversii. Restaureaz-o în Google Ads și încearcă din nou.",
+        "consentInvalid": "Setarea de consimțământ din Google Ads nu este validă sau nu a putut fi citită pentru acest lead. Corect-o în setările Google Ads (un lead are nevoie de un contact dacă consimțământul se citește dintr-un câmp) și încearcă din nou.",
+        "invalidValue": "Valoarea acestui lead nu poate fi trimisă.",
+        "rejected": "Rețeaua a refuzat această conversie.",
+        "erased": "Lead-ul a fost șters, așa că nu se trimite nimic.",
+        "testLead": "Un lead de test nu trimite nimic.",
+        "paused": "Trimiterea este oprită momentan.",
+        "waitingForBudget": "Se așteaptă limita de cereri a rețelei. Va continua singură.",
+        "temporaryError": "O problemă temporară. Va încerca din nou singură."
+      },
+      "destinations": {
+        "title": "Starea lead-urilor",
+        "description": "Spune rețelei de reclame când un lead devine calificat sau convertit, ca să găsească mai mulți oameni asemănători. Se trimit doar modificările făcute după salvare, fiecare etapă o singură dată pe lead, iar o modificare poate fi anulată timp de 60 de secunde.",
+        "account": "Cont {name}",
+        "stageAction": "Când un lead este {stage}, trimite la",
+        "doNotSend": "Nu trimite",
+        "save": "Salvează",
+        "saved": "Starea lead-urilor a fost salvată.",
+        "unavailable": "Încă indisponibil",
+        "noAccount": "Conectează Google Ads pentru a trimite starea lead-urilor.",
+        "needsSaveAgain": "Contul Google Ads conectat s-a schimbat. Salvează din nou ca să trimiți modificările noi; cele anterioare așteaptă contul inițial.",
+        "needs": {
+          "crmDataset": "Are nevoie de setul de date CRM Meta care primește evenimentele lead-urilor.",
+          "leadManagementScope": "Are nevoie de permisiunea TikTok Lead Management."
+        },
+        "test": {
+          "button": "Testează {stage}",
+          "ok": "Google a acceptat verificarea. O conversie reală este procesată mai târziu.",
+          "accountNotReady": "Contul Google Ads nu este pregătit să primească conversii.",
+          "needsReauth": "Reconectează Google Ads pentru a continua.",
+          "legacyUploadNotAllowed": "Această conexiune Google Ads nu poate încărca conversii. Reconecteaz-o din setările Google Ads.",
+          "consentInvalid": "Setarea de consimțământ din Google Ads nu este validă.",
+          "rejected": "Google nu a acceptat verificarea. Încearcă mai târziu."
+        }
+      },
+      "errors": {
+        "networkNotAvailable": "Această rețea nu poate primi încă starea lead-urilor.",
+        "accountNotConnected": "Acesta nu este contul Google Ads conectat.",
+        "actionNotUsable": "Acea acțiune de conversie nu poate primi conversii.",
+        "sameActionForStages": "Calificat și convertit au nevoie de acțiuni de conversie diferite.",
+        "noClickToTest": "Niciun lead al acestui cont nu are încă un id de click pentru test."
       }
     }
   },

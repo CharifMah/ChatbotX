@@ -1,9 +1,10 @@
 import { adsLeadWebhookEndpointRepository } from "@chatbotx.io/database/repositories/ads-lead/webhook-endpoint"
 import { facebookLeadAdsLeadService } from "../facebook-lead-ads-automation/service"
-import { ensureGoogleLeadFloor } from "./capability"
+import { ensureGoogleLeadFloor, ensureLeadSignalsFloor } from "./capability"
 import {
   type GoogleLeadPayload,
   googleLeadAdKeys,
+  googleLeadClickId,
   googleLeadSubmittedAt,
   normaliseGoogleAnswers,
 } from "./google-lead-payload"
@@ -36,6 +37,11 @@ export const storeGoogleLead = async (input: {
 }): Promise<void> => {
   const { endpoint, payload } = input
   await ensureGoogleLeadFloor()
+  const clickId = googleLeadClickId(payload)
+  if (clickId) {
+    // An older process would erase this lead without clearing the click id.
+    await ensureLeadSignalsFloor()
+  }
   const formId = payload.form_id ?? ""
   const isTest = payload.is_test === true
   const { stored, receiptId } = await facebookLeadAdsLeadService.acceptReceipt({
@@ -55,6 +61,7 @@ export const storeGoogleLead = async (input: {
       answers: normaliseGoogleAnswers(payload.user_column_data),
       submittedAt: googleLeadSubmittedAt(payload),
       isTest,
+      clickId,
       endpointId: endpoint.id,
       ...googleLeadAdKeys(payload),
     },

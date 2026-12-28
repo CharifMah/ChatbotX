@@ -6,6 +6,7 @@ import {
 import {
   AdsLeadLeaseLostError,
   adsLeadRolloutRepository,
+  adsLeadSignalRepository,
   isLeadIdentityErased,
   lockLeadIdentity,
 } from "@chatbotx.io/database/repositories/ads-lead"
@@ -100,10 +101,11 @@ const requireOneRow = (result: { rows: unknown[] }): void => {
 const scrubErased = async (id: string, tx: Transaction): Promise<void> => {
   await tx.execute(sql`
     UPDATE "FacebookLeadAdsLead"
-    SET "answers" = NULL, "consent" = NULL, "erasedAt" = now(), "processingToken" = NULL,
+    SET "answers" = NULL, "consent" = NULL, "clickId" = NULL, "erasedAt" = now(), "processingToken" = NULL,
         "processingLeaseUntil" = NULL, "nextAttemptAt" = NULL, "updatedAt" = now()
     WHERE "id" = ${id}::bigint
   `)
+  await adsLeadSignalRepository.scrubForLeads(sql`SELECT ${id}::bigint`, tx)
 }
 
 /**

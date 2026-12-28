@@ -2,6 +2,7 @@ import { describe, expect, test } from "vitest"
 import {
   findGoogleAnswer,
   googleLeadAdKeys,
+  googleLeadClickId,
   normaliseGoogleAnswers,
   parseGoogleLeadBody,
 } from "../src/ads-lead/google-lead-payload"
@@ -67,5 +68,19 @@ describe("google lead payload", () => {
       adsetId: null,
       campaignId: "7",
     })
+  })
+
+  test("keeps the click id of the lead, and drops one that is unusable without losing the lead", () => {
+    const click = "Cj0KCQiA-click-id-0001"
+    expect(
+      googleLeadClickId(
+        parseGoogleLeadBody(bodyWith(`"gcl_id":"${click}",`)) as never,
+      ),
+    ).toBe(click)
+    for (const unusable of ['"gcl_id":"short",', '"gcl_id":12345,', ""]) {
+      const parsed = parseGoogleLeadBody(bodyWith(unusable))
+      expect(parsed?.lead_id).toBe("l1")
+      expect(googleLeadClickId(parsed as never)).toBeNull()
+    }
   })
 })

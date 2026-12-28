@@ -4945,7 +4945,8 @@
       "network": {
         "meta": "Meta",
         "none": "Gesprek",
-        "google": "Google"
+        "google": "Google",
+        "tiktok": "TikTok"
       },
       "status": {
         "new": "Nieuw",
@@ -5160,6 +5161,73 @@
           "submit": "Formulier maken",
           "done": "Formulier gemaakt."
         }
+      }
+    },
+    "leadSignals": {
+      "sheet": {
+        "title": "Verzonden naar het advertentienetwerk",
+        "notSetUp": "De leadstatus wordt nog nergens naartoe gestuurd.",
+        "openConversions": "Stel het in bij Conversies",
+        "notAvailable": "{network} kan de leadstatus nog niet ontvangen.",
+        "conversationLead": "Een gesprekslead wordt gemeld via Conversies, niet via zijn status.",
+        "retry": "Opnieuw proberen",
+        "retried": "Er wordt opnieuw geprobeerd."
+      },
+      "state": {
+        "pending": "Wordt zo naar {network} gestuurd",
+        "claimed": "Wordt naar {network} gestuurd",
+        "handedOff": "Bij {network}, wacht op antwoord",
+        "sent": "Naar {network} gestuurd",
+        "failed": "Kon niet naar {network} sturen",
+        "skipped": "Niet verzonden",
+        "expired": "Te oud voor {network}"
+      },
+      "reason": {
+        "noClickId": "Deze lead kwam zonder klik-id, dus Google kan hem niet aan een advertentie koppelen.",
+        "tooOld": "Het duurde te lang en het netwerk accepteert het niet meer.",
+        "needsReconnect": "Koppel Google Ads opnieuw en probeer het nog eens.",
+        "accountChanged": "Het Google Ads-account is gewijzigd nadat deze lead is bijgewerkt. Koppel het oorspronkelijke account opnieuw en probeer het nog eens.",
+        "actionUnavailable": "De conversieactie bestaat niet meer of kan geen conversies ontvangen. Herstel haar in Google Ads en probeer het nog eens.",
+        "consentInvalid": "De toestemmingsinstelling van Google Ads is ongeldig of kon voor deze lead niet worden gelezen. Herstel die in de Google Ads-instellingen (een lead heeft een contact nodig als de toestemming uit een veld komt) en probeer het nog eens.",
+        "invalidValue": "De waarde van deze lead kan niet worden verzonden.",
+        "rejected": "Het netwerk heeft deze conversie geweigerd.",
+        "erased": "De lead is gewist, dus er wordt niets verzonden.",
+        "testLead": "Een testlead verstuurt niets.",
+        "paused": "Verzenden staat tijdelijk gepauzeerd.",
+        "waitingForBudget": "Wacht op de aanvraaglimiet van het netwerk. Het gaat vanzelf verder.",
+        "temporaryError": "Een tijdelijk probleem. Het wordt vanzelf opnieuw geprobeerd."
+      },
+      "destinations": {
+        "title": "Leadstatus",
+        "description": "Laat het advertentienetwerk weten wanneer een lead gekwalificeerd of geconverteerd is, zodat het meer van zulke mensen vindt. Alleen wijzigingen na het opslaan worden verzonden, elke fase één keer per lead, en een wijziging kan 60 seconden ongedaan worden gemaakt.",
+        "account": "Account {name}",
+        "stageAction": "Als een lead {stage} is, verzenden naar",
+        "doNotSend": "Niet verzenden",
+        "save": "Opslaan",
+        "saved": "Leadstatus opgeslagen.",
+        "unavailable": "Nog niet beschikbaar",
+        "noAccount": "Koppel Google Ads om de leadstatus te verzenden.",
+        "needsSaveAgain": "Het gekoppelde Google Ads-account is gewijzigd. Sla opnieuw op om nieuwe leadwijzigingen te verzenden; eerdere wachten op het oorspronkelijke account.",
+        "needs": {
+          "crmDataset": "Heeft de Meta-CRM-dataset nodig die leadgebeurtenissen ontvangt.",
+          "leadManagementScope": "Heeft de TikTok-machtiging Lead Management nodig."
+        },
+        "test": {
+          "button": "{stage} testen",
+          "ok": "Google heeft de controle geaccepteerd. Een echte conversie wordt later verwerkt.",
+          "accountNotReady": "Het Google Ads-account is niet klaar om conversies te ontvangen.",
+          "needsReauth": "Koppel Google Ads opnieuw om door te gaan.",
+          "legacyUploadNotAllowed": "Deze Google Ads-koppeling kan geen conversies uploaden. Koppel opnieuw in de Google Ads-instellingen.",
+          "consentInvalid": "De toestemmingsinstelling van Google Ads is ongeldig.",
+          "rejected": "Google heeft de controle niet geaccepteerd. Probeer het later opnieuw."
+        }
+      },
+      "errors": {
+        "networkNotAvailable": "Dit netwerk kan de leadstatus nog niet ontvangen.",
+        "accountNotConnected": "Dit is niet het gekoppelde Google Ads-account.",
+        "actionNotUsable": "Die conversieactie kan geen conversies ontvangen.",
+        "sameActionForStages": "Gekwalificeerd en geconverteerd hebben verschillende conversieacties nodig.",
+        "noClickToTest": "Nog geen lead van dit account heeft een klik-id om mee te testen."
       }
     }
   },

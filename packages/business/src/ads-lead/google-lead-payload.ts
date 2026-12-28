@@ -31,6 +31,8 @@ export const googleLeadPayloadSchema = z.object({
   creative_id: googleIdSchema.optional(),
   asset_group_id: googleIdSchema.optional(),
   is_test: z.boolean().optional(),
+  // The click of the ad (the key a conversion is sent by). An unreadable value is dropped, never a reason to lose the lead.
+  gcl_id: z.string().optional().catch(undefined),
   lead_submit_time: z.string().max(64).optional(),
   user_column_data: z.array(columnSchema).max(MAX_COLUMNS).default([]),
 })
@@ -57,6 +59,22 @@ export const normaliseGoogleAnswers = (
     ],
     columnId: column.column_id,
   }))
+
+/** Google click ids are 10 to 512 characters; anything else is not stored (the conversion tables refuse it). */
+const MIN_CLICK_ID_LENGTH = 10
+const MAX_CLICK_ID_LENGTH = 512
+
+/** The click id of the lead (`gcl_id`), or null when absent or not a plausible id. */
+export const googleLeadClickId = (
+  payload: GoogleLeadPayload,
+): string | null => {
+  const clickId = payload.gcl_id?.trim()
+  return clickId &&
+    clickId.length >= MIN_CLICK_ID_LENGTH &&
+    clickId.length <= MAX_CLICK_ID_LENGTH
+    ? clickId
+    : null
+}
 
 /** The ad of a Google lead: `adGroup~ad` when Google names both (video and discovery), else the campaign only. */
 export const googleLeadAdKeys = (

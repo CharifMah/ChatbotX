@@ -5192,7 +5192,8 @@
       "network": {
         "meta": "Meta",
         "none": "Konuşma",
-        "google": "Google"
+        "google": "Google",
+        "tiktok": "TikTok"
       },
       "status": {
         "new": "Yeni",
@@ -5407,6 +5408,73 @@
           "submit": "Formu oluştur",
           "done": "Form oluşturuldu."
         }
+      }
+    },
+    "leadSignals": {
+      "sheet": {
+        "title": "Reklam ağına gönderildi",
+        "notSetUp": "Potansiyel müşteri durumu henüz hiçbir yere gönderilmiyor.",
+        "openConversions": "Dönüşümler'de ayarlayın",
+        "notAvailable": "{network} henüz potansiyel müşteri durumunu alamıyor.",
+        "conversationLead": "Konuşma kaynaklı potansiyel müşteri, durumundan değil Dönüşümler'den bildirilir.",
+        "retry": "Tekrar dene",
+        "retried": "Tekrar deneniyor."
+      },
+      "state": {
+        "pending": "Birazdan {network} ağına gönderilecek",
+        "claimed": "{network} ağına gönderiliyor",
+        "handedOff": "{network} ağında, yanıt bekleniyor",
+        "sent": "{network} ağına gönderildi",
+        "failed": "{network} ağına gönderilemedi",
+        "skipped": "Gönderilmedi",
+        "expired": "{network} için kullanılamayacak kadar eski"
+      },
+      "reason": {
+        "noClickId": "Bu potansiyel müşteri tıklama kimliği olmadan geldi; Google onu bir reklamla eşleştiremez.",
+        "tooOld": "Çok uzun sürdü ve ağ artık kabul etmiyor.",
+        "needsReconnect": "Google Ads'i yeniden bağlayın ve tekrar deneyin.",
+        "accountChanged": "Bu potansiyel müşteri güncellendikten sonra Google Ads hesabı değişti. Asıl hesabı yeniden bağlayın ve tekrar deneyin.",
+        "actionUnavailable": "Dönüşüm eylemi artık yok veya dönüşüm alamıyor. Google Ads'te geri yükleyin ve tekrar deneyin.",
+        "consentInvalid": "Google Ads onay ayarı geçersiz veya bu potansiyel müşteri için okunamadı. Google Ads ayarlarında düzeltin (onay bir alandan okunuyorsa potansiyel müşterinin bir kişisi olmalıdır) ve tekrar deneyin.",
+        "invalidValue": "Bu potansiyel müşterinin değeri gönderilemiyor.",
+        "rejected": "Ağ bu dönüşümü reddetti.",
+        "erased": "Potansiyel müşteri silindi, bu yüzden hiçbir şey gönderilmez.",
+        "testLead": "Test potansiyel müşterisi hiçbir şey göndermez.",
+        "paused": "Gönderim şimdilik duraklatıldı.",
+        "waitingForBudget": "Ağın istek sınırı bekleniyor. Kendiliğinden devam eder.",
+        "temporaryError": "Geçici bir sorun. Kendiliğinden tekrar denenecek."
+      },
+      "destinations": {
+        "title": "Potansiyel müşteri durumu",
+        "description": "Bir potansiyel müşteri nitelikli veya dönüşmüş olduğunda reklam ağına bildirin; böylece onlara benzer daha fazla kişi bulur. Yalnızca kaydettikten sonraki değişiklikler gönderilir, her aşama potansiyel müşteri başına bir kez gönderilir ve bir değişiklik 60 saniye içinde geri alınabilir.",
+        "account": "Hesap {name}",
+        "stageAction": "Bir potansiyel müşteri {stage} olduğunda şuraya gönder",
+        "doNotSend": "Gönderme",
+        "save": "Kaydet",
+        "saved": "Potansiyel müşteri durumu kaydedildi.",
+        "unavailable": "Henüz kullanılamıyor",
+        "noAccount": "Potansiyel müşteri durumunu göndermek için Google Ads'i bağlayın.",
+        "needsSaveAgain": "Bağlı Google Ads hesabı değişti. Yeni değişiklikleri göndermek için yeniden kaydedin; önceki olanlar asıl hesabı bekler.",
+        "needs": {
+          "crmDataset": "Potansiyel müşteri olaylarını alan Meta CRM veri kümesi gerekir.",
+          "leadManagementScope": "TikTok Lead Management izni gerekir."
+        },
+        "test": {
+          "button": "{stage} testi",
+          "ok": "Google kontrolü kabul etti. Gerçek bir dönüşüm daha sonra işlenir.",
+          "accountNotReady": "Google Ads hesabı dönüşüm almaya hazır değil.",
+          "needsReauth": "Devam etmek için Google Ads'i yeniden bağlayın.",
+          "legacyUploadNotAllowed": "Bu Google Ads bağlantısı dönüşüm yükleyemiyor. Google Ads ayarlarında yeniden bağlayın.",
+          "consentInvalid": "Google Ads onay ayarı geçersiz.",
+          "rejected": "Google kontrolü kabul etmedi. Daha sonra tekrar deneyin."
+        }
+      },
+      "errors": {
+        "networkNotAvailable": "Bu ağ henüz potansiyel müşteri durumunu alamıyor.",
+        "accountNotConnected": "Bu, bağlı Google Ads hesabı değil.",
+        "actionNotUsable": "Bu dönüşüm eylemi dönüşüm alamıyor.",
+        "sameActionForStages": "Nitelikli ve dönüşmüş için farklı dönüşüm eylemleri gerekir.",
+        "noClickToTest": "Bu hesabın hiçbir potansiyel müşterisinde test için tıklama kimliği henüz yok."
       }
     }
   },

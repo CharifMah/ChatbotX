@@ -26,6 +26,7 @@ import {
 import { adsEntityManagementAPI } from "./entity-management"
 import { adsExportAuthenticatedAPI } from "./export"
 import { adsLeadFormsAPI } from "./lead-forms"
+import { adsLeadSignalsAPI } from "./lead-signals"
 import { adsLeadsAPI } from "./leads"
 import { adsReportingAuthenticatedAPI } from "./reporting"
 import { adsSyncAPI } from "./sync"
@@ -41,6 +42,7 @@ export const adsAPI = {
   ...adsSyncAPI,
   ...adsLeadsAPI,
   ...adsLeadFormsAPI,
+  ...adsLeadSignalsAPI,
 
   listRules: authorizedAPI
     .route({

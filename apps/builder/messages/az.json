@@ -5930,7 +5930,8 @@
       "network": {
         "meta": "Meta",
         "none": "Söhbət",
-        "google": "Google"
+        "google": "Google",
+        "tiktok": "TikTok"
       },
       "status": {
         "new": "Yeni",
@@ -6145,6 +6146,73 @@
           "submit": "Formanı yarat",
           "done": "Forma yaradıldı."
         }
+      }
+    },
+    "leadSignals": {
+      "sheet": {
+        "title": "Reklam şəbəkəsinə göndərildi",
+        "notSetUp": "Lead statusu hələ heç yerə göndərilmir.",
+        "openConversions": "Konversiyalarda quraşdırın",
+        "notAvailable": "{network} hələ lead statusunu qəbul edə bilmir.",
+        "conversationLead": "Söhbət leadi statusu ilə deyil, Konversiyalardan bildirilir.",
+        "retry": "Yenidən cəhd et",
+        "retried": "Yenidən cəhd edilir."
+      },
+      "state": {
+        "pending": "Bir azdan {network} şəbəkəsinə göndəriləcək",
+        "claimed": "{network} şəbəkəsinə göndərilir",
+        "handedOff": "{network} şəbəkəsindədir, cavab gözlənilir",
+        "sent": "{network} şəbəkəsinə göndərildi",
+        "failed": "{network} şəbəkəsinə göndərmək mümkün olmadı",
+        "skipped": "Göndərilmədi",
+        "expired": "{network} istifadə etmək üçün çox köhnədir"
+      },
+      "reason": {
+        "noClickId": "Bu lead klik id-si olmadan gəldi, ona görə Google onu reklama bağlaya bilmir.",
+        "tooOld": "Çox uzun çəkdi və şəbəkə artıq qəbul etmir.",
+        "needsReconnect": "Google Ads-i yenidən qoşun və təkrar cəhd edin.",
+        "accountChanged": "Bu lead yeniləndikdən sonra Google Ads hesabı dəyişib. Əsl hesabı yenidən qoşun və təkrar cəhd edin.",
+        "actionUnavailable": "Konversiya əməliyyatı artıq yoxdur və ya konversiya qəbul edə bilmir. Onu Google Ads-də bərpa edin və təkrar cəhd edin.",
+        "consentInvalid": "Google Ads razılıq ayarı yararsızdır və ya bu lead üçün oxuna bilmədi. Google Ads ayarlarında düzəldin (razılıq sahədən oxunursa leadin kontaktı olmalıdır) və təkrar cəhd edin.",
+        "invalidValue": "Bu leadin dəyəri göndərilə bilmir.",
+        "rejected": "Şəbəkə bu konversiyanı rədd etdi.",
+        "erased": "Lead silindi, ona görə heç nə göndərilmir.",
+        "testLead": "Test leadi heç nə göndərmir.",
+        "paused": "Göndərmə hələlik dayandırılıb.",
+        "waitingForBudget": "Şəbəkənin sorğu limiti gözlənilir. Özü davam edəcək.",
+        "temporaryError": "Müvəqqəti problem. Özü yenidən cəhd edəcək."
+      },
+      "destinations": {
+        "title": "Lead statusu",
+        "description": "Lead ixtisaslı və ya konversiya olunmuş olduqda reklam şəbəkəsinə bildirin ki, oxşar daha çox adam tapsın. Yalnız saxladıqdan sonrakı dəyişikliklər göndərilir, hər mərhələ hər lead üçün bir dəfə, dəyişiklik isə 60 saniyə ərzində geri qaytarıla bilər.",
+        "account": "Hesab {name}",
+        "stageAction": "Lead {stage} olduqda bura göndər",
+        "doNotSend": "Göndərmə",
+        "save": "Saxla",
+        "saved": "Lead statusu saxlandı.",
+        "unavailable": "Hələ əlçatan deyil",
+        "noAccount": "Lead statusunu göndərmək üçün Google Ads-i qoşun.",
+        "needsSaveAgain": "Qoşulmuş Google Ads hesabı dəyişib. Yeni dəyişiklikləri göndərmək üçün yenidən saxlayın; əvvəlkilər əsl hesabı gözləyir.",
+        "needs": {
+          "crmDataset": "Lead hadisələrini qəbul edən Meta CRM verilənlər dəsti lazımdır.",
+          "leadManagementScope": "TikTok Lead Management icazəsi lazımdır."
+        },
+        "test": {
+          "button": "{stage} testi",
+          "ok": "Google yoxlamanı qəbul etdi. Real konversiya sonra işlənir.",
+          "accountNotReady": "Google Ads hesabı konversiya qəbul etməyə hazır deyil.",
+          "needsReauth": "Davam etmək üçün Google Ads-i yenidən qoşun.",
+          "legacyUploadNotAllowed": "Bu Google Ads qoşulması konversiya yükləyə bilmir. Google Ads ayarlarında yenidən qoşun.",
+          "consentInvalid": "Google Ads razılıq ayarı yararsızdır.",
+          "rejected": "Google yoxlamanı qəbul etmədi. Sonra yenidən cəhd edin."
+        }
+      },
+      "errors": {
+        "networkNotAvailable": "Bu şəbəkə hələ lead statusunu qəbul edə bilmir.",
+        "accountNotConnected": "Bu, qoşulmuş Google Ads hesabı deyil.",
+        "actionNotUsable": "Bu konversiya əməliyyatı konversiya qəbul edə bilmir.",
+        "sameActionForStages": "İxtisaslı və konversiya olunmuş üçün fərqli konversiya əməliyyatları lazımdır.",
+        "noClickToTest": "Bu hesabın heç bir leadində hələ test üçün klik id-si yoxdur."
       }
     }
   },

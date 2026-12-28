@@ -1,4 +1,5 @@
 import { adsLeadErrors } from "@chatbotx.io/business/ads-lead/errors"
+import { adsLeadSignalErrors } from "@chatbotx.io/business/ads-lead-signal/errors"
 import {
   declareBusinessErrors,
   possibleErrorsOnFindingResource,
@@ -29,6 +30,7 @@ export const changeLeadErrors = {
     "idempotencyKeyReused",
     "erased",
     "notMutable",
+    "capabilityRefused",
   ]),
 }
 
@@ -170,5 +172,39 @@ export const deleteTestLeadErrors = {
     ...leadFormsMetaErrors,
     "formNotFound",
     "testLeadNotFound",
+  ]),
+}
+
+export const listLeadSignalsErrors = possibleErrorsOnListingResource
+
+export const retryLeadSignalErrors = {
+  ...possibleErrorsOnMutatingResource,
+  ...declareBusinessErrors(adsLeadSignalErrors, [
+    "signalNotFound",
+    "signalNotRetryable",
+    "signalTooOld",
+    "signalLeadErased",
+  ]),
+}
+
+export const listLeadSignalDestinationsErrors = possibleErrorsOnListingResource
+
+export const setLeadSignalDestinationErrors = {
+  ...possibleErrorsOnMutatingResource,
+  ...declareBusinessErrors(adsLeadSignalErrors, [
+    "networkNotAvailable",
+    "stageNotSupported",
+    "accountNotConnected",
+    "actionNotUsable",
+    "sameActionForStages",
+  ]),
+}
+
+export const testLeadSignalDestinationErrors = {
+  ...possibleErrorsOnMutatingResource,
+  ...declareBusinessErrors(adsLeadSignalErrors, [
+    "networkNotAvailable",
+    "stageNotSet",
+    "noClickToTest",
   ]),
 }

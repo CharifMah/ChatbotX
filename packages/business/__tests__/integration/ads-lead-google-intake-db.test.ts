@@ -249,6 +249,25 @@ describe.skipIf(!throwaway)(
       expect(stamped[0]?.lastTestReceivedAt).not.toBeNull()
     })
 
+    test("the click id is kept from the raw delivery, and an unusable one is dropped without losing the lead", async () => {
+      const { endpoint } = await makeEndpoint()
+      await deliver(
+        endpoint,
+        payloadOf({ lead_id: "click-1", gcl_id: "Cj0KCQiA-click-id-0001" }),
+      )
+      await deliver(endpoint, payloadOf({ lead_id: "click-2", gcl_id: "x" }))
+      await deliver(endpoint, payloadOf({ lead_id: "click-3" }))
+      const stored = await rows(sql`
+        SELECT "leadgenId", "clickId" FROM "FacebookLeadAdsLead"
+        WHERE "workspaceId" = ${workspaceId}::bigint ORDER BY "leadgenId"
+      `)
+      expect(stored).toEqual([
+        { leadgenId: "click-1", clickId: "Cj0KCQiA-click-id-0001" },
+        { leadgenId: "click-2", clickId: null },
+        { leadgenId: "click-3", clickId: null },
+      ])
+    })
+
     test("changing the status of a test lead stores no event, and of a real lead stores one", async () => {
       const { adsLeadService } = await import("../../src/ads-lead/leads")
       const { endpoint } = await makeEndpoint()

@@ -4945,7 +4945,8 @@
       "network": {
         "meta": "Meta",
         "none": "Conversa",
-        "google": "Google"
+        "google": "Google",
+        "tiktok": "TikTok"
       },
       "status": {
         "new": "Novo",
@@ -5160,6 +5161,73 @@
           "submit": "Criar formulário",
           "done": "Formulário criado."
         }
+      }
+    },
+    "leadSignals": {
+      "sheet": {
+        "title": "Enviado à rede de anúncios",
+        "notSetUp": "O status do lead ainda não é enviado para lugar nenhum.",
+        "openConversions": "Configure em Conversões",
+        "notAvailable": "{network} ainda não pode receber o status do lead.",
+        "conversationLead": "Um lead de conversa é informado pelas Conversões, não pelo status.",
+        "retry": "Tentar de novo",
+        "retried": "Tentando de novo."
+      },
+      "state": {
+        "pending": "Será enviado para {network} em instantes",
+        "claimed": "Enviando para {network}",
+        "handedOff": "Com {network}, aguardando a resposta",
+        "sent": "Enviado para {network}",
+        "failed": "Não foi possível enviar para {network}",
+        "skipped": "Não enviado",
+        "expired": "Antigo demais para {network} usar"
+      },
+      "reason": {
+        "noClickId": "Este lead chegou sem id de clique, então o Google não consegue ligá-lo a um anúncio.",
+        "tooOld": "Demorou demais e a rede não aceita mais.",
+        "needsReconnect": "Reconecte o Google Ads e tente de novo.",
+        "accountChanged": "A conta do Google Ads mudou depois que este lead foi atualizado. Reconecte a conta original e tente de novo.",
+        "actionUnavailable": "A ação de conversão não existe mais ou não pode receber conversões. Restaure-a no Google Ads e tente de novo.",
+        "consentInvalid": "A configuração de consentimento do Google Ads é inválida ou não pôde ser lida para este lead. Corrija nas configurações do Google Ads (um lead precisa de um contato se o consentimento vier de um campo) e tente de novo.",
+        "invalidValue": "O valor deste lead não pode ser enviado.",
+        "rejected": "A rede recusou esta conversão.",
+        "erased": "O lead foi apagado, então nada é enviado.",
+        "testLead": "Um lead de teste não envia nada.",
+        "paused": "O envio está pausado por enquanto.",
+        "waitingForBudget": "Aguardando o limite de solicitações da rede. Seguirá sozinho.",
+        "temporaryError": "Um problema temporário. Vai tentar de novo sozinho."
+      },
+      "destinations": {
+        "title": "Status do lead",
+        "description": "Avise a rede de anúncios quando um lead se tornar qualificado ou convertido, para que ela encontre mais pessoas parecidas. Só as mudanças feitas depois de salvar são enviadas, cada etapa uma vez por lead, e uma mudança pode ser desfeita por 60 segundos.",
+        "account": "Conta {name}",
+        "stageAction": "Quando um lead for {stage}, enviar para",
+        "doNotSend": "Não enviar",
+        "save": "Salvar",
+        "saved": "Status do lead salvo.",
+        "unavailable": "Ainda não disponível",
+        "noAccount": "Conecte o Google Ads para enviar o status do lead.",
+        "needsSaveAgain": "A conta do Google Ads conectada mudou. Salve de novo para enviar as novas mudanças; as anteriores aguardam a conta original.",
+        "needs": {
+          "crmDataset": "Precisa do conjunto de dados de CRM da Meta que recebe eventos de leads.",
+          "leadManagementScope": "Precisa da permissão Lead Management do TikTok."
+        },
+        "test": {
+          "button": "Testar {stage}",
+          "ok": "O Google aceitou a verificação. Uma conversão real é processada depois.",
+          "accountNotReady": "A conta do Google Ads não está pronta para receber conversões.",
+          "needsReauth": "Reconecte o Google Ads para continuar.",
+          "legacyUploadNotAllowed": "Esta conexão do Google Ads não consegue enviar conversões. Reconecte nas configurações do Google Ads.",
+          "consentInvalid": "A configuração de consentimento do Google Ads é inválida.",
+          "rejected": "O Google não aceitou a verificação. Tente mais tarde."
+        }
+      },
+      "errors": {
+        "networkNotAvailable": "Esta rede ainda não pode receber o status do lead.",
+        "accountNotConnected": "Esta não é a conta do Google Ads conectada.",
+        "actionNotUsable": "Essa ação de conversão não pode receber conversões.",
+        "sameActionForStages": "Qualificado e convertido precisam de ações de conversão diferentes.",
+        "noClickToTest": "Nenhum lead desta conta tem ainda um id de clique para testar."
       }
     }
   },

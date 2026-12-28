@@ -92,6 +92,7 @@ vi.mock("@chatbotx.io/business/ads-sync", () => ({ adsSyncService: {} }))
 // The lead twins have their own gate test (ads-permission-matrix).
 vi.mock("@/features/ads/api/leads", () => ({ adsLeadsAPI: {} }))
 vi.mock("@/features/ads/api/lead-forms", () => ({ adsLeadFormsAPI: {} }))
+vi.mock("@/features/ads/api/lead-signals", () => ({ adsLeadSignalsAPI: {} }))
 
 vi.mock("@/features/ads/schema/public", () => ({
   capiDeliverySummaryPublicResponse: {},

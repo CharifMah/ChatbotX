@@ -5548,7 +5548,8 @@
       "network": {
         "meta": "Meta",
         "none": "對話",
-        "google": "Google"
+        "google": "Google",
+        "tiktok": "TikTok"
       },
       "status": {
         "new": "新建",
@@ -5763,6 +5764,73 @@
           "submit": "建立表單",
           "done": "表單已建立。"
         }
+      }
+    },
+    "leadSignals": {
+      "sheet": {
+        "title": "已傳送至廣告網路",
+        "notSetUp": "潛在客戶狀態尚未傳送到任何地方。",
+        "openConversions": "在轉換中設定",
+        "notAvailable": "{network} 目前無法接收潛在客戶狀態。",
+        "conversationLead": "對話潛在客戶是透過轉換回報，而不是透過其狀態。",
+        "retry": "重試",
+        "retried": "正在重試。"
+      },
+      "state": {
+        "pending": "即將傳送至 {network}",
+        "claimed": "正在傳送至 {network}",
+        "handedOff": "已到 {network}，等待其回覆",
+        "sent": "已傳送至 {network}",
+        "failed": "無法傳送至 {network}",
+        "skipped": "未傳送",
+        "expired": "已過期，{network} 無法使用"
+      },
+      "reason": {
+        "noClickId": "此潛在客戶沒有點擊 ID，Google 無法將其與廣告配對。",
+        "tooOld": "耗時過久，網路已不再接受。",
+        "needsReconnect": "請重新連結 Google Ads，然後重試。",
+        "accountChanged": "此潛在客戶更新後 Google Ads 帳戶已變更。請重新連結原帳戶，然後重試。",
+        "actionUnavailable": "該轉換動作已不存在或無法接收轉換。請在 Google Ads 中恢復它，然後重試。",
+        "consentInvalid": "Google Ads 同意設定無效，或無法為此潛在客戶讀取。請在 Google Ads 設定中修正（若同意取自某個欄位，潛在客戶需要有聯絡人），然後重試。",
+        "invalidValue": "無法傳送此潛在客戶的價值。",
+        "rejected": "網路拒絕了此轉換。",
+        "erased": "該潛在客戶已被刪除，因此不會傳送任何內容。",
+        "testLead": "測試潛在客戶不會傳送任何內容。",
+        "paused": "傳送已暫時暫停。",
+        "waitingForBudget": "正在等待網路的請求上限。它會自行繼續。",
+        "temporaryError": "暫時性問題。將自動重試。"
+      },
+      "destinations": {
+        "title": "潛在客戶狀態",
+        "description": "在潛在客戶變為合格或已轉換時通知廣告網路，讓它找到更多類似的人。只會傳送儲存之後的變更，每個階段每位潛在客戶只傳送一次，變更可在 60 秒內復原。",
+        "account": "帳戶 {name}",
+        "stageAction": "當潛在客戶為{stage}時，傳送至",
+        "doNotSend": "不傳送",
+        "save": "儲存",
+        "saved": "潛在客戶狀態已儲存。",
+        "unavailable": "尚未提供",
+        "noAccount": "連結 Google Ads 以傳送潛在客戶狀態。",
+        "needsSaveAgain": "已連結的 Google Ads 帳戶已變更。請重新儲存以傳送新的變更；之前的變更會等待原帳戶。",
+        "needs": {
+          "crmDataset": "需要接收潛在客戶事件的 Meta CRM 資料集。",
+          "leadManagementScope": "需要 TikTok Lead Management 權限。"
+        },
+        "test": {
+          "button": "測試{stage}",
+          "ok": "Google 已接受檢查。真實轉換稍後處理。",
+          "accountNotReady": "Google Ads 帳戶尚未準備好接收轉換。",
+          "needsReauth": "請重新連結 Google Ads 以繼續。",
+          "legacyUploadNotAllowed": "此 Google Ads 連結無法上傳轉換。請在 Google Ads 設定中重新連結。",
+          "consentInvalid": "Google Ads 同意設定無效。",
+          "rejected": "Google 未接受檢查。請稍後再試。"
+        }
+      },
+      "errors": {
+        "networkNotAvailable": "此網路目前無法接收潛在客戶狀態。",
+        "accountNotConnected": "這不是已連結的 Google Ads 帳戶。",
+        "actionNotUsable": "該轉換動作無法接收轉換。",
+        "sameActionForStages": "合格和已轉換需要不同的轉換動作。",
+        "noClickToTest": "此帳戶還沒有帶點擊 ID 的潛在客戶可用於測試。"
       }
     }
   },

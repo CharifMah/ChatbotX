@@ -4945,7 +4945,8 @@
       "network": {
         "meta": "Meta",
         "none": "Percakapan",
-        "google": "Google"
+        "google": "Google",
+        "tiktok": "TikTok"
       },
       "status": {
         "new": "Baru",
@@ -5160,6 +5161,73 @@
           "submit": "Buat formulir",
           "done": "Formulir dibuat."
         }
+      }
+    },
+    "leadSignals": {
+      "sheet": {
+        "title": "Dikirim ke jaringan iklan",
+        "notSetUp": "Status prospek belum dikirim ke mana pun.",
+        "openConversions": "Atur di Konversi",
+        "notAvailable": "{network} belum dapat menerima status prospek.",
+        "conversationLead": "Prospek dari percakapan dilaporkan dari Konversi, bukan dari statusnya.",
+        "retry": "Coba lagi",
+        "retried": "Mencoba lagi."
+      },
+      "state": {
+        "pending": "Akan segera dikirim ke {network}",
+        "claimed": "Mengirim ke {network}",
+        "handedOff": "Di {network}, menunggu jawabannya",
+        "sent": "Terkirim ke {network}",
+        "failed": "Tidak dapat mengirim ke {network}",
+        "skipped": "Tidak dikirim",
+        "expired": "Terlalu lama untuk digunakan {network}"
+      },
+      "reason": {
+        "noClickId": "Prospek ini datang tanpa id klik, sehingga Google tidak dapat mencocokkannya dengan iklan.",
+        "tooOld": "Terlalu lama, dan jaringan tidak lagi menerimanya.",
+        "needsReconnect": "Hubungkan ulang Google Ads, lalu coba lagi.",
+        "accountChanged": "Akun Google Ads berubah setelah prospek ini diperbarui. Hubungkan ulang akun asli, lalu coba lagi.",
+        "actionUnavailable": "Tindakan konversi sudah tidak ada atau tidak dapat menerima konversi. Pulihkan di Google Ads, lalu coba lagi.",
+        "consentInvalid": "Pengaturan persetujuan Google Ads tidak valid, atau tidak dapat dibaca untuk prospek ini. Perbaiki di pengaturan Google Ads (prospek perlu memiliki kontak jika persetujuan dibaca dari sebuah kolom), lalu coba lagi.",
+        "invalidValue": "Nilai prospek ini tidak dapat dikirim.",
+        "rejected": "Jaringan menolak konversi ini.",
+        "erased": "Prospek telah dihapus, jadi tidak ada yang dikirim.",
+        "testLead": "Prospek uji tidak mengirim apa pun.",
+        "paused": "Pengiriman dijeda untuk sementara.",
+        "waitingForBudget": "Menunggu batas permintaan jaringan. Akan berjalan sendiri.",
+        "temporaryError": "Masalah sementara. Akan dicoba lagi sendiri."
+      },
+      "destinations": {
+        "title": "Status prospek",
+        "description": "Beri tahu jaringan iklan saat prospek menjadi memenuhi syarat atau terkonversi, agar menemukan lebih banyak orang serupa. Hanya perubahan setelah disimpan yang dikirim, setiap tahap sekali per prospek, dan perubahan dapat dibatalkan selama 60 detik.",
+        "account": "Akun {name}",
+        "stageAction": "Saat prospek {stage}, kirim ke",
+        "doNotSend": "Jangan kirim",
+        "save": "Simpan",
+        "saved": "Status prospek disimpan.",
+        "unavailable": "Belum tersedia",
+        "noAccount": "Hubungkan Google Ads untuk mengirim status prospek.",
+        "needsSaveAgain": "Akun Google Ads yang terhubung berubah. Simpan ulang untuk mengirim perubahan baru; yang sebelumnya menunggu akun asli.",
+        "needs": {
+          "crmDataset": "Memerlukan set data CRM Meta yang menerima peristiwa prospek.",
+          "leadManagementScope": "Memerlukan izin Lead Management TikTok."
+        },
+        "test": {
+          "button": "Uji {stage}",
+          "ok": "Google menerima pemeriksaan. Konversi sungguhan diproses nanti.",
+          "accountNotReady": "Akun Google Ads belum siap menerima konversi.",
+          "needsReauth": "Hubungkan ulang Google Ads untuk melanjutkan.",
+          "legacyUploadNotAllowed": "Koneksi Google Ads ini tidak dapat mengunggah konversi. Hubungkan ulang di pengaturan Google Ads.",
+          "consentInvalid": "Pengaturan persetujuan Google Ads tidak valid.",
+          "rejected": "Google tidak menerima pemeriksaan. Coba lagi nanti."
+        }
+      },
+      "errors": {
+        "networkNotAvailable": "Jaringan ini belum dapat menerima status prospek.",
+        "accountNotConnected": "Itu bukan akun Google Ads yang terhubung.",
+        "actionNotUsable": "Tindakan konversi itu tidak dapat menerima konversi.",
+        "sameActionForStages": "Memenuhi syarat dan terkonversi memerlukan tindakan konversi yang berbeda.",
+        "noClickToTest": "Belum ada prospek akun ini yang memiliki id klik untuk diuji."
       }
     }
   },

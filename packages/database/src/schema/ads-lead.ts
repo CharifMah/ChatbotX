@@ -5,6 +5,7 @@ import {
   index,
   integer,
   jsonb,
+  numeric,
   pgTable,
   primaryKey,
   text,
@@ -14,6 +15,10 @@ import {
 import {
   type AdsLeadCapabilities,
   type AdsLeadRolloutMode,
+  type AdsLeadSignalDestinationTarget,
+  type AdsLeadSignalStage,
+  type AdsLeadSignalStageChoices,
+  type AdsLeadSignalState,
   INITIAL_ADS_LEAD_CAPABILITIES,
 } from "../partials/ads-lead"
 import {
@@ -346,5 +351,78 @@ export const adsLeadWebhookEndpointModel = pgTable(
       table.network,
       table.adAccountId,
     ),
+  ],
+)
+
+/**
+ * Where one ad account reports lead stages: per stage, the conversion action of the network.
+ * Operational configuration of the workspace: never copied by templates.
+ */
+export const adsLeadSignalDestinationModel = pgTable(
+  "AdsLeadSignalDestination",
+  {
+    ...sharedColumns,
+    workspaceId: workspaceIdColumn(),
+    network: text().notNull(),
+    // The network's id of the ad account the leads come from (Google: the customer id).
+    adAccountId: text().notNull(),
+    stages: jsonb().$type<AdsLeadSignalStageChoices>().notNull(),
+    updatedByUserId: bigintAsString(),
+  },
+  (table) => [
+    // Also the leading workspaceId index the purge needs.
+    uniqueIndex("AdsLeadSignalDestination_workspaceId_network_account_key").on(
+      table.workspaceId,
+      table.network,
+      table.adAccountId,
+    ),
+  ],
+)
+
+/**
+ * One stage of one lead, to be told to a network. It is the outbox and, once a sender claims it,
+ * the proof the stage was used: the partial unique index lets a stage exist once unless it was
+ * cancelled during the undo hold. What is sent is frozen when the row is made.
+ */
+export const adsLeadSignalModel = pgTable(
+  "AdsLeadSignal",
+  {
+    ...sharedColumns,
+    workspaceId: workspaceIdColumn(),
+    leadId: leadIdColumn(),
+    network: text().notNull(),
+    adAccountId: text().notNull(),
+    stage: text().$type<AdsLeadSignalStage>().notNull(),
+    state: text().$type<AdsLeadSignalState>().notNull(),
+    // A plain category (`noClickId`, `tooOld`, `needsReconnect`, ...), never a vendor text.
+    reason: text(),
+    // The lead version whose status change made this signal.
+    statusVersion: integer().notNull(),
+    // When it may be taken (the undo hold, then backoff or an admission delay).
+    nextAttemptAt: timestamp(timestampConfig).notNull(),
+    attempts: integer().notNull().default(0),
+    // Frozen at creation: when the stage happened, its value, where it goes, the click it is about.
+    eventTime: timestamp(timestampConfig).notNull(),
+    value: numeric({ precision: 20, scale: 6, mode: "string" }),
+    currency: text(),
+    destination: jsonb().$type<AdsLeadSignalDestinationTarget>(),
+    clickId: text(),
+    // The network's own record of the delivery (Google: the conversion event id).
+    deliveryRef: bigintAsString(),
+    sentAt: timestamp(timestampConfig),
+  },
+  (table) => [
+    uniqueIndex("AdsLeadSignal_leadId_stage_key")
+      .on(table.leadId, table.stage)
+      .where(sql`${table.state} <> 'cancelled'`),
+    index("AdsLeadSignal_workspaceId_leadId_idx").on(
+      table.workspaceId,
+      table.leadId,
+    ),
+    // The lead's cascade finds its signals by lead, cancelled ones included.
+    index("AdsLeadSignal_leadId_idx").on(table.leadId),
+    index("AdsLeadSignal_due_idx")
+      .on(table.state, table.nextAttemptAt)
+      .where(sql`${table.state} IN ('pending', 'claimed', 'handedOff')`),
   ],
 )

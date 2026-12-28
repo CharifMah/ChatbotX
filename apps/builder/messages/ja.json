@@ -4945,7 +4945,8 @@
       "network": {
         "meta": "Meta",
         "none": "会話",
-        "google": "Google"
+        "google": "Google",
+        "tiktok": "TikTok"
       },
       "status": {
         "new": "新規",
@@ -5160,6 +5161,73 @@
           "submit": "フォームを作成",
           "done": "フォームを作成しました。"
         }
+      }
+    },
+    "leadSignals": {
+      "sheet": {
+        "title": "広告ネットワークに送信済み",
+        "notSetUp": "リードのステータスはまだどこにも送信されていません。",
+        "openConversions": "コンバージョンで設定する",
+        "notAvailable": "{network} はまだリードのステータスを受け取れません。",
+        "conversationLead": "会話リードのコンバージョンはステータスではなく、コンバージョンから報告されます。",
+        "retry": "再試行",
+        "retried": "再試行しています。"
+      },
+      "state": {
+        "pending": "まもなく {network} に送信されます",
+        "claimed": "{network} に送信中",
+        "handedOff": "{network} で応答待ち",
+        "sent": "{network} に送信済み",
+        "failed": "{network} に送信できませんでした",
+        "skipped": "未送信",
+        "expired": "古すぎて {network} では使えません"
+      },
+      "reason": {
+        "noClickId": "このリードにはクリック ID がないため、Google は広告と照合できません。",
+        "tooOld": "時間がかかりすぎたため、ネットワークはもう受け付けません。",
+        "needsReconnect": "Google 広告を再接続してから、もう一度お試しください。",
+        "accountChanged": "このリードの更新後に Google 広告アカウントが変わりました。元のアカウントを再接続してから、もう一度お試しください。",
+        "actionUnavailable": "コンバージョン アクションが存在しないか、コンバージョンを受け取れません。Google 広告で復元してから、もう一度お試しください。",
+        "consentInvalid": "Google 広告の同意設定が無効か、このリードでは読み取れませんでした。Google 広告の設定で修正してください(同意をフィールドから読む場合、リードには連絡先が必要です)。その後もう一度お試しください。",
+        "invalidValue": "このリードの価値は送信できません。",
+        "rejected": "ネットワークがこのコンバージョンを拒否しました。",
+        "erased": "リードが消去されたため、何も送信されません。",
+        "testLead": "テストリードは何も送信しません。",
+        "paused": "送信は現在一時停止中です。",
+        "waitingForBudget": "ネットワークのリクエスト上限を待っています。自動的に再開します。",
+        "temporaryError": "一時的な問題です。自動的に再試行されます。"
+      },
+      "destinations": {
+        "title": "リードのステータス",
+        "description": "リードが見込み客または成約になったことを広告ネットワークに伝えると、似た人をより多く見つけられます。送信されるのは保存後の変更のみで、各段階はリードごとに 1 回、変更は 60 秒間取り消せます。",
+        "account": "アカウント {name}",
+        "stageAction": "リードが {stage} になったときの送信先",
+        "doNotSend": "送信しない",
+        "save": "保存",
+        "saved": "リードのステータスを保存しました。",
+        "unavailable": "まだ利用できません",
+        "noAccount": "リードのステータスを送信するには Google 広告を接続してください。",
+        "needsSaveAgain": "接続中の Google 広告アカウントが変わりました。新しい変更を送信するにはもう一度保存してください。以前の分は元のアカウントを待ちます。",
+        "needs": {
+          "crmDataset": "リードイベントを受け取る Meta の CRM データセットが必要です。",
+          "leadManagementScope": "TikTok の Lead Management 権限が必要です。"
+        },
+        "test": {
+          "button": "{stage} をテスト",
+          "ok": "Google がチェックを受け付けました。実際のコンバージョンは後で処理されます。",
+          "accountNotReady": "Google 広告アカウントはコンバージョンを受け取る準備ができていません。",
+          "needsReauth": "続けるには Google 広告を再接続してください。",
+          "legacyUploadNotAllowed": "この Google 広告の接続ではコンバージョンをアップロードできません。Google 広告の設定で再接続してください。",
+          "consentInvalid": "Google 広告の同意設定が無効です。",
+          "rejected": "Google がチェックを受け付けませんでした。後でもう一度お試しください。"
+        }
+      },
+      "errors": {
+        "networkNotAvailable": "このネットワークはまだリードのステータスを受け取れません。",
+        "accountNotConnected": "接続中の Google 広告アカウントではありません。",
+        "actionNotUsable": "そのコンバージョン アクションはコンバージョンを受け取れません。",
+        "sameActionForStages": "見込み客と成約には、異なるコンバージョン アクションが必要です。",
+        "noClickToTest": "このアカウントには、テストに使えるクリック ID を持つリードがまだありません。"
       }
     }
   },

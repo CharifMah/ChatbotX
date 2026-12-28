@@ -359,6 +359,16 @@ exports[`public API spec — operation naming guard > operation list (operationI
   },
   {
     "method": "GET",
+    "operationId": "ads.listLeadSignalDestinations",
+    "path": "/v1/ads/lead-signal-destinations",
+  },
+  {
+    "method": "GET",
+    "operationId": "ads.listLeadSignals",
+    "path": "/v1/ads/lead-signals",
+  },
+  {
+    "method": "GET",
     "operationId": "ads.listLeadWebhookEndpoints",
     "path": "/v1/ads/lead-webhook-endpoints",
   },
@@ -429,8 +439,18 @@ exports[`public API spec — operation naming guard > operation list (operationI
   },
   {
     "method": "POST",
+    "operationId": "ads.retryLeadSignal",
+    "path": "/v1/ads/lead-signals/{signalId}/retry",
+  },
+  {
+    "method": "POST",
     "operationId": "ads.rotateLeadWebhookEndpointKey",
     "path": "/v1/ads/lead-webhook-endpoints/{endpointId}/rotate-key",
+  },
+  {
+    "method": "PUT",
+    "operationId": "ads.setLeadSignalDestination",
+    "path": "/v1/ads/lead-signal-destinations",
   },
   {
     "method": "POST",
@@ -456,6 +476,11 @@ exports[`public API spec — operation naming guard > operation list (operationI
     "method": "POST",
     "operationId": "ads.syncAdAccount",
     "path": "/v1/ads/ad-accounts/sync",
+  },
+  {
+    "method": "POST",
+    "operationId": "ads.testLeadSignalDestination",
+    "path": "/v1/ads/lead-signal-destinations/test",
   },
   {
     "method": "POST",

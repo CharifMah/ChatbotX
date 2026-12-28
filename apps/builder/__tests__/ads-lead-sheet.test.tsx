@@ -74,6 +74,10 @@ vi.mock("@/lib/orpc/query", () => ({
     },
   },
 }))
+// The signals section has its own test (ads-lead-signals-ui).
+vi.mock("@/features/ads/components/leads/ads-lead-signals", () => ({
+  AdsLeadSignals: () => null,
+}))
 vi.mock("@/features/ads/components/leads/ads-leads-list", () => ({
   useLeadLabels: () => ({ network: (network: string) => network }),
 }))

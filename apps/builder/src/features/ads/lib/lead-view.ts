@@ -26,6 +26,7 @@ export const LEAD_STATE_KEY = {
 export const LEAD_NETWORK_KEY = {
   meta: "ads.leads.network.meta",
   google: "ads.leads.network.google",
+  tiktok: "ads.leads.network.tiktok",
   none: "ads.leads.network.none",
 } as const
 
@@ -67,6 +68,20 @@ const ERROR_KEY_BY_CODE = {
   adsLeadTestLeadExists: "ads.leads.errors.testLeadExists",
   adsLeadTestLeadNotFound: "ads.leads.errors.testLeadNotFound",
   notFound: "ads.leads.errors.notFound",
+  adsLeadSignalNetworkNotAvailable:
+    "ads.leadSignals.errors.networkNotAvailable",
+  adsLeadSignalAccountNotConnected:
+    "ads.leadSignals.errors.accountNotConnected",
+  adsLeadSignalActionNotUsable: "ads.leadSignals.errors.actionNotUsable",
+  adsLeadSignalSameActionForStages:
+    "ads.leadSignals.errors.sameActionForStages",
+  adsLeadSignalNoClickToTest: "ads.leadSignals.errors.noClickToTest",
+  adsLeadSignalNotFound: "ads.leads.errors.notFound",
+  adsLeadSignalNotRetryable: "ads.leads.errors.generic",
+  adsLeadSignalTooOld: "ads.leads.errors.generic",
+  adsLeadSignalLeadErased: "ads.leads.errors.erased",
+  adsLeadSignalStageNotSupported: "ads.leads.errors.generic",
+  adsLeadSignalStageNotSet: "ads.leads.errors.generic",
 } as const
 
 type KnownCode = keyof typeof ERROR_KEY_BY_CODE

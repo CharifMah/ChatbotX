@@ -7,7 +7,9 @@ import { z } from "zod"
  * - `ADS_LEADS_BACKFILL_ENABLED=false` stops the workspace backfill;
  * - `ADS_LEADS_DISABLED=true` stops receipt processing, quarantine recovery, events and the
  *   rollout controller; it never stops storing a receipt or erasing a lead;
- * - `ADS_LEADS_ROLLOUT_HOLD=true` keeps the controller from switching receipts on.
+ * - `ADS_LEADS_ROLLOUT_HOLD=true` keeps the controller from switching receipts on;
+ * - `ADS_LEAD_SIGNALS_DISABLED=true` stops new hand-offs of lead status signals to the networks
+ *   (signals are still recorded, and what was handed off already keeps going).
  */
 export const adsLeadsEnv = () =>
   createEnv({
@@ -15,6 +17,7 @@ export const adsLeadsEnv = () =>
       ADS_LEADS_BACKFILL_ENABLED: z.stringbool().default(true),
       ADS_LEADS_DISABLED: z.stringbool().default(false),
       ADS_LEADS_ROLLOUT_HOLD: z.stringbool().default(false),
+      ADS_LEAD_SIGNALS_DISABLED: z.stringbool().default(false),
     },
     runtimeEnv: process.env,
     skipValidation: process.env.SKIP_ENV_CHECK === "true",
@@ -35,3 +38,6 @@ export const isAdsLeadsDisabled = (): boolean =>
 
 export const isAdsLeadRolloutHeld = (): boolean =>
   readFlag(adsLeadsEnv().ADS_LEADS_ROLLOUT_HOLD, false)
+
+export const isAdsLeadSignalsDisabled = (): boolean =>
+  readFlag(adsLeadsEnv().ADS_LEAD_SIGNALS_DISABLED, false)

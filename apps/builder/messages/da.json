@@ -4945,7 +4945,8 @@
       "network": {
         "meta": "Meta",
         "none": "Samtale",
-        "google": "Google"
+        "google": "Google",
+        "tiktok": "TikTok"
       },
       "status": {
         "new": "Ny",
@@ -5160,6 +5161,73 @@
           "submit": "Opret formular",
           "done": "Formular oprettet."
         }
+      }
+    },
+    "leadSignals": {
+      "sheet": {
+        "title": "Sendt til annoncenetværket",
+        "notSetUp": "Leadstatus sendes ikke nogen steder endnu.",
+        "openConversions": "Sæt det op i Konverteringer",
+        "notAvailable": "{network} kan endnu ikke modtage leadstatus.",
+        "conversationLead": "Et samtalelead rapporteres fra Konverteringer, ikke fra sin status.",
+        "retry": "Prøv igen",
+        "retried": "Prøver igen."
+      },
+      "state": {
+        "pending": "Sendes til {network} om lidt",
+        "claimed": "Sender til {network}",
+        "handedOff": "Hos {network}, venter på svar",
+        "sent": "Sendt til {network}",
+        "failed": "Kunne ikke sende til {network}",
+        "skipped": "Ikke sendt",
+        "expired": "For gammelt til at {network} kan bruge det"
+      },
+      "reason": {
+        "noClickId": "Dette lead kom uden klik-id, så Google kan ikke koble det til en annonce.",
+        "tooOld": "Det tog for lang tid, og netværket accepterer det ikke længere.",
+        "needsReconnect": "Tilslut Google Ads igen, og prøv igen.",
+        "accountChanged": "Google Ads-kontoen er ændret, efter dette lead blev opdateret. Tilslut den oprindelige konto igen, og prøv igen.",
+        "actionUnavailable": "Konverteringshandlingen findes ikke mere eller kan ikke modtage konverteringer. Gendan den i Google Ads, og prøv igen.",
+        "consentInvalid": "Samtykkeindstillingen i Google Ads er ugyldig, eller den kunne ikke læses for dette lead. Ret den i Google Ads-indstillingerne (et lead skal have en kontakt, hvis samtykket læses fra et felt), og prøv igen.",
+        "invalidValue": "Værdien af dette lead kan ikke sendes.",
+        "rejected": "Netværket afviste denne konvertering.",
+        "erased": "Leadet er slettet, så der sendes intet.",
+        "testLead": "Et testlead sender ikke noget.",
+        "paused": "Afsendelse er sat på pause for nu.",
+        "waitingForBudget": "Venter på netværkets anmodningsgrænse. Det fortsætter af sig selv.",
+        "temporaryError": "Et midlertidigt problem. Det prøves igen af sig selv."
+      },
+      "destinations": {
+        "title": "Leadstatus",
+        "description": "Fortæl annoncenetværket, når et lead bliver kvalificeret eller konverteret, så det finder flere lignende personer. Kun ændringer efter gemning sendes, hver fase sendes én gang pr. lead, og en ændring kan fortrydes i 60 sekunder.",
+        "account": "Konto {name}",
+        "stageAction": "Når et lead er {stage}, send til",
+        "doNotSend": "Send ikke",
+        "save": "Gem",
+        "saved": "Leadstatus gemt.",
+        "unavailable": "Endnu ikke tilgængelig",
+        "noAccount": "Tilslut Google Ads for at sende leadstatus.",
+        "needsSaveAgain": "Den tilsluttede Google Ads-konto er ændret. Gem igen for at sende nye leadændringer; tidligere venter på den oprindelige konto.",
+        "needs": {
+          "crmDataset": "Kræver Meta CRM-datasættet, der modtager leadhændelser.",
+          "leadManagementScope": "Kræver TikTok-tilladelsen Lead Management."
+        },
+        "test": {
+          "button": "Test {stage}",
+          "ok": "Google har accepteret kontrollen. En rigtig konvertering behandles senere.",
+          "accountNotReady": "Google Ads-kontoen er ikke klar til at modtage konverteringer.",
+          "needsReauth": "Tilslut Google Ads igen for at fortsætte.",
+          "legacyUploadNotAllowed": "Denne Google Ads-forbindelse kan ikke uploade konverteringer. Tilslut igen i Google Ads-indstillingerne.",
+          "consentInvalid": "Samtykkeindstillingen i Google Ads er ugyldig.",
+          "rejected": "Google accepterede ikke kontrollen. Prøv igen senere."
+        }
+      },
+      "errors": {
+        "networkNotAvailable": "Dette netværk kan endnu ikke modtage leadstatus.",
+        "accountNotConnected": "Det er ikke den tilsluttede Google Ads-konto.",
+        "actionNotUsable": "Den konverteringshandling kan ikke modtage konverteringer.",
+        "sameActionForStages": "Kvalificeret og konverteret kræver forskellige konverteringshandlinger.",
+        "noClickToTest": "Ingen leads fra denne konto har endnu et klik-id at teste med."
       }
     }
   },

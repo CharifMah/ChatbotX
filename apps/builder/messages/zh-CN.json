@@ -1110,7 +1110,8 @@
       "network": {
         "meta": "Meta",
         "none": "对话",
-        "google": "Google"
+        "google": "Google",
+        "tiktok": "TikTok"
       },
       "status": {
         "new": "新建",
@@ -1325,6 +1326,73 @@
           "submit": "创建表单",
           "done": "表单已创建。"
         }
+      }
+    },
+    "leadSignals": {
+      "sheet": {
+        "title": "已发送至广告网络",
+        "notSetUp": "潜在客户状态尚未发送到任何地方。",
+        "openConversions": "在转化中设置",
+        "notAvailable": "{network} 暂时无法接收潜在客户状态。",
+        "conversationLead": "对话潜在客户通过转化上报，而不是通过其状态。",
+        "retry": "重试",
+        "retried": "正在重试。"
+      },
+      "state": {
+        "pending": "即将发送至 {network}",
+        "claimed": "正在发送至 {network}",
+        "handedOff": "已到 {network}，等待其回复",
+        "sent": "已发送至 {network}",
+        "failed": "无法发送至 {network}",
+        "skipped": "未发送",
+        "expired": "已过期，{network} 无法使用"
+      },
+      "reason": {
+        "noClickId": "此潜在客户没有点击 ID，Google 无法将其与广告匹配。",
+        "tooOld": "耗时过长，网络已不再接受。",
+        "needsReconnect": "请重新连接 Google Ads，然后重试。",
+        "accountChanged": "此潜在客户更新后 Google Ads 账户已更改。请重新连接原账户，然后重试。",
+        "actionUnavailable": "该转化操作已不存在或无法接收转化。请在 Google Ads 中恢复它，然后重试。",
+        "consentInvalid": "Google Ads 同意设置无效，或无法为此潜在客户读取。请在 Google Ads 设置中修正（若同意取自某个字段，潜在客户需要有联系人），然后重试。",
+        "invalidValue": "无法发送此潜在客户的价值。",
+        "rejected": "网络拒绝了此转化。",
+        "erased": "该潜在客户已被删除，因此不会发送任何内容。",
+        "testLead": "测试潜在客户不会发送任何内容。",
+        "paused": "发送已暂时暂停。",
+        "waitingForBudget": "正在等待网络的请求上限。它会自行继续。",
+        "temporaryError": "暂时性问题。将自动重试。"
+      },
+      "destinations": {
+        "title": "潜在客户状态",
+        "description": "在潜在客户变为合格或已转化时通知广告网络，使其找到更多类似的人。仅发送保存之后的更改，每个阶段每个潜在客户只发送一次，更改可在 60 秒内撤销。",
+        "account": "账户 {name}",
+        "stageAction": "当潜在客户为{stage}时，发送至",
+        "doNotSend": "不发送",
+        "save": "保存",
+        "saved": "潜在客户状态已保存。",
+        "unavailable": "暂不可用",
+        "noAccount": "连接 Google Ads 以发送潜在客户状态。",
+        "needsSaveAgain": "已连接的 Google Ads 账户已更改。请重新保存以发送新的更改；之前的更改会等待原账户。",
+        "needs": {
+          "crmDataset": "需要接收潜在客户事件的 Meta CRM 数据集。",
+          "leadManagementScope": "需要 TikTok Lead Management 权限。"
+        },
+        "test": {
+          "button": "测试{stage}",
+          "ok": "Google 已接受检查。真实转化稍后处理。",
+          "accountNotReady": "Google Ads 账户尚未准备好接收转化。",
+          "needsReauth": "请重新连接 Google Ads 以继续。",
+          "legacyUploadNotAllowed": "此 Google Ads 连接无法上传转化。请在 Google Ads 设置中重新连接。",
+          "consentInvalid": "Google Ads 同意设置无效。",
+          "rejected": "Google 未接受检查。请稍后重试。"
+        }
+      },
+      "errors": {
+        "networkNotAvailable": "此网络暂时无法接收潜在客户状态。",
+        "accountNotConnected": "这不是已连接的 Google Ads 账户。",
+        "actionNotUsable": "该转化操作无法接收转化。",
+        "sameActionForStages": "合格和已转化需要不同的转化操作。",
+        "noClickToTest": "此账户还没有带点击 ID 的潜在客户可用于测试。"
       }
     }
   },

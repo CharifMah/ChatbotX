@@ -24,6 +24,7 @@ import {
   trimLeadValue,
 } from "../../lib/lead-view"
 import { AdsLeadEraseDialog } from "./ads-lead-erase-dialog"
+import { AdsLeadSignals } from "./ads-lead-signals"
 import { useLeadLabels } from "./ads-leads-list"
 import type { AdsLeadDetail } from "./types"
 
@@ -237,6 +238,10 @@ function LeadDetail({
       {changeable ? (
         <ValueForm key={lead.version} lead={lead} mutations={mutations} />
       ) : null}
+
+      {lead.isTest ? null : (
+        <AdsLeadSignals lead={lead} workspaceId={workspaceId} />
+      )}
 
       <section
         aria-labelledby={`${lead.id}-answers`}

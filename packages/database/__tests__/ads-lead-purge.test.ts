@@ -16,6 +16,7 @@ describe("ads lead purge", () => {
       "AdsLeadMappingOp",
       "AdsLeadEvent",
       "AdsLeadStatusChange",
+      "AdsLeadSignal",
     ]) {
       expect(heavyPosition(child), child).toBeGreaterThanOrEqual(0)
       expect(heavyPosition(child), child).toBeLessThan(leads)
@@ -25,6 +26,7 @@ describe("ads lead purge", () => {
   test("every other workspace table of the lead engine is drained, not left to the final cascade", () => {
     for (const table of [
       "AdsLeadRequest",
+      "AdsLeadSignalDestination",
       "AdsLeadSyncState",
       "AdsLeadTestIntent",
       "AdsLeadExport",

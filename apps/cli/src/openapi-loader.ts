@@ -580,6 +580,13 @@ const COMMAND_NAME_OVERRIDES: Readonly<Record<string, string>> = {
   "GET /v1/ads/lead-forms/{formId}/test-lead": "ads:get-lead-form-test-lead",
   "POST /v1/ads/lead-forms/{formId}/test-lead/{leadId}/delete":
     "ads:delete-lead-form-test-lead",
+  // Lead status sent back to the ad network.
+  "GET /v1/ads/lead-signals": "ads:list-lead-signals",
+  "POST /v1/ads/lead-signals/{signalId}/retry": "ads:retry-lead-signal",
+  "GET /v1/ads/lead-signal-destinations": "ads:list-lead-signal-destinations",
+  "PUT /v1/ads/lead-signal-destinations": "ads:set-lead-signal-destination",
+  "POST /v1/ads/lead-signal-destinations/test":
+    "ads:test-lead-signal-destination",
 }
 
 export function pathAndMethodToCommandName(

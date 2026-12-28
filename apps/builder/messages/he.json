@@ -2326,7 +2326,8 @@
       "network": {
         "meta": "Meta",
         "none": "שיחה",
-        "google": "Google"
+        "google": "Google",
+        "tiktok": "TikTok"
       },
       "status": {
         "new": "חדש",
@@ -2541,6 +2542,73 @@
           "submit": "יצירת הטופס",
           "done": "הטופס נוצר."
         }
+      }
+    },
+    "leadSignals": {
+      "sheet": {
+        "title": "נשלח לרשת הפרסום",
+        "notSetUp": "סטטוס הליד עדיין לא נשלח לשום מקום.",
+        "openConversions": "הגדרה בהמרות",
+        "notAvailable": "{network} עדיין לא יכולה לקבל סטטוס ליד.",
+        "conversationLead": "ליד משיחה מדווח מההמרות ולא לפי הסטטוס שלו.",
+        "retry": "נסה שוב",
+        "retried": "מנסה שוב."
+      },
+      "state": {
+        "pending": "יישלח אל {network} בעוד רגע",
+        "claimed": "שולח אל {network}",
+        "handedOff": "אצל {network}, ממתין לתשובה",
+        "sent": "נשלח אל {network}",
+        "failed": "לא ניתן היה לשלוח אל {network}",
+        "skipped": "לא נשלח",
+        "expired": "ישן מדי כדי ש-{network} תשתמש בו"
+      },
+      "reason": {
+        "noClickId": "הליד הגיע בלי מזהה קליק, ולכן Google לא יכולה לשייך אותו למודעה.",
+        "tooOld": "זה לקח יותר מדי זמן והרשת כבר לא מקבלת את זה.",
+        "needsReconnect": "חבר מחדש את Google Ads ונסה שוב.",
+        "accountChanged": "חשבון Google Ads השתנה אחרי שהליד הזה עודכן. חבר מחדש את החשבון המקורי ונסה שוב.",
+        "actionUnavailable": "פעולת ההמרה כבר לא קיימת או שאינה יכולה לקבל המרות. שחזר אותה ב-Google Ads ונסה שוב.",
+        "consentInvalid": "הגדרת ההסכמה של Google Ads אינה תקינה או שלא ניתן היה לקרוא אותה עבור הליד הזה. תקן אותה בהגדרות Google Ads (ליד צריך איש קשר אם ההסכמה נקראת משדה) ונסה שוב.",
+        "invalidValue": "לא ניתן לשלוח את הערך של הליד הזה.",
+        "rejected": "הרשת דחתה את ההמרה הזו.",
+        "erased": "הליד נמחק ולכן לא נשלח דבר.",
+        "testLead": "ליד לבדיקה לא שולח דבר.",
+        "paused": "השליחה מושהית לעת עתה.",
+        "waitingForBudget": "ממתין למגבלת הבקשות של הרשת. זה ימשיך מעצמו.",
+        "temporaryError": "בעיה זמנית. ינסה שוב מעצמו."
+      },
+      "destinations": {
+        "title": "סטטוס הליד",
+        "description": "הודע לרשת הפרסום כשליד הופך למתאים או להמרה, כדי שתמצא עוד אנשים כמוהו. נשלחים רק שינויים שנעשו אחרי השמירה, כל שלב פעם אחת לכל ליד, ואפשר לבטל שינוי במשך 60 שניות.",
+        "account": "חשבון {name}",
+        "stageAction": "כשליד הוא {stage}, שלח אל",
+        "doNotSend": "אל תשלח",
+        "save": "שמירה",
+        "saved": "סטטוס הליד נשמר.",
+        "unavailable": "עדיין לא זמין",
+        "noAccount": "חבר את Google Ads כדי לשלוח את סטטוס הליד.",
+        "needsSaveAgain": "חשבון Google Ads המחובר השתנה. שמור שוב כדי לשלוח שינויים חדשים; הקודמים ממתינים לחשבון המקורי.",
+        "needs": {
+          "crmDataset": "דורש את מערך הנתונים של Meta CRM שמקבל אירועי לידים.",
+          "leadManagementScope": "דורש את ההרשאה Lead Management של TikTok."
+        },
+        "test": {
+          "button": "בדיקת {stage}",
+          "ok": "Google קיבלה את הבדיקה. המרה אמיתית מעובדת מאוחר יותר.",
+          "accountNotReady": "חשבון Google Ads אינו מוכן לקבל המרות.",
+          "needsReauth": "חבר מחדש את Google Ads כדי להמשיך.",
+          "legacyUploadNotAllowed": "חיבור Google Ads הזה אינו יכול להעלות המרות. חבר אותו מחדש בהגדרות Google Ads.",
+          "consentInvalid": "הגדרת ההסכמה של Google Ads אינה תקינה.",
+          "rejected": "Google לא קיבלה את הבדיקה. נסה שוב מאוחר יותר."
+        }
+      },
+      "errors": {
+        "networkNotAvailable": "הרשת הזו עדיין לא יכולה לקבל סטטוס ליד.",
+        "accountNotConnected": "זה לא חשבון Google Ads המחובר.",
+        "actionNotUsable": "פעולת ההמרה הזו אינה יכולה לקבל המרות.",
+        "sameActionForStages": "מתאים והמרה דורשים פעולות המרה שונות.",
+        "noClickToTest": "לאף ליד של החשבון הזה אין עדיין מזהה קליק לבדיקה."
       }
     }
   },

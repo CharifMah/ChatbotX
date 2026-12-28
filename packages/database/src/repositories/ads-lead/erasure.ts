@@ -1,5 +1,6 @@
 import { type DatabaseClient, sql } from "../../client"
 import { adsLeadExportRepository } from "./exports"
+import { adsLeadSignalRepository } from "./signals"
 
 type LeadIdentityKey = { network: string; leadgenId: string }
 
@@ -83,7 +84,7 @@ export const adsLeadErasureRepository = {
       `)
       await tx.execute(sql`
         UPDATE "FacebookLeadAdsLead" AS lead
-        SET "answers" = NULL, "consent" = NULL, "erasedAt" = now(), "updatedAt" = now(),
+        SET "answers" = NULL, "consent" = NULL, "clickId" = NULL, "erasedAt" = now(), "updatedAt" = now(),
             "closedAt" = CASE WHEN lead."source" = 'conversation' THEN COALESCE(lead."closedAt", now()) ELSE lead."closedAt" END
         FROM unnest(${networks}, ${leadgenIds}) AS key("network", "leadgenId")
         WHERE lead."leadgenId" = key."leadgenId"
@@ -94,6 +95,13 @@ export const adsLeadErasureRepository = {
              WHERE automation."id" = lead."automationId")
           ) = ${input.workspaceId}::bigint
       `)
+      await adsLeadSignalRepository.scrubForLeads(
+        sql`SELECT lead."id" FROM "FacebookLeadAdsLead" AS lead
+          JOIN unnest(${networks}, ${leadgenIds}) AS key("network", "leadgenId")
+            ON lead."leadgenId" = key."leadgenId" AND lead."network" = key."network"
+          WHERE lead."workspaceId" = ${input.workspaceId}::bigint`,
+        tx,
+      )
     }
     if (identities.length > 0) {
       // A file exported earlier may hold the erased answers: it must not be offered again.

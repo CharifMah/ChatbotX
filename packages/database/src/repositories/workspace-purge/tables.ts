@@ -53,6 +53,8 @@ export const HEAVY_WORKSPACE_TABLES = [
   "AdsLeadMappingOp",
   "AdsLeadEvent",
   "AdsLeadStatusChange",
+  "AdsLeadSignal",
+  "AdsLeadSignalDestination",
   "AdsLeadRequest",
   "AdsLeadSyncState",
   "AdsLeadTestIntent",

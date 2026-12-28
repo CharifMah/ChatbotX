@@ -1,4 +1,5 @@
 import { db, sql } from "../../client"
+import { ERASED_CLICK_ID } from "./signals"
 
 const BATCH_LOCK_TIMEOUT = "2s"
 const BATCH_STATEMENT_TIMEOUT = "10s"
@@ -34,14 +35,30 @@ export const adsLeadRetentionRepository = {
         ),
         redacted AS (
           UPDATE "FacebookLeadAdsLead" AS lead
-          SET "answers" = NULL, "consent" = NULL,
+          SET "answers" = NULL, "consent" = NULL, "clickId" = NULL,
               "steps" = lead."steps" || jsonb_build_object('redactedAt', now()), "updatedAt" = now()
           FROM scanned
           WHERE lead."id" = scanned."id" AND lead."state" <> 'legacy'
-            AND (lead."answers" IS NOT NULL OR lead."consent" IS NOT NULL)
+            AND (lead."answers" IS NOT NULL OR lead."consent" IS NOT NULL OR lead."clickId" IS NOT NULL)
             AND COALESCE(lead."submittedAt", lead."receivedAt", lead."createdAt")
                 < now() - make_interval(months => ${input.months})
           RETURNING lead."id"
+        ),
+        scrubbed AS (
+          UPDATE "AdsLeadSignal" AS signal
+          SET "clickId" = NULL, "updatedAt" = now()
+          FROM redacted
+          WHERE signal."leadId" = redacted."id" AND signal."clickId" IS NOT NULL
+          RETURNING signal."id"
+        ),
+        scrubbed_events AS (
+          UPDATE "GoogleAdsConversionEvent" AS event
+          SET "clickId" = ${ERASED_CLICK_ID}, "updatedAt" = now()
+          FROM "AdsLeadSignal" AS signal
+          JOIN redacted ON signal."leadId" = redacted."id"
+          WHERE signal."deliveryRef" = event."id" AND event."source" = 'lead'
+            AND event."clickId" <> ${ERASED_CLICK_ID}
+          RETURNING event."id"
         )
         SELECT (SELECT max("id") FROM scanned)::text AS "lastId",
           (SELECT count(*) FROM scanned)::int AS "scanned",

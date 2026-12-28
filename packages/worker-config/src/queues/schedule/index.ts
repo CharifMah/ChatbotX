@@ -75,6 +75,7 @@ export const ScheduleJobData = {
   adsLeadBackfill: "adsLeadBackfill",
   adsLeadRolloutController: "adsLeadRolloutController",
   adsLeadReceiptScan: "adsLeadReceiptScan",
+  adsLeadSignalSweep: "adsLeadSignalSweep",
   adsLeadIdentityBackfill: "adsLeadIdentityBackfill",
   adsLeadErasureReconcile: "adsLeadErasureReconcile",
   adsLeadExport: "adsLeadExport",
@@ -522,6 +523,11 @@ export type ScheduleJobAdsLeadReceiptScan = {
   data: Record<string, never>
 }
 
+export type ScheduleJobAdsLeadSignalSweep = {
+  type: typeof ScheduleJobData.adsLeadSignalSweep
+  data: Record<string, never>
+}
+
 export type ScheduleJobAdsLeadIdentityBackfill = {
   type: typeof ScheduleJobData.adsLeadIdentityBackfill
   data: Record<string, never>
@@ -775,6 +781,7 @@ export type ScheduleJobData =
   | ScheduleJobAdsLeadBackfill
   | ScheduleJobAdsLeadRolloutController
   | ScheduleJobAdsLeadReceiptScan
+  | ScheduleJobAdsLeadSignalSweep
   | ScheduleJobAdsLeadIdentityBackfill
   | ScheduleJobAdsLeadErasureReconcile
   | ScheduleJobAdsLeadExport

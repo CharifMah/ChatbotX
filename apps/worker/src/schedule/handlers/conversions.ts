@@ -4,6 +4,7 @@ import {
   runAdsLeadErasureReconcile,
   runAdsLeadIdentityBackfill,
 } from "@chatbotx.io/business/ads-lead/maintenance"
+import { runLeadSignalSweep } from "@chatbotx.io/business/ads-lead-signal/sender"
 import { adsSyncService } from "@chatbotx.io/business/ads-sync"
 import { runConversionHistoryBackfill } from "@chatbotx.io/business/conversions/history-backfill"
 import { runConversionHousekeeping } from "@chatbotx.io/business/conversions/stats-housekeeping"
@@ -20,6 +21,7 @@ import {
   type ScheduleJobData as ScheduleJob,
   ScheduleJobData,
 } from "@chatbotx.io/worker-config"
+import { resolveLeadConsentTemplates } from "../../integration/handlers/google-ads/resolve-lead-consent-templates"
 import { runAdsLeadReceiptScan } from "../../integration/handlers/lead-ads/receipt-scanner"
 import { runExclusive } from "../../lib/run-exclusive"
 import { runIndependentSteps } from "../../lib/run-independent-steps"
@@ -60,6 +62,10 @@ const runByJob = {
   [ScheduleJobData.adsLeadRolloutController]: () =>
     runAdsLeadRolloutControllerJob(),
   [ScheduleJobData.adsLeadReceiptScan]: () => runAdsLeadReceiptScan(),
+  [ScheduleJobData.adsLeadSignalSweep]: () =>
+    runLeadSignalSweep(Date.now, {
+      resolveConsentTemplates: resolveLeadConsentTemplates,
+    }),
   [ScheduleJobData.adsLeadIdentityBackfill]: () =>
     runAdsLeadIdentityBackfill(ADS_LEAD_MAINTENANCE_BUDGET),
   [ScheduleJobData.adsLeadErasureReconcile]: () =>

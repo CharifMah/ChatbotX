@@ -9,6 +9,7 @@ import { adsLeadErasureRepository } from "./erasure"
 import { adsLeadExportRepository } from "./exports"
 import { lockLeadIdentity } from "./identity"
 import { type AdsLeadListFilters, filterConditions } from "./lead-filters"
+import { adsLeadSignalRepository } from "./signals"
 
 type Cursor = { submittedAt: string | null; id: string }
 
@@ -85,6 +86,12 @@ export type LockedLead = {
   isTest: boolean
   erasedAt: Date | null
   closedAt: Date | null
+  /** The click of the ad (Google `gcl_id`). */
+  clickId: string | null
+  /** The ad account or Page the delivery was accepted for (`route.pageId`). */
+  adAccountId: string | null
+  submittedAt: Date | null
+  receivedAt: Date | null
 }
 
 export type StatusChangeResult = {
@@ -174,7 +181,8 @@ export const adsLeadRepository = {
   ): Promise<LockedLead | null> {
     const result = await tx.execute<LockedLead>(sql`
       SELECT "id"::text AS "id", "state", "source", "status", "value"::text AS "value", "currency",
-        "version", "network", "leadgenId", "isTest", "erasedAt", "closedAt"
+        "version", "network", "leadgenId", "isTest", "erasedAt", "closedAt", "clickId",
+        "route"->>'pageId' AS "adAccountId", "submittedAt", "receivedAt"
       FROM "FacebookLeadAdsLead"
       WHERE "id" = ${input.leadId}::bigint AND "workspaceId" = ${input.workspaceId}::bigint
       FOR UPDATE
@@ -294,12 +302,18 @@ export const adsLeadRepository = {
     `)
     await tx.execute(sql`
       UPDATE "FacebookLeadAdsLead"
-      SET "answers" = NULL, "consent" = NULL, "erasedAt" = COALESCE("erasedAt", now()),
+      SET "answers" = NULL, "consent" = NULL, "clickId" = NULL, "erasedAt" = COALESCE("erasedAt", now()),
           "closedAt" = CASE WHEN "source" = 'conversation' THEN COALESCE("closedAt", now()) ELSE "closedAt" END,
           "processingToken" = NULL, "processingLeaseUntil" = NULL, "updatedAt" = now()
       WHERE "workspaceId" = ${input.workspaceId}::bigint AND "network" = ${identity.network}
         AND "leadgenId" = ${identity.leadgenId}
     `)
+    await adsLeadSignalRepository.scrubForLeads(
+      sql`SELECT "id" FROM "FacebookLeadAdsLead"
+        WHERE "workspaceId" = ${input.workspaceId}::bigint AND "network" = ${identity.network}
+          AND "leadgenId" = ${identity.leadgenId}`,
+      tx,
+    )
     await adsLeadExportRepository.invalidateForErasure(
       { workspaceId: input.workspaceId, since: identity.createdAt },
       tx,

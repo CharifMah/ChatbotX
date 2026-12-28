@@ -226,6 +226,8 @@ type LeadReceiptInput = {
     answers: unknown
     submittedAt: Date | null
     isTest: boolean
+    /** The click of the ad the lead came from (Google `gcl_id`). */
+    clickId?: string | null
     /** The address that accepted the delivery: it is locked while the receipt is stored, so a delete cannot slip between. */
     endpointId?: string
     formName?: string | null
@@ -352,6 +354,7 @@ const insertReceipt = async (
             answers: input.delivered.answers,
             submittedAt: input.delivered.submittedAt,
             isTest: input.delivered.isTest,
+            clickId: input.delivered.clickId ?? null,
             formName: input.delivered.formName ?? null,
             adId: input.delivered.adId ?? null,
             adsetId: input.delivered.adsetId ?? null,

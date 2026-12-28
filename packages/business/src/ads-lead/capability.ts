@@ -8,6 +8,7 @@ import {
   ADS_LEAD_FEATURES_FLOOR,
   ADS_LEAD_GOOGLE_FLOOR,
   ADS_LEAD_PROTOCOL,
+  ADS_LEAD_SIGNALS_FLOOR,
   ADS_LEAD_TEST_LEAD_FLOOR,
 } from "./protocol"
 
@@ -58,5 +59,12 @@ export const ensureGoogleLeadFloor = async (): Promise<void> => {
 export const ensureTestLeadFloor = async (): Promise<void> => {
   await db.transaction((tx) =>
     adsLeadRolloutRepository.advanceCapabilities(tx, ADS_LEAD_TEST_LEAD_FLOOR),
+  )
+}
+
+/** Raises the floors before the first ad account is set up to report lead stages, so no older process changes a status or erases a lead without the signal (same rules as `ensureLeadFeaturesFloor`). */
+export const ensureLeadSignalsFloor = async (): Promise<void> => {
+  await db.transaction((tx) =>
+    adsLeadRolloutRepository.advanceCapabilities(tx, ADS_LEAD_SIGNALS_FLOOR),
   )
 }

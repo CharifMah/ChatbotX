@@ -5234,7 +5234,8 @@
       "network": {
         "meta": "Meta",
         "none": "Hội thoại",
-        "google": "Google"
+        "google": "Google",
+        "tiktok": "TikTok"
       },
       "status": {
         "new": "Mới",
@@ -5449,6 +5450,73 @@
           "submit": "Tạo biểu mẫu",
           "done": "Đã tạo biểu mẫu."
         }
+      }
+    },
+    "leadSignals": {
+      "sheet": {
+        "title": "Đã gửi cho mạng quảng cáo",
+        "notSetUp": "Trạng thái khách hàng tiềm năng chưa được gửi đi đâu.",
+        "openConversions": "Thiết lập trong Chuyển đổi",
+        "notAvailable": "{network} chưa nhận được trạng thái khách hàng tiềm năng.",
+        "conversationLead": "Khách hàng tiềm năng từ hội thoại được báo cáo từ Chuyển đổi, không phải từ trạng thái.",
+        "retry": "Thử lại",
+        "retried": "Đang thử lại."
+      },
+      "state": {
+        "pending": "Sắp gửi cho {network}",
+        "claimed": "Đang gửi cho {network}",
+        "handedOff": "Đang ở {network}, chờ phản hồi",
+        "sent": "Đã gửi cho {network}",
+        "failed": "Không gửi được cho {network}",
+        "skipped": "Không gửi",
+        "expired": "Quá cũ để {network} sử dụng"
+      },
+      "reason": {
+        "noClickId": "Khách hàng này không có mã nhấp chuột nên Google không ghép được với quảng cáo.",
+        "tooOld": "Đã quá lâu nên mạng không còn nhận nữa.",
+        "needsReconnect": "Hãy kết nối lại Google Ads rồi thử lại.",
+        "accountChanged": "Tài khoản Google Ads đã thay đổi sau khi khách hàng này được cập nhật. Hãy kết nối lại tài khoản ban đầu rồi thử lại.",
+        "actionUnavailable": "Hành động chuyển đổi không còn hoặc không nhận được chuyển đổi. Hãy khôi phục nó trong Google Ads rồi thử lại.",
+        "consentInvalid": "Cài đặt đồng ý của Google Ads không hợp lệ, hoặc không đọc được cho khách hàng này. Hãy sửa trong cài đặt Google Ads (khách hàng cần có liên hệ nếu đồng ý lấy từ một trường) rồi thử lại.",
+        "invalidValue": "Không gửi được giá trị của khách hàng này.",
+        "rejected": "Mạng đã từ chối chuyển đổi này.",
+        "erased": "Khách hàng đã bị xóa nên không gửi gì.",
+        "testLead": "Khách hàng thử nghiệm không gửi gì.",
+        "paused": "Việc gửi đang tạm dừng.",
+        "waitingForBudget": "Đang chờ giới hạn yêu cầu của mạng. Sẽ tự gửi tiếp.",
+        "temporaryError": "Sự cố tạm thời. Sẽ tự thử lại."
+      },
+      "destinations": {
+        "title": "Trạng thái khách hàng tiềm năng",
+        "description": "Báo cho mạng quảng cáo khi khách hàng tiềm năng đủ điều kiện hoặc đã mua, để mạng tìm thêm người giống họ. Chỉ các thay đổi sau khi lưu mới được gửi, mỗi giai đoạn chỉ gửi một lần cho mỗi khách hàng và có thể hoàn tác trong 60 giây.",
+        "account": "Tài khoản {name}",
+        "stageAction": "Khi khách hàng {stage}, gửi tới",
+        "doNotSend": "Không gửi",
+        "save": "Lưu",
+        "saved": "Đã lưu trạng thái khách hàng tiềm năng.",
+        "unavailable": "Chưa khả dụng",
+        "noAccount": "Kết nối Google Ads để gửi trạng thái khách hàng tiềm năng.",
+        "needsSaveAgain": "Tài khoản Google Ads đã kết nối đã thay đổi. Hãy lưu lại để gửi các thay đổi mới; những thay đổi trước đó chờ tài khoản ban đầu.",
+        "needs": {
+          "crmDataset": "Cần bộ dữ liệu CRM của Meta để nhận sự kiện khách hàng tiềm năng.",
+          "leadManagementScope": "Cần quyền Lead Management của TikTok."
+        },
+        "test": {
+          "button": "Kiểm tra {stage}",
+          "ok": "Google đã chấp nhận kiểm tra. Chuyển đổi thật sẽ được xử lý sau.",
+          "accountNotReady": "Tài khoản Google Ads chưa sẵn sàng nhận chuyển đổi.",
+          "needsReauth": "Hãy kết nối lại Google Ads để tiếp tục.",
+          "legacyUploadNotAllowed": "Kết nối Google Ads này không tải được chuyển đổi lên. Hãy kết nối lại trong cài đặt Google Ads.",
+          "consentInvalid": "Cài đặt đồng ý của Google Ads không hợp lệ.",
+          "rejected": "Google không chấp nhận kiểm tra. Hãy thử lại sau."
+        }
+      },
+      "errors": {
+        "networkNotAvailable": "Mạng này chưa nhận được trạng thái khách hàng tiềm năng.",
+        "accountNotConnected": "Đây không phải tài khoản Google Ads đã kết nối.",
+        "actionNotUsable": "Hành động chuyển đổi này không nhận được chuyển đổi.",
+        "sameActionForStages": "Đủ điều kiện và Đã mua cần hai hành động chuyển đổi khác nhau.",
+        "noClickToTest": "Chưa có khách hàng nào của tài khoản này có mã nhấp chuột để kiểm tra."
       }
     }
   },

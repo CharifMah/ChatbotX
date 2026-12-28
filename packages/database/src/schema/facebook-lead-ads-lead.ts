@@ -80,6 +80,8 @@ export const facebookLeadAdsLeadModel = pgTable(
     submittedAt: timestamp(timestampConfig),
     receivedAt: timestamp(timestampConfig),
     answers: jsonb(),
+    // The click of the ad the lead came from (Google: `gcl_id`); the key a conversion is sent by.
+    clickId: text(),
     status: text().$type<AdsLeadStatus>().notNull().default("new"),
     value: numeric({ precision: 20, scale: 6, mode: "string" }),
     currency: text(),
