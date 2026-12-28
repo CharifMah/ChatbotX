@@ -5245,6 +5245,7 @@
         "value": "Değer",
         "currency": "Para Birimi",
         "valueInvalid": "1250000.50 gibi bir sayı ve VND gibi üç harfli bir para birimi girin ya da ikisini de boş bırakın.",
+        "valueChanged": "Değer güncellendi",
         "saveValue": "Değeri kaydet",
         "valueSaved": "Değer kaydedildi",
         "answers": "Yanıtlar",

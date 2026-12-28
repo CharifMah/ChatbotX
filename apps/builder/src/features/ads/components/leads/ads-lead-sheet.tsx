@@ -19,6 +19,7 @@ import type { useAdsLeadMutations } from "../../hooks/use-ads-lead-mutations"
 import {
   isKnownLeadStatus,
   isLeadChangeable,
+  isLeadValueChange,
   LEAD_STATUS_KEY,
   trimLeadValue,
 } from "../../lib/lead-view"
@@ -149,6 +150,14 @@ function LeadDetail({
   const changeable = isLeadChangeable(lead)
   const statusLabel = (status: string) =>
     isKnownLeadStatus(status) ? t(LEAD_STATUS_KEY[status]) : status
+  const historyLabel = (change: AdsLeadDetail["history"][number]) => {
+    if (isLeadValueChange(change)) {
+      return t("ads.leads.sheet.valueChanged")
+    }
+    return change.fromStatus
+      ? `${statusLabel(change.fromStatus)} → ${statusLabel(change.toStatus)}`
+      : statusLabel(change.toStatus)
+  }
   return (
     <div className="flex flex-col gap-5 overflow-y-auto px-4 pb-6">
       <dl className="grid grid-cols-[auto_1fr] gap-x-4 gap-y-1 text-sm">
@@ -252,11 +261,7 @@ function LeadDetail({
               className="flex flex-wrap items-center gap-x-2 gap-y-1"
               key={`${change.version}-${change.toStatus}`}
             >
-              <Badge variant="outline">
-                {change.fromStatus
-                  ? `${statusLabel(change.fromStatus)} → ${statusLabel(change.toStatus)}`
-                  : statusLabel(change.toStatus)}
-              </Badge>
+              <Badge variant="outline">{historyLabel(change)}</Badge>
               <span className="text-muted-foreground text-xs">
                 {format.dateTime(new Date(change.createdAt), {
                   dateStyle: "medium",

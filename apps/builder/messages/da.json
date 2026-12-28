@@ -4998,6 +4998,7 @@
         "value": "Værdi",
         "currency": "Valuta",
         "valueInvalid": "Indtast et tal som 1250000.50 og en valuta på tre bogstaver som VND, eller lad begge felter være tomme.",
+        "valueChanged": "Værdi opdateret",
         "saveValue": "Gem værdi",
         "valueSaved": "Værdi gemt",
         "answers": "Svar",

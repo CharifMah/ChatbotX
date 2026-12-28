@@ -5983,6 +5983,7 @@
         "value": "Dəyər",
         "currency": "Valyuta",
         "valueInvalid": "1250000.50 kimi bir rəqəm və VND kimi üç hərfli valyuta daxil edin və ya hər ikisini boş buraxın.",
+        "valueChanged": "Dəyər yeniləndi",
         "saveValue": "Dəyəri saxla",
         "valueSaved": "Dəyər saxlanıldı",
         "answers": "Cavablar",

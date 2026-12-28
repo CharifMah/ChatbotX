@@ -28,6 +28,12 @@ export const LEAD_NETWORK_KEY = {
   none: "ads.leads.network.none",
 } as const
 
+/** A history row whose status did not move: the lead's value was changed (the first row of a lead has no `fromStatus`). */
+export const isLeadValueChange = (change: {
+  fromStatus: string
+  toStatus: string
+}) => change.fromStatus !== "" && change.fromStatus === change.toStatus
+
 /** The service refuses a change of a lead the receipt engine does not own: `legacy` (the old processor's) and `quarantined`. */
 export const isLeadChangeable = (lead: {
   state: AdsLeadState

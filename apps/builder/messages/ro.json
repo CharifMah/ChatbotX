@@ -1795,6 +1795,7 @@
         "value": "Valoare",
         "currency": "Monedă",
         "valueInvalid": "Introdu un număr, de exemplu 1250000.50, și o monedă din trei litere, de exemplu VND, sau lasă ambele câmpuri goale.",
+        "valueChanged": "Valoare actualizată",
         "saveValue": "Salvează valoarea",
         "valueSaved": "Valoare salvată",
         "answers": "Răspunsuri",

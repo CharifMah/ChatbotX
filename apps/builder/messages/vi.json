@@ -5287,6 +5287,7 @@
         "value": "Giá trị",
         "currency": "Tiền tệ",
         "valueInvalid": "Nhập một số như 1250000.50 và một loại tiền tệ gồm ba chữ cái như VND, hoặc để trống cả hai.",
+        "valueChanged": "Đã cập nhật giá trị",
         "saveValue": "Lưu giá trị",
         "valueSaved": "Đã lưu giá trị",
         "answers": "Câu trả lời",

@@ -5245,6 +5245,7 @@
         "value": "Valor",
         "currency": "Moneda",
         "valueInvalid": "Introduce un número como 1250000.50 y una moneda de tres letras como VND, o deja ambos vacíos.",
+        "valueChanged": "Valor actualizado",
         "saveValue": "Guardar valor",
         "valueSaved": "Valor guardado",
         "answers": "Respuestas",

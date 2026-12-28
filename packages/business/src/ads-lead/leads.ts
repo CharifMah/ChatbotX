@@ -25,8 +25,12 @@ import type {
   leadSummarySchema,
 } from "./schema"
 
-/** Who makes a change: a token or a person, as the history and the idempotency scope record it. */
-export type LeadActor = { scope: string; userId: string | null }
+/** Who makes a change: a token or a person, and through what (`ui` the builder, `api` the public API, CLI and MCP), as the history and the idempotency scope record it. */
+export type LeadActor = {
+  scope: string
+  userId: string | null
+  via: "ui" | "api"
+}
 
 type LeadSummary = z.infer<typeof leadSummarySchema>
 type LeadDetail = z.infer<typeof leadDetailSchema>
@@ -397,7 +401,7 @@ const changeLead = async (input: {
             workspaceId: input.workspaceId,
             status: next.status,
             value: next.value,
-            via: "api",
+            via: input.actor.via,
             actorUserId: input.actor.userId,
           },
           tx,

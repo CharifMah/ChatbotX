@@ -1163,6 +1163,7 @@
         "value": "值",
         "currency": "货币",
         "valueInvalid": "请输入如 1250000.50 的数字和如 VND 的三位字母货币代码，或两者都留空。",
+        "valueChanged": "值已更新",
         "saveValue": "保存值",
         "valueSaved": "值已保存",
         "answers": "回答",

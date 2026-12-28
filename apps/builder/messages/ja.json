@@ -4998,6 +4998,7 @@
         "value": "値",
         "currency": "通貨",
         "valueInvalid": "1250000.50のような数値と、VNDのような3文字の通貨コードを入力するか、両方を空のままにしてください。",
+        "valueChanged": "値を更新しました",
         "saveValue": "値を保存",
         "valueSaved": "値を保存しました",
         "answers": "回答",

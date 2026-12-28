@@ -4998,6 +4998,7 @@
         "value": "Wert",
         "currency": "Währung",
         "valueInvalid": "Gib eine Zahl wie 1250000.50 und eine dreistellige Währung wie VND ein oder lass beide Felder leer.",
+        "valueChanged": "Wert aktualisiert",
         "saveValue": "Wert speichern",
         "valueSaved": "Wert gespeichert",
         "answers": "Antworten",

@@ -47,9 +47,10 @@ const adminTokenAuthAPI = workspaceTokenAuthAPIForScope("adsAdmin")
 
 const actorOf = (context: {
   apiToken?: { id: string }
-}): { scope: string; userId: null } => ({
+}): { scope: string; userId: null; via: "api" } => ({
   scope: `token:${context.apiToken?.id ?? "unknown"}`,
   userId: null,
+  via: "api",
 })
 
 const WORKSPACE_WIDE =

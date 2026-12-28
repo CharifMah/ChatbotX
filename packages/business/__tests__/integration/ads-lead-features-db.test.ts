@@ -108,7 +108,7 @@ describe.skipIf(!throwaway)(
     let workspaceId: string
     let ownerId: string
     let sequence = 0
-    const actor = { scope: "token:test", userId: null }
+    const actor = { scope: "token:test", userId: null, via: "api" as const }
 
     const rows = async (text: ReturnType<typeof sql>) =>
       (await db.execute<Record<string, unknown>>(text)).rows
@@ -288,6 +288,40 @@ describe.skipIf(!throwaway)(
         currency: null,
       })
       expect(cleared).toMatchObject({ value: null, currency: null, version: 2 })
+    })
+
+    test("the history records the origin of the caller: the builder as ui, a token as api", async () => {
+      const { id } = await readyLead()
+      await adsLeadService.setStatus({
+        workspaceId,
+        actor: { scope: `user:${ownerId}`, userId: ownerId, via: "ui" },
+        leadId: id,
+        status: "qualified",
+      })
+      await adsLeadService.setValue({
+        workspaceId,
+        actor,
+        leadId: id,
+        value: "10",
+        currency: "VND",
+      })
+      const history = await rows(
+        sql`SELECT "fromStatus", "toStatus", "via", "actorUserId"::text AS "actorUserId" FROM "AdsLeadStatusChange" WHERE "leadId" = ${id}::bigint ORDER BY "version"`,
+      )
+      expect(history).toEqual([
+        {
+          fromStatus: "new",
+          toStatus: "qualified",
+          via: "ui",
+          actorUserId: ownerId,
+        },
+        {
+          fromStatus: "qualified",
+          toStatus: "qualified",
+          via: "api",
+          actorUserId: null,
+        },
+      ])
     })
 
     test("a conversation lead needs the engine on, raises the floors, is idempotent and reopens as a new occurrence", async () => {

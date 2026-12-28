@@ -44,6 +44,7 @@ const workspaceLeadDataMiddleware = workspaceAccessMiddleware(hasLeadDataAccess)
 const actorOf = (user: { id: string }) => ({
   scope: `user:${user.id}`,
   userId: user.id,
+  via: "ui" as const,
 })
 
 /**

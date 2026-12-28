@@ -3316,6 +3316,7 @@
         "value": "Värde",
         "currency": "Valuta",
         "valueInvalid": "Ange ett tal som 1250000.50 och en valuta med tre bokstäver som VND, eller lämna båda tomma.",
+        "valueChanged": "Värde uppdaterat",
         "saveValue": "Spara värde",
         "valueSaved": "Värdet sparades",
         "answers": "Svar",

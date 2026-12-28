@@ -5983,6 +5983,7 @@
         "value": "Value",
         "currency": "Currency",
         "valueInvalid": "Enter a number such as 1250000.50 and a three-letter currency such as VND, or leave both empty.",
+        "valueChanged": "Value updated",
         "saveValue": "Save value",
         "valueSaved": "Value saved",
         "answers": "Answers",

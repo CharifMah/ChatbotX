@@ -4998,6 +4998,7 @@
         "value": "Nilai",
         "currency": "Mata uang",
         "valueInvalid": "Masukkan angka seperti 1250000.50 dan mata uang tiga huruf seperti VND, atau kosongkan keduanya.",
+        "valueChanged": "Nilai diperbarui",
         "saveValue": "Simpan nilai",
         "valueSaved": "Nilai disimpan",
         "answers": "Jawaban",

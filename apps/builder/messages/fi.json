@@ -4998,6 +4998,7 @@
         "value": "Arvo",
         "currency": "Valuutta",
         "valueInvalid": "Syötä luku, kuten 1250000.50, ja kolmikirjaiminen valuutta, kuten VND, tai jätä molemmat tyhjiksi.",
+        "valueChanged": "Arvo päivitetty",
         "saveValue": "Tallenna arvo",
         "valueSaved": "Arvo tallennettu",
         "answers": "Vastaukset",

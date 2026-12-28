@@ -4998,6 +4998,7 @@
         "value": "Waarde",
         "currency": "Valuta",
         "valueInvalid": "Voer een getal in zoals 1250000.50 en een valuta van drie letters zoals VND, of laat beide leeg.",
+        "valueChanged": "Waarde bijgewerkt",
         "saveValue": "Waarde opslaan",
         "valueSaved": "Waarde opgeslagen",
         "answers": "Antwoorden",

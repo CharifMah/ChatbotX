@@ -4998,6 +4998,7 @@
         "value": "Valore",
         "currency": "Valuta",
         "valueInvalid": "Inserisci un numero come 1250000.50 e una valuta di tre lettere come VND, oppure lascia vuoti entrambi i campi.",
+        "valueChanged": "Valore aggiornato",
         "saveValue": "Salva valore",
         "valueSaved": "Valore salvato",
         "answers": "Risposte",
