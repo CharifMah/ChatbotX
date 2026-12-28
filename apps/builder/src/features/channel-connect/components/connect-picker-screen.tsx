@@ -203,18 +203,17 @@ export function ConnectPickerScreen<
       className="cursor-pointer rounded-sm text-muted-foreground text-sm underline underline-offset-4 outline-none hover:text-foreground focus-visible:border-ring focus-visible:text-foreground focus-visible:ring-[3px] focus-visible:ring-ring/50 disabled:pointer-events-none disabled:opacity-50"
       disabled={isConnecting}
       onClick={() => {
-        // The start route cancels this session itself (`replacesSession`),
-        // after it knows the new start can happen.
-        if (!isConnecting) {
-          window.location.assign(
-            getStartHref({
-              startPath: config.addMore.startPath,
-              workspaceId,
-              forceOAuth: true,
-              replacesSessionId: sessionId,
-            }),
-          )
-        }
+        // The start route cancels this session itself (`replacesSession`), so
+        // only lock Continue here; a failed start leaves Cancel available.
+        setIsCancelled(true)
+        window.location.assign(
+          getStartHref({
+            startPath: config.addMore.startPath,
+            workspaceId,
+            forceOAuth: true,
+            replacesSessionId: sessionId,
+          }),
+        )
       }}
       type="button"
     >

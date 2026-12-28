@@ -301,7 +301,10 @@ describe.each(pickers)("$name", (picker) => {
   })
 
   test("submitting a single selected item posts only its session and id to the channel's own connect route — no token, no workspaceId", async () => {
-    mockConnectViaApi.mockResolvedValue(connectedOutcome())
+    // Eligible for coexist, but the sync-history switch stays off.
+    mockConnectViaApi.mockResolvedValue(
+      connectedOutcome({ coexistEligible: true, integrationId: "int-1" }),
+    )
     renderPicker([selectableItem, disabledItem])
 
     await submitFirstRow()
@@ -317,10 +320,10 @@ describe.each(pickers)("$name", (picker) => {
       Object.keys(mockConnectViaApi.mock.calls[0]?.[0]?.body ?? {}),
     ).toEqual(["sessionId", picker.idField])
 
-    await act(async () => {
-      await Promise.resolve()
+    await vi.waitFor(() => {
+      expect(mockPush).toHaveBeenCalledWith(picker.settingsPath)
     })
-    expect(mockPush).toHaveBeenCalledWith(picker.settingsPath)
+    expect(mockSetCoexist).not.toHaveBeenCalled()
   })
 
   test("a disabled row renders no coexist switch, only the selectable one does", () => {
@@ -540,6 +543,24 @@ describe.each(pickers)("$name", (picker) => {
       expect(mockCancelSession).not.toHaveBeenCalled()
       expect(mockAssign).toHaveBeenCalledTimes(1)
       expect(mockAssign).toHaveBeenCalledWith(picker.addMoreHref)
+    })
+
+    test("locks Continue while the browser leaves for the start route", async () => {
+      renderPicker([selectableItem])
+      const [, firstRow] = checkboxes()
+      await act(async () => {
+        firstRow?.dispatchEvent(new MouseEvent("click", { bubbles: true }))
+        await Promise.resolve()
+      })
+      expect(continueButton()?.hasAttribute("disabled")).toBe(false)
+
+      click(addMore())
+
+      await vi.waitFor(() => {
+        expect(continueButton()?.hasAttribute("disabled")).toBe(true)
+      })
+      click(continueButton())
+      expect(mockConnectViaApi).not.toHaveBeenCalled()
     })
   })
 })

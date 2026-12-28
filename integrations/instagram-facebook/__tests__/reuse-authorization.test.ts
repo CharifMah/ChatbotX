@@ -60,6 +60,7 @@ describe("Instagram via Facebook reuseAuthorization wiring", () => {
     expect(url.pathname).toBe("/v25.0/debug_token")
     expect(url.searchParams.get("input_token")).toBe("token")
     expect(request?.headers.get("Authorization")).toBe("Bearer app-1|secret-1")
+    expect(reuse.signInProviderId).toBeUndefined()
   })
 
   test("a token missing a required scope is invalid", async () => {
