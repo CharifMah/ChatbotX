@@ -7,10 +7,7 @@ import type { ChannelType } from "@chatbotx.io/database/partials"
 import { availableInstagramLoginTypes } from "@chatbotx.io/integration-instagram/apis/login-type"
 import { getIdFromParams } from "@chatbotx.io/utils"
 import { notFound, redirect } from "next/navigation"
-import {
-  getStartHref,
-  isForceOAuth,
-} from "@/features/channel-connect/lib/connect-start-params"
+import { getStartHref } from "@/features/channel-connect/lib/connect-start-params"
 import InboxSelectCard from "@/features/inboxes/components/inbox-select-card"
 import { CreateApiForm } from "@/features/integration-api/components/create-api-form"
 import { InstagramLoginSelect } from "@/features/integration-instagram/components/instagram-login-select"
@@ -54,8 +51,6 @@ type CreateChannelPageProps = {
     error?: string | null
     /** Set when a template's share page opened this flow. */
     fromTemplate?: string | null
-    /** `1` after a failed authorization reuse: the next start opens the consent dialog. */
-    forceOAuth?: string | null
     /** `channel=instagram-direct` only: the login picked in the Add Instagram dialog, passed on to the start route. */
     login?: string | null
   }>
@@ -70,7 +65,6 @@ export default async function CreateChannelPage(props: CreateChannelPageProps) {
     : undefined
 
   const selectedChannel = searchParams.channel
-  const forceOAuth = isForceOAuth(searchParams.forceOAuth)
 
   const userId = await getCurrentUserId()
   if (!userId) {
@@ -245,7 +239,6 @@ export default async function CreateChannelPage(props: CreateChannelPageProps) {
     const facebookLoginPath = getStartHref({
       startPath: "/channels/create/messenger",
       workspaceId,
-      forceOAuth,
     })
     if (workspaceId) {
       return (
@@ -265,7 +258,6 @@ export default async function CreateChannelPage(props: CreateChannelPageProps) {
   if (selectedChannel === "instagram" && instagram && isVisible("instagram")) {
     return (
       <InstagramLoginSelect
-        forceOAuth={forceOAuth}
         loginTypes={availableInstagramLoginTypes(instagram.config)}
         workspaceId={workspaceId}
       />
@@ -296,11 +288,7 @@ export default async function CreateChannelPage(props: CreateChannelPageProps) {
     isVisible("instagram")
   ) {
     redirect(
-      getStartHref({
-        startPath: "/channels/instagram-facebook",
-        workspaceId,
-        forceOAuth,
-      }),
+      getStartHref({ startPath: "/channels/instagram-facebook", workspaceId }),
     )
   }
 

@@ -135,66 +135,6 @@ describe("channels/create — hands the messenger channel off to the reuse-check
     })
   })
 
-  test("carries forceOAuth=1 from a failed reuse into the Facebook login start", async () => {
-    const element = (await CreateChannelPage({
-      searchParams: Promise.resolve({
-        channel: "messenger",
-        workspaceId: "ws-1",
-        forceOAuth: "1",
-      }),
-    })) as { props: { facebookLoginHref: string } }
-
-    expect(element.props.facebookLoginHref).toBe(
-      "/channels/create/messenger?workspaceId=ws-1&forceOAuth=1",
-    )
-  })
-
-  test("carries forceOAuth=1 into the Instagram-via-Facebook start, and only then", async () => {
-    mockResolveForOwner.mockImplementation(({ type }: { type: string }) =>
-      Promise.resolve(
-        type === "instagramFacebook"
-          ? { config: {}, publicConfig: {} }
-          : undefined,
-      ),
-    )
-    const start = (forceOAuth?: string) =>
-      CreateChannelPage({
-        searchParams: Promise.resolve({
-          channel: "instagram-facebook",
-          workspaceId: "ws-1",
-          forceOAuth,
-        }),
-      })
-
-    await expect(start("1")).rejects.toThrow(
-      "redirect:/channels/instagram-facebook?workspaceId=ws-1&forceOAuth=1",
-    )
-    await expect(start()).rejects.toThrow(
-      "redirect:/channels/instagram-facebook?workspaceId=ws-1",
-    )
-  })
-
-  test("carries forceOAuth=1 from channel=instagram down to the login dialog", async () => {
-    mockResolveForOwner.mockImplementation(({ type }: { type: string }) =>
-      Promise.resolve(
-        type === "instagram"
-          ? { config: { loginType: "direct" }, publicConfig: {} }
-          : undefined,
-      ),
-    )
-    const render = async (forceOAuth?: string) =>
-      (await CreateChannelPage({
-        searchParams: Promise.resolve({
-          channel: "instagram",
-          workspaceId: "ws-1",
-          forceOAuth,
-        }),
-      })) as { props: { forceOAuth: boolean } }
-
-    expect((await render("1")).props.forceOAuth).toBe(true)
-    expect((await render()).props.forceOAuth).toBe(false)
-  })
-
   test("an account holding no Messenger OAuth credential still gets the dialog, with Facebook login off", async () => {
     mockResolveForOwner.mockResolvedValue(undefined)
 
