@@ -255,7 +255,9 @@ once, then claims due rows (`FOR UPDATE SKIP LOCKED`, 2-minute lease) and POSTs
 with an SSRF check and a connection **pinned to the validated IP**, redirects
 not followed, 10 s timeout. The URL gets the same SSRF check when the link is
 created (a private / loopback / unresolvable host is a 400), so a URL that can
-never be delivered is rejected up front.
+never be delivered is rejected up front. The sweep only walks single-account
+links: a standing link's attempts owe no callback, so it skips them (a partial
+index serves exactly that scan).
 
 Headers: `x-chatbotx-event-id` (`{linkId}:{connected|expired}`, identical on
 every retry), `x-chatbotx-timestamp`, `x-chatbotx-signature` =

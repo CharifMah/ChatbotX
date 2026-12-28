@@ -146,6 +146,13 @@ export const connectLinkModel = pgTable(
       .where(
         sql`${table.bundleId} IS NOT NULL AND ${table.consumedAt} IS NULL AND ${table.revokedAt} IS NULL AND ${table.expiredRecordedAt} IS NULL`,
       ),
+    // The per-minute expiry sweep walks only single-account links that still
+    // owe an outcome; the standing links' many attempts must not be in its way.
+    index("ConnectLink_legacy_unrecorded_expiry_idx")
+      .using("btree", table.expiresAt.asc().nullsLast())
+      .where(
+        sql`${table.bundleId} IS NULL AND ${table.expiredRecordedAt} IS NULL AND ${table.consumedAt} IS NULL AND ${table.revokedAt} IS NULL`,
+      ),
     uniqueIndex("ConnectLink_bundleId_attemptTokenHash_key")
       .using(
         "btree",

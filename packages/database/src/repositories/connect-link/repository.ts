@@ -26,6 +26,13 @@ import type { ConnectLinkModel } from "../../types"
 export const claimableLink = () =>
   sql`${connectLinkModel.revokedAt} IS NULL AND ${connectLinkModel.consumedAt} IS NULL AND ${connectLinkModel.expiredRecordedAt} IS NULL AND ${connectLinkModel.expiresAt} > clock_timestamp()`
 
+/**
+ * An attempt of a standing link is created at `createdAt` and must be bound to a
+ * session within the start-up grace; past it, it holds no slot and cannot bind.
+ */
+export const createdWithinStartGrace = (at: SQL = sql`clock_timestamp()`) =>
+  sql`${connectLinkModel.createdAt} > ${at} - make_interval(secs => ${CONNECT_LINK_BUNDLE_UNBOUND_GRACE_MS / 1000})`
+
 const revokeClaimableWhere = async (
   issuer: SQL,
   tx: DatabaseClient,
@@ -48,6 +55,23 @@ export const connectLinkRepository = {
     tx: DatabaseClient = db,
   ): Promise<ConnectLinkModel> {
     const [row] = await tx.insert(connectLinkModel).values(values).returning()
+    return row
+  },
+
+  /**
+   * An attempt of a standing link. `createdAt` is the database clock at the
+   * insert, not the transaction start (`now()`): the bundle and issuer locks
+   * taken before it can be slow, and the start-up grace must not run out
+   * while the visitor waits for the attempt.
+   */
+  async insertBundleChild(
+    values: Omit<typeof connectLinkModel.$inferInsert, "createdAt">,
+    tx: DatabaseClient,
+  ): Promise<ConnectLinkModel> {
+    const [row] = await tx
+      .insert(connectLinkModel)
+      .values({ ...values, createdAt: sql`clock_timestamp()` })
+      .returning()
     return row
   },
 
@@ -160,10 +184,7 @@ export const connectLinkRepository = {
           eq(connectLinkModel.id, input.id),
           claimableLink(),
           isNull(connectLinkModel.activeSessionId),
-          or(
-            isNull(connectLinkModel.bundleId),
-            sql`${connectLinkModel.createdAt} > clock_timestamp() - make_interval(secs => ${CONNECT_LINK_BUNDLE_UNBOUND_GRACE_MS / 1000})`,
-          ),
+          or(isNull(connectLinkModel.bundleId), createdWithinStartGrace()),
         ),
       )
       .returning()

@@ -5,7 +5,6 @@ import {
   db,
   desc,
   eq,
-  exists,
   getTableColumns,
   inArray,
   isNotNull,
@@ -20,7 +19,6 @@ import {
   CONNECT_LINK_BUNDLE_COOKIE_WINDOW_SECONDS,
   CONNECT_LINK_BUNDLE_MAX_LIVE_ATTEMPTS,
   CONNECT_LINK_BUNDLE_OPENED_THROTTLE_SECONDS,
-  CONNECT_LINK_BUNDLE_UNBOUND_GRACE_MS,
   type ConnectLinkBundleStatus,
 } from "../../partials/connect-link"
 import {
@@ -38,7 +36,10 @@ import {
   userModel,
   workspaceApiTokenModel,
 } from "../../schema"
-import { claimableLink } from "../connect-link/repository"
+import {
+  claimableLink,
+  createdWithinStartGrace,
+} from "../connect-link/repository"
 import {
   issuerRevocationMethods,
   revokeChildrenWhere,
@@ -517,48 +518,43 @@ export const connectLinkBundleRepository = {
    * children that either have no session yet and are inside the start-up grace,
    * or whose bound session is still in flight and unexpired. A child that
    * outlives its abandoned session holds nothing. Call under `lockById`.
+   *
+   * The session check is a lateral join, so it is looked up per child through
+   * `ConnectSession_connectLinkId_idx`. As a plain `EXISTS` the planner hashes
+   * every unexpired session of every workspace instead.
    */
   async countOccupiedChildren(
     input: { workspaceId: string; bundleId: string },
     tx: DatabaseClient,
   ): Promise<number> {
     const asOf = STATEMENT_NOW_SQL()
+    const liveSession = tx
+      .select({ live: sql<number>`1`.as("live") })
+      .from(connectSessionModel)
+      .where(
+        and(
+          eq(connectSessionModel.connectLinkId, connectLinkModel.id),
+          eq(connectSessionModel.workspaceId, connectLinkModel.workspaceId),
+          sql`${connectSessionModel.id}::text = ${connectLinkModel.activeSessionId}`,
+          inArray(connectSessionModel.status, ACTIVE_CONNECT_SESSION_STATUSES),
+          sql`${connectSessionModel.expiresAt} > ${asOf}`,
+        ),
+      )
+      .limit(1)
+      .as("occupied")
     const rows = await tx
       .select({ id: connectLinkModel.id })
       .from(connectLinkModel)
+      .leftJoinLateral(liveSession, sql`true`)
       .where(
         and(
-          eq(connectLinkModel.workspaceId, input.workspaceId),
-          eq(connectLinkModel.bundleId, input.bundleId),
-          isNull(connectLinkModel.consumedAt),
-          isNull(connectLinkModel.revokedAt),
-          isNull(connectLinkModel.expiredRecordedAt),
-          sql`${connectLinkModel.expiresAt} > ${asOf}`,
+          unfinishedChildren(input),
           or(
             and(
               isNull(connectLinkModel.activeSessionId),
-              sql`${connectLinkModel.createdAt} > ${asOf} - make_interval(secs => ${CONNECT_LINK_BUNDLE_UNBOUND_GRACE_MS / 1000})`,
+              createdWithinStartGrace(asOf),
             ),
-            exists(
-              tx
-                .select({ one: sql`1` })
-                .from(connectSessionModel)
-                .where(
-                  and(
-                    eq(connectSessionModel.connectLinkId, connectLinkModel.id),
-                    eq(
-                      connectSessionModel.workspaceId,
-                      connectLinkModel.workspaceId,
-                    ),
-                    sql`${connectSessionModel.id}::text = ${connectLinkModel.activeSessionId}`,
-                    inArray(
-                      connectSessionModel.status,
-                      ACTIVE_CONNECT_SESSION_STATUSES,
-                    ),
-                    sql`${connectSessionModel.expiresAt} > ${asOf}`,
-                  ),
-                ),
-            ),
+            isNotNull(liveSession.live),
           ),
         ),
       )
@@ -757,7 +753,7 @@ export const connectLinkBundleRepository = {
 
   /**
    * Ends an attempt of a standing link whose session just failed or was
-   * denied: revoked, so it stops counting against the live-attempt cap (a
+   * denied: revoked, so it stops occupying a slot (a
    * visitor who keeps being refused must not lock everyone else out for the
    * attempt's lifetime). Only while that session is still the bound one, as
    * `releaseSession` does, so a session that lost a race to a newer start

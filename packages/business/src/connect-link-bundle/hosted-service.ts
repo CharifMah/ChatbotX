@@ -151,10 +151,12 @@ export class ConnectLinkBundleHostedService extends BaseService {
 
   /**
    * A Connect click for one channel: mints a single-use child link under the
-   * bundle lock, so concurrent clicks cannot exceed the cap on occupied slots (an attempt whose visitor left stops occupying one when its session expires). The
-   * caller starts the OAuth session with the returned child and calls
-   * `releaseAttempt` if that fails. `attemptToken` (one per card on the page)
-   * makes a double submit return the same child; it is bound to its provider.
+   * bundle lock, so concurrent clicks cannot exceed the cap on occupied slots
+   * (an attempt whose visitor left stops occupying one when its session
+   * expires). The caller starts the OAuth session with the returned child and
+   * calls `releaseAttempt` if that fails. `attemptToken` (one per card on the
+   * page) makes a double submit return the same child; it is bound to its
+   * provider.
    */
   async createAttempt(input: {
     token: string
@@ -303,7 +305,7 @@ export class ConnectLinkBundleHostedService extends BaseService {
    * A session of an attempt failed or was denied: ends the attempt (a no-op for
    * a one-off link, or when that session is no longer the bound one). The
    * visitor starts again with a fresh attempt, which keeps refusals from
-   * filling the link's live-attempt cap.
+   * filling the link's slots.
    */
   async finishFailedAttempt(input: {
     linkId: string

@@ -198,7 +198,7 @@ class ConnectLinkService extends BaseService {
     tx: DatabaseClient,
   ): Promise<{ link: ConnectLinkModel; token: string }> {
     const token = `${CONNECT_LINK_TOKEN_PREFIX}${randomUrlSafeString(TOKEN_BYTES)}`
-    const link = await connectLinkRepository.insert(
+    const link = await connectLinkRepository.insertBundleChild(
       {
         workspaceId: input.workspaceId,
         bundleId: input.bundleId,

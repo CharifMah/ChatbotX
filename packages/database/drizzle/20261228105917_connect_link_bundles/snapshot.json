@@ -131,6 +131,26 @@
         "index",
         "public",
         "ConnectLink",
+        "ConnectLink_legacy_unrecorded_expiry_idx"
+      ],
+      "writes": [
+        "s|idx|public.ConnectLink_legacy_unrecorded_expiry_idx",
+        "n|idx|public.ConnectLink_legacy_unrecorded_expiry_idx",
+        "e|idx|public.ConnectLink_legacy_unrecorded_expiry_idx",
+        "n|rel|public.ConnectLink_legacy_unrecorded_expiry_idx"
+      ],
+      "reads": [
+        "n|tbl|public.ConnectLink",
+        "n|sch|public",
+        "n|col|public.ConnectLink.expiresAt"
+      ]
+    },
+    {
+      "statementType": "create_index",
+      "statementTarget": [
+        "index",
+        "public",
+        "ConnectLink",
         "ConnectLink_bundleId_attemptTokenHash_key"
       ],
       "writes": [
@@ -1022,6 +1042,29 @@
         ],
         "isUnique": false,
         "where": "\"bundleId\" IS NOT NULL AND \"consumedAt\" IS NULL AND \"revokedAt\" IS NULL AND \"expiredRecordedAt\" IS NULL",
+        "with": "",
+        "method": "btree",
+        "entityType": "indexes"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "ConnectLink",
+        "name": "ConnectLink_legacy_unrecorded_expiry_idx",
+        "nameExplicit": true,
+        "columns": [
+          {
+            "value": "expiresAt",
+            "isExpression": false,
+            "asc": true,
+            "nullsFirst": false,
+            "opclass": null
+          }
+        ],
+        "isUnique": false,
+        "where": "\"bundleId\" IS NULL AND \"expiredRecordedAt\" IS NULL AND \"consumedAt\" IS NULL AND \"revokedAt\" IS NULL",
         "with": "",
         "method": "btree",
         "entityType": "indexes"

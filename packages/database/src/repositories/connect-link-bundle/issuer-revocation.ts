@@ -4,6 +4,7 @@ import {
   db,
   eq,
   inArray,
+  or,
   type SQL,
   sql,
 } from "../../client"
@@ -98,9 +99,19 @@ const revokeIssuedBy = async (issuer: SQL | undefined, tx: DatabaseClient) => {
     }
     await revokeChildrenWhere(
       and(
-        inArray(
-          connectLinkModel.bundleId,
-          bundles.map((bundle) => bundle.id),
+        // Led by the workspace, as `ConnectLink_bundle_unfinished_idx` is.
+        or(
+          ...Array.from(
+            Map.groupBy(bundles, (bundle) => bundle.workspaceId),
+            ([workspaceId, workspaceBundles]) =>
+              and(
+                eq(connectLinkModel.workspaceId, workspaceId),
+                inArray(
+                  connectLinkModel.bundleId,
+                  workspaceBundles.map((bundle) => bundle.id),
+                ),
+              ),
+          ),
         ),
         claimableLink(),
       ),
