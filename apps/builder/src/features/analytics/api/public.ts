@@ -2,6 +2,7 @@ import {
   agentResponseAnalyticsService,
   botMessageAnalyticsService,
   broadcastAnalyticsService,
+  channelAudienceAnalyticsService,
   commentAutomationAnalyticsService,
   contactAnalyticsService,
   conversationAnalyticsService,
@@ -32,6 +33,8 @@ import {
 import { workspaceTokenAuthAPIForScope } from "@/orpc"
 import {
   agentResponseSeriesPublicResponse,
+  audienceOverviewPublicRequest,
+  audienceOverviewPublicResponse,
   botMessagesAIProvidersPublicResponse,
   botMessagesPublicResponse,
   broadcastStatsPublicRequest,
@@ -107,6 +110,26 @@ export const analyticsPublicRouter = {
       const data = await inboxService.listAnalyticsFilterOptions(
         context.workspace.id,
       )
+      return { data }
+    }),
+
+  audienceOverview: workspaceTokenAuthAPI
+    .route({
+      method: "GET",
+      path: "/v1/analytics/audience/overview",
+      summary: "Get channel audience overview",
+      description:
+        "Returns one audience account per connected Facebook Page or Instagram inbox, with the account's latest snapshots (followers, likes, follows, posts), its period totals (new followers, reach, profile views, engagement, impressions, post engagement) and its daily series over the range. A metric the platform never reported is null; an inbox without any synced audience point is still returned with an empty series. Narrow the accounts with `channels` / `inboxIds` from `analytics.filterOptions`.",
+      tags: ["Analytics"],
+    })
+    .input(audienceOverviewPublicRequest)
+    .output(audienceOverviewPublicResponse)
+    .errors(possibleErrorsOnListingResource)
+    .handler(async ({ context, input }) => {
+      const data = await channelAudienceAnalyticsService.getOverview({
+        ...input,
+        workspaceId: context.workspace.id,
+      })
       return { data }
     }),
 

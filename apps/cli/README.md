@@ -1044,6 +1044,7 @@ The contact, conversation, message and bot-message commands (everything except t
 
 ```bash
 chatbotx analytics filter-options                  # Inboxes (ids, channels, status) to filter by
+chatbotx analytics audience-overview               # Per Facebook Page / Instagram account: latest counts, period totals and daily series
 chatbotx analytics contact-counts-per-day
 chatbotx analytics new-contact-counts-per-day
 chatbotx analytics blocked-contacts-per-day

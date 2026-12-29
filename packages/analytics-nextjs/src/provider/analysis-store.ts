@@ -1,5 +1,6 @@
 import type {
   AgentResponseSeriesRow,
+  AudienceOverview,
   BotMessageStats,
   CommentAutomationTimeseriesRow,
   ContactCountsSchema,
@@ -28,6 +29,7 @@ const REFLINK_CONTACTS_PER_PAGE = 10
 const COMMENT_AUTOMATION_PER_PAGE = 10
 
 export type AnalysisDashboardType =
+  | "audience"
   | "contacts"
   | "conversations"
   | "reflinks"
@@ -60,6 +62,7 @@ export type AnalysisState = {
   inboxIds: NormalizedAnalyticsFilter["inboxIds"]
 
   // stats
+  audienceOverview: AudienceOverview | null
   contactCounts: ContactCountsSchema[]
   newContactCounts: ContactCountsSchema[]
   blockedContactCounts: ContactCountsSchema[]
@@ -124,6 +127,7 @@ export type AnalysisActions = {
   setFilters: (props: NormalizedAnalyticsFilter) => Promise<void>
   loadAnalysisData: () => Promise<void>
 
+  getAudienceOverview: () => Promise<void>
   getContactCounts: () => Promise<void>
   getNewContactCounts: () => Promise<void>
   getBlockedContactCounts: () => Promise<void>
@@ -181,6 +185,7 @@ type AsyncAnalysisAction = {
 }[keyof AnalysisActions]
 
 const DASHBOARD_LOAD_ACTIONS = {
+  audience: ["getAudienceOverview"],
   contacts: [
     "getInboxTotalContacts",
     "getInboxNewContacts",
@@ -207,7 +212,7 @@ const DASHBOARD_LOAD_ACTIONS = {
     "getConversationArchived",
   ],
 } as const satisfies Record<
-  "contacts" | "conversations",
+  "audience" | "contacts" | "conversations",
   readonly AsyncAnalysisAction[]
 >
 
@@ -279,6 +284,7 @@ export const createAnalysisStore = (
       ...props,
 
       // Default stats
+      audienceOverview: null,
       contactCounts: [],
       newContactCounts: [],
       blockedContactCounts: [],
@@ -383,7 +389,11 @@ export const createAnalysisStore = (
           return
         }
 
-        if (type !== "contacts" && type !== "conversations") {
+        if (
+          type !== "audience" &&
+          type !== "contacts" &&
+          type !== "conversations"
+        ) {
           return
         }
 
@@ -464,6 +474,13 @@ export const createAnalysisStore = (
         set({ channels, inboxIds })
         await get().loadAnalysisData()
       },
+
+      getAudienceOverview: () =>
+        runGuarded(
+          "getAudienceOverview",
+          () => get().api.audienceOverviewAnalyticsAPI(rangeParams()),
+          ({ data: audienceOverview }) => ({ audienceOverview }),
+        ),
 
       getContactCounts: () =>
         runGuarded(

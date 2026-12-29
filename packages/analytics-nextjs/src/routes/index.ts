@@ -1,4 +1,5 @@
 import { os } from "@orpc/server"
+import { analyticsAudienceRoutes } from "./audience"
 import { analyticsBroadcastRoutes } from "./broadcast"
 import { analyticsCommentAutomationRoutes } from "./comment-automation"
 import { analyticsContactRoutes } from "./contact"
@@ -11,6 +12,7 @@ import { analyticsReflinkRoutes } from "./reflink"
 import { analyticsSequenceRoutes } from "./sequence"
 
 export const analyticsRoutes = os.router({
+  ...analyticsAudienceRoutes,
   ...analyticsBroadcastRoutes,
   ...analyticsCommentAutomationRoutes,
   ...analyticsContactRoutes,

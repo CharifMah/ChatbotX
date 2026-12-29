@@ -609,7 +609,28 @@
       "tooManyInboxes": "Ən çox {max} gələnlər qutusu seçin və ya Hamısını işarələyin."
     },
     "sections": {
+      "audience": "Audience",
       "posts": "Paylaşımlar"
+    },
+    "audience": {
+      "title": "Audience",
+      "followers": "Followers",
+      "followersEvolution": "Followers over time",
+      "newFollowers": "New followers",
+      "likes": "Likes",
+      "follows": "Follows",
+      "media": "Posts",
+      "reach": "Reach",
+      "profileViews": "Profile views",
+      "engagement": "Engagement",
+      "impressions": "Impressions",
+      "postEngagement": "Post engagement",
+      "empty": "No Facebook Page or Instagram account is connected yet.",
+      "noData": "No audience data for this period yet — waiting for the daily sync.",
+      "channels": {
+        "facebook": "Facebook Page",
+        "instagram": "Instagram"
+      }
     }
   },
   "flowAnalytics": {

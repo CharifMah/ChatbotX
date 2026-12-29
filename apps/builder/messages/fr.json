@@ -567,7 +567,28 @@
       "tooManyInboxes": "Choisissez au maximum {max} boîtes de réception, ou cochez Toutes."
     },
     "sections": {
+      "audience": "Audience",
       "posts": "Publications"
+    },
+    "audience": {
+      "title": "Audience",
+      "followers": "Abonnés",
+      "followersEvolution": "Évolution des abonnés",
+      "newFollowers": "Nouveaux abonnés",
+      "likes": "J'aime",
+      "follows": "Abonnements",
+      "media": "Publications",
+      "reach": "Portée",
+      "profileViews": "Vues du profil",
+      "engagement": "Engagement",
+      "impressions": "Impressions",
+      "postEngagement": "Engagement des posts",
+      "empty": "Aucune page Facebook ni compte Instagram connecté.",
+      "noData": "Aucune donnée d'audience sur la période — relevé quotidien en attente.",
+      "channels": {
+        "facebook": "Page Facebook",
+        "instagram": "Instagram"
+      }
     }
   },
   "flowAnalytics": {

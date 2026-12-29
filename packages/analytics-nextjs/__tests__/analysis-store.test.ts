@@ -5,6 +5,7 @@ import type { AnalyticsApi } from "../src/provider/analytics-api-context"
 
 const buildApi = (): AnalyticsApi =>
   ({
+    audienceOverviewAnalyticsAPI: vi.fn(),
     contactCountsPerDayAnalyticsAPI: vi.fn(),
     newContactCountsPerDayAnalyticsAPI: vi.fn(),
     blockedContactsPerDayAnalyticsAPI: vi.fn(),
@@ -122,6 +123,75 @@ describe("analysis store", () => {
       expect(store.getState().errors.get("getContactCounts")).toBe(
         "An unexpected error occurred. Please contact admin",
       )
+    })
+  })
+
+  describe("audience dashboard", () => {
+    test("getAudienceOverview stores the overview returned by the API", async () => {
+      const overview = { accounts: [] }
+      ;(
+        api.audienceOverviewAnalyticsAPI as ReturnType<typeof vi.fn>
+      ).mockResolvedValue({ data: overview })
+
+      const store = createAnalysisStore({
+        api,
+        type: "audience",
+        defaultSearchParams: baseSearchParams,
+        from,
+        to,
+      })
+
+      await store.getState().getAudienceOverview()
+
+      expect(api.audienceOverviewAnalyticsAPI).toHaveBeenCalledWith({
+        workspaceId: "ws-1",
+        from: from.toISOString(),
+        to: to.toISOString(),
+      })
+      expect(store.getState().audienceOverview).toEqual(overview)
+    })
+
+    test("getAudienceOverview keeps the overview empty and records the error on rejection", async () => {
+      ;(
+        api.audienceOverviewAnalyticsAPI as ReturnType<typeof vi.fn>
+      ).mockRejectedValue(
+        new ORPCError("BAD_REQUEST", { message: "range too large" }),
+      )
+
+      const store = createAnalysisStore({
+        api,
+        type: "audience",
+        defaultSearchParams: baseSearchParams,
+        from,
+        to,
+      })
+
+      await store.getState().getAudienceOverview()
+
+      expect(store.getState().errors.get("getAudienceOverview")).toBe(
+        "range too large",
+      )
+      expect(store.getState().audienceOverview).toBeNull()
+    })
+
+    test('loadAnalysisData for type "audience" loads only the audience overview', async () => {
+      ;(
+        api.audienceOverviewAnalyticsAPI as ReturnType<typeof vi.fn>
+      ).mockResolvedValue({ data: { accounts: [] } })
+
+      const store = createAnalysisStore({
+        api,
+        type: "audience",
+        defaultSearchParams: baseSearchParams,
+        from,
+        to,
+      })
+
+      await store.getState().loadAnalysisData()
+
+      expect(api.audienceOverviewAnalyticsAPI).toHaveBeenCalledTimes(1)
+      expect(api.contactCountsPerDayAnalyticsAPI).not.toHaveBeenCalled()
+      expect(store.getState().audienceOverview).toEqual({ accounts: [] })
     })
   })
 

@@ -137,9 +137,14 @@ const commentAutomationAnalyticsService = {
   listErrors: vi.fn(),
 }
 
+const channelAudienceAnalyticsService = {
+  getOverview: vi.fn(),
+}
+
 vi.mock("@chatbotx.io/analytics", () => ({
   agentResponseAnalyticsService,
   commentAutomationAnalyticsService,
+  channelAudienceAnalyticsService,
   contactAnalyticsService,
   macAnalyticsService,
   messageAnalyticsService,
@@ -205,6 +210,36 @@ describe("GET /v1/analytics/contact-counts-per-day", () => {
     expect(contactAnalyticsService.getContactCountsPerDay).toHaveBeenCalledWith(
       expect.objectContaining({ workspaceId: "workspace-1" }),
     )
+  })
+})
+
+describe("GET /v1/analytics/audience/overview", () => {
+  const procedure = findProcedure("GET", "/v1/analytics/audience/overview")
+
+  test("sources workspaceId from context and forwards the filters", async () => {
+    const overview = { accounts: [] }
+    channelAudienceAnalyticsService.getOverview.mockResolvedValueOnce(overview)
+
+    const result = await procedure.handler?.({
+      context: { workspace: { id: "workspace-1" } },
+      input: {
+        from: new Date("2026-10-01T00:00:00.000Z"),
+        to: new Date("2026-10-07T23:59:59.999Z"),
+        timezone: "UTC",
+        channels: ["instagram"],
+        inboxIds: ["inbox-1"],
+      },
+    })
+
+    expect(channelAudienceAnalyticsService.getOverview).toHaveBeenCalledWith({
+      from: new Date("2026-10-01T00:00:00.000Z"),
+      to: new Date("2026-10-07T23:59:59.999Z"),
+      timezone: "UTC",
+      channels: ["instagram"],
+      inboxIds: ["inbox-1"],
+      workspaceId: "workspace-1",
+    })
+    expect(result).toEqual({ data: overview })
   })
 })
 

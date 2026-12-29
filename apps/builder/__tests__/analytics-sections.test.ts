@@ -9,6 +9,7 @@ import {
 describe("ANALYTICS_SECTIONS", () => {
   test("lists every section in registry order, and none of them is an Ads or Google Ads section", () => {
     expect(ANALYTICS_SECTIONS.map((s) => s.id)).toEqual([
+      "audience",
       "contacts",
       "conversations",
       "posts",
@@ -28,6 +29,7 @@ describe("ANALYTICS_SECTIONS", () => {
 
 describe("resolveActiveAnalyticsSection", () => {
   test.each([
+    ["/space/ws-1/dashboard/audience", "audience"],
     ["/space/ws-1/dashboard/contacts", "contacts"],
     ["/space/ws-1/dashboard/posts", "posts"],
     ["/space/ws-1/dashboard/conversions", "conversions"],
@@ -45,6 +47,10 @@ describe("resolveActiveAnalyticsSection", () => {
     ).toBe(false)
     expect(
       resolveActiveAnalyticsSection("/space/ws-1/dashboard/contacts")?.section
+        .showsSharedFilters,
+    ).toBe(true)
+    expect(
+      resolveActiveAnalyticsSection("/space/ws-1/dashboard/audience")?.section
         .showsSharedFilters,
     ).toBe(true)
   })

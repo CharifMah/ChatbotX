@@ -1,5 +1,7 @@
 import {
   agentResponseSeriesRowSchema,
+  audienceOverviewQuerySchema,
+  audienceOverviewResponseSchema,
   botMessageStatsSchema,
   commentAutomationTimeseriesRow,
   contactsByDimensionFields,
@@ -61,6 +63,18 @@ export const contactsByDimensionPublicRequest = timeRangePublicRequest
 
 // `getContactCountsResponseSchema` has no `workspaceId` field — reused directly.
 export const contactCountsPublicResponse = getContactCountsResponseSchema
+
+// Audience
+// `workspaceId` is stripped — the handler injects it from the token's workspace.
+export const audienceOverviewPublicRequest = audienceOverviewQuerySchema.omit({
+  workspaceId: true,
+})
+
+// `audienceOverviewResponseSchema` has no `workspaceId` field — wrapped as the
+// route's `data` payload.
+export const audienceOverviewPublicResponse = z.object({
+  data: audienceOverviewResponseSchema,
+})
 
 // `getContactsCountResponseSchema` has no `workspaceId` field — reused directly.
 export const contactsCountPublicResponse = getContactsCountResponseSchema

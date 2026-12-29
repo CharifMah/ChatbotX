@@ -41,6 +41,7 @@ vi.mock("@chatbotx.io/analytics", () => ({
   magicLinkAnalyticsService: {},
   refLinkAnalyticsService: {},
   commentAutomationAnalyticsService: {},
+  channelAudienceAnalyticsService: {},
 }))
 
 vi.mock("@chatbotx.io/redis", () => ({
