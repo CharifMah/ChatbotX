@@ -1,4 +1,5 @@
 export * from "./agent-response"
+export * from "./audience"
 export * from "./bot-message"
 export * from "./broadcast-stats"
 export * from "./comment-automation"

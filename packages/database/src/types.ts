@@ -316,6 +316,9 @@ export type ContactInfoCaptureModel =
 export type ContactInboxPostModel =
   typeof schema.contactInboxPostModel.$inferSelect
 export type ChannelPostModel = typeof schema.channelPostModel.$inferSelect
+export type ChannelAudienceMetricDailyModel =
+  typeof schema.channelAudienceMetricDailyModel.$inferSelect
+export type ChannelAudienceMetricDaily = ChannelAudienceMetricDailyModel
 export type PostTopicModel = typeof schema.postTopicModel.$inferSelect
 export type ChannelPostSyncModel =
   typeof schema.channelPostSyncModel.$inferSelect

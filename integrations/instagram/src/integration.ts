@@ -24,6 +24,7 @@ import {
 import { getPostDetails } from "./apis/post"
 import { INSTAGRAM_BUSINESS_SCOPES, INSTAGRAM_FORCE_REAUTH } from "./constants"
 import { InstagramAPIException } from "./exception"
+import { audienceHandlers } from "./handlers/audience"
 import { botHandlers } from "./handlers/bot"
 import { commentHandlers } from "./handlers/comment"
 import { contactHandlers } from "./handlers/contact"
@@ -204,6 +205,7 @@ const config: IntegrationDefinition<
       contact: contactHandlers,
       bot: botHandlers,
       post: postHandlers,
+      audience: audienceHandlers,
     },
   },
   actions: {

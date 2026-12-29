@@ -35,6 +35,7 @@ import { readTokenSubject } from "./apis/system-user"
 import { getUserInboxLink } from "./apis/user-inbox-link"
 import { DEFAULT_API_VERSION } from "./constants"
 import { MessengerAPIException } from "./exception"
+import { audienceHandlers } from "./handlers/audience"
 import { botHandlers } from "./handlers/bot"
 import { commentHandlers } from "./handlers/comment"
 import { contactHandlers } from "./handlers/contact"
@@ -164,6 +165,7 @@ const config: IntegrationDefinition<
       contact: contactHandlers,
       bot: botHandlers,
       post: postHandlers,
+      audience: audienceHandlers,
     },
   },
   actions: {

@@ -96,6 +96,7 @@ import { scanSocialPostFeeds } from "./handlers/scan-social-post-feeds"
 import { sweepConnectLinksJob } from "./handlers/sweep-connect-links"
 import { sweepStaleWhatsappCalls } from "./handlers/sweep-stale-whatsapp-calls"
 import { sweepWebhookDeliveries } from "./handlers/sweep-webhook-deliveries"
+import { runSyncChannelAudience } from "./handlers/sync-channel-audience"
 import { syncDeploymentQuota } from "./handlers/sync-deployment-quota"
 import { syncUserQuota } from "./handlers/sync-user-quota"
 import { teardownExpiredTrial } from "./handlers/teardown-expired-trial"
@@ -251,6 +252,10 @@ async function startScheduleWorker() {
 
             case ScheduleJobData.scanChannelPostSyncs:
               await scanChannelPostSyncs()
+              return
+
+            case ScheduleJobData.syncChannelAudience:
+              await runSyncChannelAudience()
               return
 
             case ScheduleJobData.enqueueSocialPostTargets:

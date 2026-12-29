@@ -7,6 +7,7 @@
     ".": "./src/index.ts",
     "./coexist/*": "./src/coexist/*.ts",
     "./http-retry": "./src/http-retry.ts",
+    "./channel-audience-refresh": "./src/channel-audience-refresh.ts",
     "./channel-post-refresh": "./src/channel-post-refresh.ts",
     "./channel-health": "./src/channel-health/index.ts",
     "./errors": "./src/errors.ts",

@@ -453,6 +453,20 @@ export const registerSchedules = async () => {
   )
 
   await scheduleQueue.upsertJobScheduler(
+    ScheduleJobData.syncChannelAudience,
+    {
+      pattern: "25 3 * * *",
+    },
+    {
+      name: ScheduleJobData.syncChannelAudience,
+      data: {
+        type: ScheduleJobData.syncChannelAudience,
+        data: {},
+      },
+    },
+  )
+
+  await scheduleQueue.upsertJobScheduler(
     ScheduleJobData.enqueueSocialPostTargets,
     {
       pattern: everyMinuteAtOffset(ScheduleJobData.enqueueSocialPostTargets),

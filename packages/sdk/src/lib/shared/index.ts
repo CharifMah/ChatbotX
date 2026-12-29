@@ -8,6 +8,7 @@ import type {
   ThreadControlReceiveInfo,
 } from "./message"
 
+export * from "./audience"
 export * from "./audience-event"
 export * from "./context"
 export * from "./flow-response-file"

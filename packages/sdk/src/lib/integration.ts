@@ -16,6 +16,7 @@ import type {
   BulkThreadControlAction,
   BulkThreadControlLimits,
   BulkThreadControlResult,
+  ChannelAudienceSnapshot,
   ChannelLiveBroadcast,
   ChannelPostCommentPage,
   ChannelPostDetails,
@@ -656,6 +657,17 @@ export type PostHandlers<IAuth extends AuthValue> = {
   >
 }
 
+export type AudienceHandlers<IAuth extends AuthValue> = {
+  /**
+   * Account snapshot and daily series, inclusive YYYY-MM-DD bounds. A handler
+   * that cannot read a number reports `null`.
+   */
+  getAudience: Handler<
+    { ctx: Context<IAuth>; data: { since: string; until: string } },
+    ChannelAudienceSnapshot
+  >
+}
+
 export type IChannel<
   IAuth extends AuthValue,
   TStep extends SendFlowStepData = SendFlowStepData,
@@ -666,6 +678,7 @@ export type IChannel<
   contact?: Partial<ContactHandlers<IAuth>>
   bot?: Partial<BotHandlers<IAuth>>
   post?: Partial<PostHandlers<IAuth>>
+  audience?: Partial<AudienceHandlers<IAuth>>
 }
 
 // ---------------------------------------------------------------------------
@@ -750,6 +763,7 @@ export type IntegrationHandlerMap<T> =
         contact: ContactHandlers<IAuth>
         bot: BotHandlers<IAuth>
         post: PostHandlers<IAuth>
+        audience: AudienceHandlers<IAuth>
       }
     : never
 

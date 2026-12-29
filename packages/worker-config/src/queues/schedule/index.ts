@@ -41,6 +41,7 @@ export const ScheduleJobData = {
   scanCoexistRuns: "scanCoexistRuns",
   scanContactScans: "scanContactScans",
   scanChannelPostSyncs: "scanChannelPostSyncs",
+  syncChannelAudience: "syncChannelAudience",
   refreshSocialAccountTokens: "refreshSocialAccountTokens",
   enqueueSocialPostTargets: "enqueueSocialPostTargets",
   recoverSocialPostTargets: "recoverSocialPostTargets",
@@ -331,6 +332,12 @@ export type ScheduleJobScanContactScans = {
 /** Queues the channel post syncs that are due, and takes over stalled ones. */
 export type ScheduleJobScanChannelPostSyncs = {
   type: typeof ScheduleJobData.scanChannelPostSyncs
+  data: Record<string, never>
+}
+
+/** Daily: reads followers, reach and engagement of every instagram/messenger inbox. */
+export type ScheduleJobSyncChannelAudience = {
+  type: typeof ScheduleJobData.syncChannelAudience
   data: Record<string, never>
 }
 
@@ -695,6 +702,7 @@ export type ScheduleJobData =
   | ScheduleJobScanCoexistRuns
   | ScheduleJobScanContactScans
   | ScheduleJobScanChannelPostSyncs
+  | ScheduleJobSyncChannelAudience
   | ScheduleJobRefreshSocialAccountTokens
   | ScheduleJobEnqueueSocialPostTargets
   | ScheduleJobRecoverSocialPostTargets

@@ -35,6 +35,7 @@ import { botFieldRelations } from "./bot-field"
 import { broadcastRelations } from "./broadcast"
 import { broadcastRecurrenceRelations } from "./broadcast-recurrence"
 import { broadcastTargetRelations } from "./broadcast-target"
+import { channelAudienceMetricDailyRelations } from "./channel-audience-metric-daily"
 import { channelPostRelations } from "./channel-post"
 import { channelPostAuthorRelations } from "./channel-post-author"
 import { channelPostSyncRelations } from "./channel-post-sync"
@@ -267,6 +268,7 @@ export const relations = {
   ...messagingAdsConnectionRelations,
   ...adsConversionRuleRelations,
   ...integrationOpenaiRelations,
+  ...channelAudienceMetricDailyRelations,
   ...channelPostRelations,
   ...channelPostAuthorRelations,
   ...channelPostSyncRelations,

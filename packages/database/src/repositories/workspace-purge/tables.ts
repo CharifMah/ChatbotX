@@ -104,6 +104,9 @@ export const HEAVY_WORKSPACE_TABLES = [
   // high-volume table. Its topic links drain earlier (partitioned stage); the
   // targets that point at it (SET NULL) drained above, so no per-row SET NULL.
   "ChannelPost",
+  // One row per connected channel inbox per day: audience snapshots. Cascade
+  // child of Inbox, drained before the final cascade; bounded by workspaceId.
+  "ChannelAudienceMetricDaily",
   // Every AI image or video ever asked for, never trimmed; no table points at it.
   "AiMediaJob",
   // Child of Conversation (cascade), so it drains before it.

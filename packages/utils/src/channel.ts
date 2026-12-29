@@ -417,6 +417,22 @@ export const isPostSyncChannel = (
   channel != null && (POST_SYNC_CHANNELS as readonly string[]).includes(channel)
 
 /**
+ * Channels whose account audience (followers, reach, engagement) the Audience
+ * dashboard follows. Subset of `channelTypes`; each one implements the SDK
+ * `audience` handler group, and the daily sync only visits these inboxes.
+ */
+export const audienceChannels = z.enum(["messenger", "instagram"])
+
+export type AudienceChannel = z.infer<typeof audienceChannels>
+
+export const AUDIENCE_CHANNELS = audienceChannels.options
+
+export const isAudienceChannel = (
+  channel: string | null | undefined,
+): channel is AudienceChannel =>
+  channel != null && (AUDIENCE_CHANNELS as readonly string[]).includes(channel)
+
+/**
  * Where a channel's comment count comes from. `platform`: the channel's API
  * reports it (listing, single read, batch read) and the stored count is
  * whatever the last read said. `webhook`: the API does not report it, so

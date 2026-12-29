@@ -1,0 +1,425 @@
+{
+  "type": "diff",
+  "version": "10",
+  "dialect": "postgres",
+  "id": "7f2db5af-8f80-43db-9264-415ef25d6b1a",
+  "prevIds": [
+    "1cb68d4b-b860-4a77-8e5a-ec8d9a3c4d0f"
+  ],
+  "footprints": [
+    {
+      "statementType": "create_table",
+      "statementTarget": [
+        "table",
+        "public",
+        "ChannelAudienceMetricDaily"
+      ],
+      "writes": [
+        "s|tbl|public.ChannelAudienceMetricDaily",
+        "n|tbl|public.ChannelAudienceMetricDaily",
+        "e|tbl|public.ChannelAudienceMetricDaily",
+        "n|rel|public.ChannelAudienceMetricDaily",
+        "n|type|public.ChannelAudienceMetricDaily",
+        "n|rel|public.ChannelAudienceMetricDaily_pkey"
+      ],
+      "reads": [
+        "n|sch|public"
+      ]
+    },
+    {
+      "statementType": "create_index",
+      "statementTarget": [
+        "index",
+        "public",
+        "ChannelAudienceMetricDaily",
+        "ChannelAudienceMetricDaily_workspaceId_inboxId_day_idx"
+      ],
+      "writes": [
+        "s|idx|public.ChannelAudienceMetricDaily_workspaceId_inboxId_day_idx",
+        "n|idx|public.ChannelAudienceMetricDaily_workspaceId_inboxId_day_idx",
+        "e|idx|public.ChannelAudienceMetricDaily_workspaceId_inboxId_day_idx",
+        "n|rel|public.ChannelAudienceMetricDaily_workspaceId_inboxId_day_idx"
+      ],
+      "reads": [
+        "n|tbl|public.ChannelAudienceMetricDaily",
+        "n|sch|public",
+        "n|col|public.ChannelAudienceMetricDaily.workspaceId",
+        "n|col|public.ChannelAudienceMetricDaily.inboxId",
+        "n|col|public.ChannelAudienceMetricDaily.day"
+      ]
+    },
+    {
+      "statementType": "create_index",
+      "statementTarget": [
+        "index",
+        "public",
+        "ChannelAudienceMetricDaily",
+        "ChannelAudienceMetricDaily_inboxId_idx"
+      ],
+      "writes": [
+        "s|idx|public.ChannelAudienceMetricDaily_inboxId_idx",
+        "n|idx|public.ChannelAudienceMetricDaily_inboxId_idx",
+        "e|idx|public.ChannelAudienceMetricDaily_inboxId_idx",
+        "n|rel|public.ChannelAudienceMetricDaily_inboxId_idx"
+      ],
+      "reads": [
+        "n|tbl|public.ChannelAudienceMetricDaily",
+        "n|sch|public",
+        "n|col|public.ChannelAudienceMetricDaily.inboxId"
+      ]
+    },
+    {
+      "statementType": "create_fk",
+      "statementTarget": [
+        "table",
+        "public",
+        "ChannelAudienceMetricDaily"
+      ],
+      "writes": [
+        "s|fk|public.ChannelAudienceMetricDaily.ChannelAudienceMetricDaily_inboxId_Inbox_id_fkey",
+        "n|fk|public.ChannelAudienceMetricDaily.ChannelAudienceMetricDaily_inboxId_Inbox_id_fkey",
+        "e|fk|public.ChannelAudienceMetricDaily.ChannelAudienceMetricDaily_inboxId_Inbox_id_fkey",
+        "n|con|public.ChannelAudienceMetricDaily.ChannelAudienceMetricDaily_inboxId_Inbox_id_fkey"
+      ],
+      "reads": [
+        "n|tbl|public.ChannelAudienceMetricDaily",
+        "n|sch|public",
+        "n|tbl|public.Inbox",
+        "n|sch|public",
+        "n|col|public.ChannelAudienceMetricDaily.inboxId",
+        "n|col|public.Inbox.id",
+        "e|uniqueness|public.Inbox.id"
+      ]
+    }
+  ],
+  "deltas": [
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "name": "ChannelAudienceMetricDaily",
+        "isRlsEnabled": false,
+        "entityType": "tables"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "ChannelAudienceMetricDaily",
+        "name": "workspaceId",
+        "type": "bigint",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "ChannelAudienceMetricDaily",
+        "name": "day",
+        "type": "date",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "ChannelAudienceMetricDaily",
+        "name": "inboxId",
+        "type": "bigint",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "ChannelAudienceMetricDaily",
+        "name": "channel",
+        "type": "text",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "ChannelAudienceMetricDaily",
+        "name": "followersCount",
+        "type": "bigint",
+        "typeSchema": null,
+        "notNull": false,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "ChannelAudienceMetricDaily",
+        "name": "fansCount",
+        "type": "bigint",
+        "typeSchema": null,
+        "notNull": false,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "ChannelAudienceMetricDaily",
+        "name": "followsCount",
+        "type": "bigint",
+        "typeSchema": null,
+        "notNull": false,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "ChannelAudienceMetricDaily",
+        "name": "mediaCount",
+        "type": "bigint",
+        "typeSchema": null,
+        "notNull": false,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "ChannelAudienceMetricDaily",
+        "name": "followerGainCount",
+        "type": "bigint",
+        "typeSchema": null,
+        "notNull": false,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "ChannelAudienceMetricDaily",
+        "name": "reachCount",
+        "type": "bigint",
+        "typeSchema": null,
+        "notNull": false,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "ChannelAudienceMetricDaily",
+        "name": "profileViewCount",
+        "type": "bigint",
+        "typeSchema": null,
+        "notNull": false,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "ChannelAudienceMetricDaily",
+        "name": "engagementCount",
+        "type": "bigint",
+        "typeSchema": null,
+        "notNull": false,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "ChannelAudienceMetricDaily",
+        "name": "impressionCount",
+        "type": "bigint",
+        "typeSchema": null,
+        "notNull": false,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "ChannelAudienceMetricDaily",
+        "name": "observedAt",
+        "type": "timestamp(6) with time zone",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": "now()",
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "ChannelAudienceMetricDaily",
+        "name": "ChannelAudienceMetricDaily_workspaceId_inboxId_day_idx",
+        "nameExplicit": true,
+        "columns": [
+          {
+            "value": "workspaceId",
+            "isExpression": false,
+            "asc": true,
+            "nullsFirst": false,
+            "opclass": null
+          },
+          {
+            "value": "inboxId",
+            "isExpression": false,
+            "asc": true,
+            "nullsFirst": false,
+            "opclass": null
+          },
+          {
+            "value": "day",
+            "isExpression": false,
+            "asc": true,
+            "nullsFirst": false,
+            "opclass": null
+          }
+        ],
+        "isUnique": false,
+        "where": null,
+        "with": "",
+        "method": "btree",
+        "entityType": "indexes"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "ChannelAudienceMetricDaily",
+        "name": "ChannelAudienceMetricDaily_inboxId_idx",
+        "nameExplicit": true,
+        "columns": [
+          {
+            "value": "inboxId",
+            "isExpression": false,
+            "asc": true,
+            "nullsFirst": false,
+            "opclass": null
+          }
+        ],
+        "isUnique": false,
+        "where": null,
+        "with": "",
+        "method": "btree",
+        "entityType": "indexes"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "ChannelAudienceMetricDaily",
+        "name": "ChannelAudienceMetricDaily_inboxId_Inbox_id_fkey",
+        "nameExplicit": false,
+        "columns": [
+          "inboxId"
+        ],
+        "schemaTo": "public",
+        "tableTo": "Inbox",
+        "columnsTo": [
+          "id"
+        ],
+        "onUpdate": "CASCADE",
+        "onDelete": "CASCADE",
+        "entityType": "fks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "ChannelAudienceMetricDaily",
+        "name": "ChannelAudienceMetricDaily_pkey",
+        "columns": [
+          "workspaceId",
+          "day",
+          "inboxId"
+        ],
+        "nameExplicit": false,
+        "entityType": "pks"
+      }
+    }
+  ]
+}

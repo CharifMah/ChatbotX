@@ -1,6 +1,7 @@
 export * from "./agent-response-stats.repository"
 export * from "./bot-message-stats.repository"
 export * from "./broadcast-stats.repository"
+export * from "./channel-audience.repository"
 export * from "./comment-automation-miss.repository"
 export * from "./comment-automation-stats.repository"
 export * from "./comment-moderation-log.repository"
